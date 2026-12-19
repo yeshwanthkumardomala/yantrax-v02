@@ -101,12 +101,12 @@
 
   .hint { color: var(--muted); font-size: .85rem; text-align: center; padding: 8px 0 30px; }
 
-  @media (max-width: 860px) {
+  @container (max-width: 860px) {
     .brief { grid-template-columns: 1fr; padding-bottom: 40px; }
     aside { position: static; }
     .qr img { max-width: 240px; }
   }
-  @media (max-width: 640px) {
+  @container (max-width: 640px) {
     .pitem { grid-template-columns: 48px 1fr; grid-template-rows: auto auto; gap: 12px 14px; padding: 12px; }
     .pitem .k { width: 48px; height: 48px; font-size: 1.4rem; border-radius: 12px; }
     .pitem img { grid-column: 1 / -1; grid-row: 2; width: 100%; }
@@ -121,7 +121,12 @@
   <header>
     <div class="wrap">
       <a class="logo" href="index.html">YANTRA<span>X</span></a>
-      <a class="hdr-link" id="backLink" href="index.html">← Home</a>
+      <div style="display:flex;align-items:center;gap:14px">
+        <a class="hdr-link" id="backLink" href="index.html">← Home</a>
+        <button class="yx-toggle" data-orient-toggle title="Orientation (V)" aria-label="Orientation options">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M20 8a8 8 0 0 1 0 8M4 16a8 8 0 0 1 0-8"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -141,6 +146,7 @@
     <section class="view" id="v-project"></section>
   </main>
 
+  <script src="js/orient.js?v=1"></script>
   <script src="js/projects.js?v=2"></script>
   <script>
   (function () {
@@ -210,7 +216,7 @@
         document.title = 'Projects · YantraX';
         $('#backLink').textContent = '← Home'; $('#backLink').href = 'index.html';
       }
-      window.scrollTo(0, 0);
+      if (window.yxScrollTop) window.yxScrollTop(); else window.scrollTo(0, 0);
     }
 
     function go(d) { var i = cur < 0 ? 0 : (cur + d + P.length) % P.length; location.hash = P[i].slug; }
