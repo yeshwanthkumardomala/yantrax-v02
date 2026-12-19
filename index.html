@@ -109,6 +109,7 @@
     font-family: "JetBrains Mono", monospace; font-size: .78rem;
     max-width: calc(100vw - 32px); flex-wrap: wrap;
   }
+  .viewbar[hidden] { display: none; }
   .viewbar button {
     background: transparent; color: var(--muted); border: 1px solid transparent;
     border-radius: 9px; padding: 7px 10px; cursor: pointer; font: inherit;
@@ -172,7 +173,7 @@
   </div>
 
   <!-- View controls -->
-  <div class="viewbar" role="toolbar" aria-label="View orientation">
+  <div class="viewbar" role="toolbar" aria-label="View orientation" hidden>
     <button data-mode="auto" aria-pressed="true" title="Fill the screen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Auto
     </button>
@@ -242,6 +243,10 @@
       if (e.key === '[') rotate(-90);
       else if (e.key === ']') rotate(90);
       else if (e.key === '0') reset();
+      else if (e.key === 'v' || e.key === 'V') {
+        var bar = document.querySelector('.viewbar');
+        bar.hidden = !bar.hidden;
+      }
     });
 
     window.addEventListener('resize', layout);
