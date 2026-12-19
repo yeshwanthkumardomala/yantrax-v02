@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YantraX Showcase</title>
+<meta name="description" content="YantraX guides you through our event projects.">
+<meta name="theme-color" content="#07090d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090d;
+    --panel: #0e131b;
+    --panel-2: #121926;
+    --line: #1c2533;
+    --text: #e8edf4;
+    --muted: #8a96a8;
+    --accent: #ff7a1a;
+    --accent-2: #ffb36b;
+    --pa: #ff7a1a;          /* per-project accent, set by JS */
+    --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+    padding-bottom: 96px;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* Header */
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(7,9,13,.88); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
+  .logo { font-weight: 700; letter-spacing: .04em; text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .logo small { font-family: "JetBrains Mono", monospace; color: var(--muted); font-weight: 400; margin-left: 8px; font-size: .75rem; letter-spacing: 0; }
+  header nav { display: flex; gap: 4px; }
+  header nav a {
+    text-decoration: none; color: var(--muted); font-size: .92rem;
+    padding: 6px 12px; border-radius: 8px;
+  }
+  header nav a:hover, header nav a.on { color: var(--text); background: var(--panel-2); }
+
+  /* Overview */
+  .intro { padding: 64px 0 36px; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+  .bot {
+    width: 92px; height: 92px; border-radius: 24px; background: var(--panel);
+    border: 1px solid var(--line); display: grid; place-items: center; position: relative;
+  }
+  .bot svg { width: 60px; height: 60px; }
+  .bot .eye { animation: blink 4s infinite; transform-origin: center; }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .bot.talking { box-shadow: 0 0 0 3px rgba(255,122,26,.35), 0 0 40px rgba(255,122,26,.25); }
+  .tag {
+    font-family: "JetBrains Mono", monospace; font-size: .78rem; color: var(--accent);
+    border: 1px solid var(--accent); padding: 3px 10px; border-radius: 999px; display: inline-block;
+  }
+  .intro h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 12px 0 10px; letter-spacing: -.02em; }
+  .intro h1 em { font-style: normal; color: var(--accent); }
+  .intro p { color: var(--muted); max-width: 640px; font-size: 1.08rem; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px;
+    text-decoration: none; font: inherit; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--line); color: var(--text); background: var(--panel);
+  }
+  .btn:hover { border-color: #2f3b4f; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #140800; }
+  .btn svg { width: 18px; height: 18px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; padding: 10px 0 40px; }
+  .pcard {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    text-decoration: none; display: flex; flex-direction: column; transition: transform .2s, border-color .2s;
+  }
+  .pcard:hover { transform: translateY(-3px); border-color: var(--c, var(--accent)); }
+  .pcard img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; background: #0b0f15; }
+  .pcard .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .pcard .cat { font-family: "JetBrains Mono", monospace; font-size: .75rem; color: var(--c, var(--accent)); }
+  .pcard h3 { font-size: 1.5rem; letter-spacing: .02em; }
+  .pcard p { color: var(--muted); font-size: .95rem; }
+  .pcard .more { margin-top: auto; padding-top: 10px; font-weight: 600; color: var(--c, var(--accent)); }
+
+  /* Project detail */
+  .phero { padding: 36px 0 10px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; align-items: center; }
+  .phero figure { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #0b0f15; position: relative; }
+  .phero figure img { width: 100%; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
+  .phero figcaption {
+    position: absolute; left: 10px; bottom: 10px; font-family: "JetBrains Mono", monospace; font-size: .7rem;
+    background: rgba(7,9,13,.75); color: var(--muted); padding: 3px 8px; border-radius: 6px;
+  }
+  .pidx { font-family: "JetBrains Mono", monospace; color: var(--muted); font-size: .8rem; }
+  .phero .cat { font-family: "JetBrains Mono", monospace; color: var(--pa); font-size: .85rem; margin-top: 6px; }
+  .phero h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); letter-spacing: .02em; line-height: 1; margin: 8px 0 10px; }
+  .phero h2 { font-size: clamp(1.05rem, 2.4vw, 1.3rem); font-weight: 500; color: var(--text); opacity: .9; margin-bottom: 14px; }
+  .phero p.abs { color: var(--muted); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 30px 0 10px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .stat b { display: block; font-size: 2rem; line-height: 1.1; color: var(--pa); }
+  .stat span { color: var(--muted); font-size: .85rem; }
+
+  .layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; margin-top: 18px; }
+  .block { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+  .block h3 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .block h3 .n { font-family: "JetBrains Mono", monospace; font-size: .75rem; color: var(--pa); border: 1px solid var(--pa); border-radius: 6px; padding: 1px 6px; }
+  .block p { color: var(--muted); }
+
+  .flow { list-style: none; counter-reset: s; display: grid; gap: 10px; }
+  .flow li {
+    counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start;
+    padding: 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid transparent; transition: border-color .3s, background .3s;
+  }
+  .flow li::before {
+    content: counter(s); width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    font-family: "JetBrains Mono", monospace; font-weight: 600; background: var(--bg); color: var(--pa); border: 1px solid var(--line);
+  }
+  .flow li b { display: block; }
+  .flow li span { color: var(--muted); font-size: .93rem; }
+  .flow li.lit { border-color: var(--pa); background: color-mix(in srgb, var(--pa) 10%, var(--panel-2)); }
+
+  .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .res { border-radius: 12px; padding: 12px; border: 1px solid; }
+  .res b { display: block; }
+  .res span { font-size: .85rem; color: var(--muted); }
+  .res.ok { border-color: var(--ok); background: rgba(34,197,94,.08); } .res.ok b { color: var(--ok); }
+  .res.warn { border-color: var(--warn); background: rgba(245,158,11,.08); } .res.warn b { color: var(--warn); }
+  .res.bad { border-color: var(--bad); background: rgba(239,68,68,.08); } .res.bad b { color: var(--bad); }
+
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  td.q { font-family: "JetBrains Mono", monospace; color: var(--pa); white-space: nowrap; }
+  td.p { color: var(--muted); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 6px 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: .88rem; }
+  .chip.f::before { content: "✓ "; color: var(--pa); }
+  .chip.fut::before { content: "→ "; color: var(--accent-2); }
+
+  .notes { list-style: none; display: grid; gap: 8px; }
+  .notes li { padding: 10px 12px; border-left: 3px solid var(--warn); background: rgba(245,158,11,.07); border-radius: 0 10px 10px 0; color: #e9d7b8; font-size: .93rem; }
+
+  aside.side { position: sticky; top: 76px; display: grid; gap: 16px; }
+  .qrcard { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; text-align: center; }
+  .qrcard .qr { background: #fff; border-radius: 12px; padding: 12px; display: inline-block; width: 100%; max-width: 220px; }
+  .qrcard .qr img { width: 100%; display: block; }
+  .qrcard b { display: block; margin-top: 12px; }
+  .qrcard span { color: var(--muted); font-size: .85rem; }
+  .qrcard .btn { margin-top: 12px; width: 100%; justify-content: center; font-size: .9rem; }
+  .aim { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .aim small { font-family: "JetBrains Mono", monospace; color: var(--pa); font-size: .75rem; }
+  .aim p { color: var(--muted); font-size: .93rem; margin-top: 6px; }
+
+  .conclusion { border-left: 3px solid var(--pa); padding: 4px 0 4px 16px; color: var(--text); font-size: 1.05rem; }
+
+  /* QR — one code at a time */
+  .qrhead { padding-top: 36px; text-align: center; }
+  .qrhead h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+  .qrhead p { color: var(--muted); }
+  .qrpick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 8px; }
+  .qrpick button {
+    font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px 14px 8px 8px; font-weight: 600;
+  }
+  .qrpick button .k {
+    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+    font-family: "JetBrains Mono", monospace; background: var(--bg); border: 1px solid var(--line); color: var(--text);
+  }
+  .qrpick button:hover { color: var(--text); }
+  .qrpick button.on { color: var(--text); border-color: var(--c, var(--accent)); }
+  .qrpick button.on .k { background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); color: #0b0f15; }
+  .qrstage { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 0 30px; }
+  .qrnav {
+    width: 48px; height: 48px; border-radius: 14px; flex: none; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--line); color: var(--text); display: grid; place-items: center;
+  }
+  .qrnav:hover { border-color: #2f3b4f; }
+  .qrnav svg { width: 22px; height: 22px; }
+  .qrtile {
+    background: #fff; color: #0b0f15; border-radius: 22px; padding: 26px 26px 22px; text-align: center;
+    width: min(420px, 100%); border-top: 8px solid var(--c, var(--accent)); animation: fade .3s ease;
+  }
+  .qrtile .num { font-family: "JetBrains Mono", monospace; font-size: .8rem; color: #888; }
+  .qrtile img.code { width: 100%; max-width: 320px; display: block; margin: 6px auto 0; }
+  .qrtile h3 { font-size: 2rem; letter-spacing: .03em; margin-top: 8px; line-height: 1.1; }
+  .qrtile p { font-size: .95rem; color: #444; margin-top: 4px; }
+  .qrtile .scan { font-family: "JetBrains Mono", monospace; font-size: .75rem; color: #888; margin-top: 10px; word-break: break-all; }
+  .qrtile .open { display: inline-block; margin-top: 12px; font-weight: 600; color: #0b0f15; }
+  .qrhint { text-align: center; color: var(--muted); font-size: .85rem; }
+  .qrhint kbd { font-family: "JetBrains Mono", monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--text); }
+  @media (max-width: 560px) {
+    .qrnav { width: 40px; height: 40px; }
+    .qrstage { gap: 8px; }
+    .qrtile { padding: 18px 16px 16px; }
+    .qrhint { display: none; }
+  }
+
+  /* Guide bar */
+  .guide {
+    position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 30; display: flex; align-items: center; gap: 6px;
+    background: rgba(14,19,27,.94); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 16px; padding: 6px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    max-width: calc(100vw - 20px);
+  }
+  .guide button {
+    background: transparent; border: 1px solid transparent; color: var(--muted); cursor: pointer;
+    font: inherit; font-size: .88rem; padding: 9px 12px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .guide button:hover { color: var(--text); background: var(--panel-2); }
+  .guide button.on { color: var(--accent); border-color: var(--accent); }
+  .guide button:disabled { opacity: .35; cursor: default; }
+  .guide svg { width: 18px; height: 18px; flex: none; }
+  .guide .pos { font-family: "JetBrains Mono", monospace; font-size: .8rem; color: var(--muted); padding: 0 6px; white-space: nowrap; }
+  .guide .sep { width: 1px; height: 24px; background: var(--line); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(10px); opacity: 0;
+    background: var(--panel-2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px;
+    font-size: .88rem; transition: .25s; pointer-events: none; z-index: 40;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer.foot { color: var(--muted); font-size: .85rem; padding: 30px 0 10px; border-top: 1px solid var(--line); margin-top: 30px; }
+
+  .view { display: none; }
+  .view.on { display: block; animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Responsive */
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.side { position: static; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .phero { grid-template-columns: 1fr; gap: 20px; padding-top: 20px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .results { grid-template-columns: 1fr; }
+    .intro { grid-template-columns: 1fr; padding-top: 36px; gap: 16px; }
+    .bot { width: 72px; height: 72px; border-radius: 20px; }
+    .bot svg { width: 46px; height: 46px; }
+    aside.side { grid-template-columns: 1fr; }
+    .logo small { display: none; }
+    .block { padding: 18px; }
+    .guide .lbl { display: none; }
+    .guide button { padding: 10px; }
+  }
+  @media (max-width: 380px) { header nav a { padding: 6px 8px; font-size: .85rem; } }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    header.top, .guide, .toast, .qrhead .actions, footer.foot { display: none !important; }
+    .qrhead h1, .qrhead p { color: #000; }
+    .qrtile { border: 1px solid #ddd; break-inside: avoid; }
+    .qrpick, .qrnav, .qrhint { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .view.on, .bot .eye { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">YANTRA<span>X</span><small>// showcase</small></a>
+      <nav>
+        <a href="#" data-nav="home">Projects</a>
+        <a href="#qr" data-nav="qr">QR codes</a>
+        <a href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Overview -->
+    <section class="view" id="v-home">
+      <div class="intro">
+        <div class="bot" id="bot" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="18" width="40" height="32" rx="10" stroke="#ff7a1a" stroke-width="3"/>
+            <line x1="32" y1="18" x2="32" y2="9" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="7" r="3" fill="#ff7a1a"/>
+            <circle class="eye" cx="24" cy="33" r="4" fill="#e8edf4"/>
+            <circle class="eye" cx="40" cy="33" r="4" fill="#e8edf4"/>
+            <path d="M25 42h14" stroke="#8a96a8" stroke-width="3" stroke-linecap="round"/>
+            <line x1="12" y1="34" x2="6" y2="34" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/>
+            <line x1="52" y1="34" x2="58" y2="34" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="tag">// event showcase</span>
+          <h1>Hi, I'm <em>YantraX</em>.<br>Let me show you around.</h1>
+          <p>I'm your guide for today's projects. Pick one below, or start the guided tour and I'll walk you through each project and explain how it works.</p>
+          <div class="actions">
+            <button class="btn primary" id="startTour">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Start guided tour
+            </button>
+            <a class="btn" href="#qr">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>QR codes
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- Project detail (filled by JS) -->
+    <section class="view" id="v-project"></section>
+
+    <!-- QR wall -->
+    <section class="view" id="v-qr">
+      <div class="qrhead">
+        <span class="tag">// scan to explore</span>
+        <h1>Scan a project</h1>
+        <p>Pick a number, then point your phone camera at the code.</p>
+        <div class="qrpick" id="qrpick" role="tablist" aria-label="Choose a project"></div>
+      </div>
+      <div class="qrstage">
+        <button class="qrnav" id="qrPrev" aria-label="Previous code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="qrtile" id="qrtile"></div>
+        <button class="qrnav" id="qrNext" aria-label="Next code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <p class="qrhint">Press <kbd>1</kbd>–<kbd>9</kbd> to choose a project, <kbd>0</kbd> for all projects, <kbd>←</kbd> <kbd>→</kbd> to switch, <kbd>P</kbd> to print this code.</p>
+    </section>
+
+    <footer class="foot">YantraX v02 · Event showcase · <a href="https://github.com/yeshwanthkumardomala/yantrax-v02">Source</a></footer>
+  </main>
+
+  <!-- Guide controls -->
+  <div class="guide" role="toolbar" aria-label="YantraX guide">
+    <button id="gPrev" title="Previous project (←)" aria-label="Previous project">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="pos" id="gPos">—</span>
+    <button id="gNext" title="Next project (→)" aria-label="Next project">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <span class="sep"></span>
+    <button id="gSpeak" title="YantraX explains this project (S)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <span class="lbl" id="gSpeakLbl">Explain</span>
+    </button>
+    <button id="gTour" title="Auto tour: explains each project, then moves on (T)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
+      <span class="lbl">Auto tour</span>
+    </button>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/projects.js"></script>
+  <script>
+  (function () {
+    var P = window.YANTRAX_PROJECTS || [];
+    var $ = function (s) { return document.querySelector(s); };
+    var synth = window.speechSynthesis || null;
+    var state = { idx: -1, speaking: false, tour: false, stepTimer: null };
+
+    /* ---------- Render helpers ---------- */
+    function rows(list, withPurpose) {
+      return list.map(function (r) {
+        return '<tr><td>' + r[0] + '</td><td class="q">' + r[1] + '</td>' +
+          (withPurpose ? '<td class="p">' + (r[2] || '') + '</td>' : '') + '</tr>';
+      }).join('');
+    }
+    function chips(list, cls) {
+      return '<div class="chips">' + list.map(function (t) { return '<span class="chip ' + cls + '">' + t + '</span>'; }).join('') + '</div>';
+    }
+
+    function renderCards() {
+      $('#cards').innerHTML = P.map(function (p, i) {
+        return '<a class="pcard" href="#' + p.slug + '" style="--c:' + p.accent + '">' +
+          '<img src="' + p.image + '" alt="' + p.name + ' project model" loading="lazy">' +
+          '<div class="body"><span class="cat">0' + (i + 1) + ' · ' + p.category + '</span>' +
+          '<h3>' + p.name + '</h3><p>' + p.tagline + '</p><span class="more">Explore →</span></div></a>';
+      }).join('');
+    }
+
+    /* QR codes: 1..N = projects, 0 = all projects */
+    var QR = P.map(function (p, i) {
+      return { n: i + 1, name: p.name, desc: p.tagline, img: p.qr, color: p.accent,
+               url: 'yantrax.v05.in/showcase.html#' + p.slug, href: '#' + p.slug };
+    });
+    QR.push({ n: 0, name: 'ALL PROJECTS', desc: 'The full YantraX guided showcase', img: 'assets/qr-showcase.svg',
+              color: '#ff7a1a', url: 'yantrax.v05.in/showcase.html', href: '#' });
+    var qrIdx = 0;
+
+    function renderQRPicker() {
+      $('#qrpick').innerHTML = QR.map(function (q, i) {
+        return '<button role="tab" data-i="' + i + '" style="--c:' + q.color + '"><span class="k">' + q.n + '</span>' +
+          (q.n === 0 ? 'All' : q.name) + '</button>';
+      }).join('');
+      $('#qrpick').querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () { setQR(+b.dataset.i); });
+      });
+    }
+
+    function setQR(i) {
+      qrIdx = (i + QR.length) % QR.length;
+      var q = QR[qrIdx];
+      $('#qrtile').style.setProperty('--c', q.color);
+      $('#qrtile').innerHTML =
+        '<div class="num">' + (q.n === 0 ? 'ALL' : 'PROJECT ' + q.n + ' / ' + P.length) + '</div>' +
+        '<img class="code" src="' + q.img + '" alt="QR code for ' + q.name + '">' +
+        '<h3>' + q.name + '</h3><p>' + q.desc + '</p><div class="scan">' + q.url + '</div>' +
+        '<a class="open" href="' + q.href + '">Open here →</a>';
+      $('#qrpick').querySelectorAll('button').forEach(function (b) {
+        var on = +b.dataset.i === qrIdx;
+        b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+      });
+      var want = '#qr-' + q.n;
+      if (location.hash !== want) history.replaceState(null, '', want);
+    }
+
+    function renderProject(i) {
+      var p = P[i];
+      document.documentElement.style.setProperty('--pa', p.accent);
+      var n = 0; function num() { n++; return '<span class="n">' + (n < 10 ? '0' : '') + n + '</span>'; }
+
+      var html =
+        '<div class="phero">' +
+          '<figure><img src="' + p.image + '" alt="' + p.name + ' project model"><figcaption>Project model</figcaption></figure>' +
+          '<div><span class="pidx">PROJECT ' + (i + 1) + ' / ' + P.length + '</span>' +
+            '<div class="cat">' + p.category + '</div>' +
+            '<h1>' + p.name + '</h1><h2>' + p.tagline + '</h2>' +
+            '<p class="abs">' + p.abstract + '</p></div>' +
+        '</div>' +
+        '<div class="stats">' + p.stats.map(function (s) {
+          return '<div class="stat"><b>' + s.value + '</b><span>' + s.label + '</span></div>';
+        }).join('') + '</div>' +
+        '<div class="layout"><div>' +
+          '<div class="block"><h3>' + num() + 'How it works</h3><ol class="flow" id="flow">' +
+            p.steps.map(function (s) { return '<li><div><b>' + s[0] + '</b><span>' + s[1] + '</span></div></li>'; }).join('') +
+          '</ol>' +
+          (p.results ? '<div class="results">' + p.results.map(function (r) {
+            return '<div class="res ' + r.tone + '"><b>' + r.label + '</b><span>' + r.desc + '</span></div>';
+          }).join('') + '</div>' : '') +
+          '</div>' +
+          '<div class="block"><h3>' + num() + 'Components</h3><div class="tbl-wrap"><table><thead><tr><th>Component</th><th>Qty</th>' +
+            (p.componentsHasPurpose ? '<th>Purpose</th>' : '') + '</tr></thead><tbody>' +
+            rows(p.components, p.componentsHasPurpose) + '</tbody></table></div></div>' +
+          (p.software ? '<div class="block"><h3>' + num() + 'Software</h3><div class="tbl-wrap"><table><thead><tr><th>Technology</th><th>Used for</th></tr></thead><tbody>' +
+            p.software.map(function (s) { return '<tr><td>' + s[0] + '</td><td class="p">' + s[1] + '</td></tr>'; }).join('') +
+            '</tbody></table></div></div>' : '') +
+          '<div class="block"><h3>' + num() + 'Key features</h3>' + chips(p.features, 'f') + '</div>' +
+          '<div class="block"><h3>' + num() + 'Where it can be used</h3>' + chips(p.applications, '') + '</div>' +
+          '<div class="block"><h3>' + num() + 'Future enhancements</h3>' + chips(p.future, 'fut') + '</div>' +
+          (p.notes ? '<div class="block"><h3>' + num() + 'Safety &amp; limitations</h3><ul class="notes">' +
+            p.notes.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>' : '') +
+          '<div class="block"><h3>' + num() + 'Conclusion</h3><p class="conclusion">' + p.conclusion + '</p></div>' +
+        '</div>' +
+        '<aside class="side">' +
+          '<div class="qrcard"><div class="qr"><img src="' + p.qr + '" alt="QR code for ' + p.name + '"></div>' +
+            '<b>Scan to open on your phone</b><span>yantrax.v05.in</span>' +
+            '<button class="btn" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share this project</button></div>' +
+          '<div class="aim"><small>// AIM</small><p>' + p.aim + '</p></div>' +
+        '</aside></div>';
+
+      $('#v-project').innerHTML = html;
+      $('#shareBtn').addEventListener('click', function () { share(p); });
+    }
+
+    /* ---------- Routing ---------- */
+    function show(view) {
+      ['home', 'project', 'qr'].forEach(function (v) { $('#v-' + v).classList.toggle('on', v === view); });
+      document.querySelectorAll('header nav a[data-nav]').forEach(function (a) {
+        a.classList.toggle('on', a.dataset.nav === (view === 'project' ? 'home' : view));
+      });
+    }
+
+    function route() {
+      var h = location.hash.replace('#', '');
+      var i = P.findIndex(function (p) { return p.slug === h; });
+      stopSpeech();
+      if (i >= 0) {
+        state.idx = i;
+        renderProject(i);
+        show('project');
+        document.title = P[i].name + ' · YantraX Showcase';
+        window.scrollTo(0, 0);
+        if (state.tour) setTimeout(function () { speak(); }, 600);
+      } else if (h === 'qr' || /^qr-\d+$/.test(h)) {
+        state.idx = -1; state.tour = false;
+        show('qr'); document.title = 'QR codes · YantraX Showcase';
+        document.documentElement.style.setProperty('--pa', '#ff7a1a');
+        var n = h === 'qr' ? 1 : parseInt(h.slice(3), 10);
+        setQR(n === 0 ? QR.length - 1 : (n >= 1 && n <= P.length ? n - 1 : 0));
+      } else {
+        state.idx = -1;
+        show('home'); document.title = 'YantraX Showcase';
+        document.documentElement.style.setProperty('--pa', '#ff7a1a');
+      }
+      updateGuide();
+    }
+
+    function go(delta) {
+      if (!P.length) return;
+      var i = state.idx < 0 ? (delta > 0 ? 0 : P.length - 1) : (state.idx + delta + P.length) % P.length;
+      location.hash = P[i].slug;
+    }
+
+    /* ---------- YantraX voice ---------- */
+    function pickVoice() {
+      if (!synth) return null;
+      var vs = synth.getVoices();
+      return vs.find(function (v) { return /en-IN/i.test(v.lang); }) ||
+             vs.find(function (v) { return /Google.*English|Microsoft.*(Aria|Jenny|Guy)/i.test(v.name); }) ||
+             vs.find(function (v) { return /^en/i.test(v.lang); }) || null;
+    }
+
+    function highlightSteps(on) {
+      clearInterval(state.stepTimer);
+      var items = document.querySelectorAll('#flow li');
+      items.forEach(function (li) { li.classList.remove('lit'); });
+      if (!on || !items.length) return;
+      var k = 0;
+      items[0].classList.add('lit');
+      state.stepTimer = setInterval(function () {
+        items[k].classList.remove('lit');
+        k = (k + 1) % items.length;
+        items[k].classList.add('lit');
+      }, 2600);
+    }
+
+    function speak() {
+      var p = P[state.idx];
+      if (!p) return;
+      if (!synth) { toast('Voice is not supported in this browser'); return; }
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(p.narration);
+      var v = pickVoice(); if (v) u.voice = v;
+      u.rate = 0.98; u.pitch = 1.05;
+      u.onstart = function () { state.speaking = true; updateGuide(); highlightSteps(true); };
+      u.onend = u.onerror = function () {
+        var wasSpeaking = state.speaking;
+        state.speaking = false; updateGuide(); highlightSteps(false);
+        if (state.tour && wasSpeaking) setTimeout(function () { if (state.tour) go(1); }, 1800);
+      };
+      synth.speak(u);
+    }
+
+    function stopSpeech() {
+      if (synth) { state.speaking = false; synth.cancel(); }
+      highlightSteps(false);
+    }
+
+    function toggleSpeak() {
+      if (state.idx < 0) { go(1); return; }
+      if (state.speaking) { state.tour = false; stopSpeech(); updateGuide(); } else speak();
+    }
+
+    function toggleTour() {
+      state.tour = !state.tour;
+      if (state.tour) {
+        toast('Auto tour on — YantraX will explain each project');
+        if (state.idx < 0) go(1); else speak();
+      } else { stopSpeech(); toast('Auto tour off'); }
+      updateGuide();
+    }
+
+    function updateGuide() {
+      var onProject = state.idx >= 0;
+      $('#gPos').textContent = onProject ? (state.idx + 1) + ' / ' + P.length : P.length + ' projects';
+      $('#gSpeak').classList.toggle('on', state.speaking);
+      $('#gSpeakLbl').textContent = state.speaking ? 'Stop' : 'Explain';
+      $('#gSpeak').disabled = !onProject;
+      $('#gTour').classList.toggle('on', state.tour);
+      $('#bot') && $('#bot').classList.toggle('talking', state.speaking);
+    }
+
+    /* ---------- Share ---------- */
+    function share(p) {
+      var url = location.origin + location.pathname + '#' + p.slug;
+      if (navigator.share) {
+        navigator.share({ title: p.name + ' · YantraX', text: p.tagline, url: url }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast(url); });
+      } else toast(url);
+    }
+
+    var toastT;
+    function toast(msg) {
+      var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+
+    /* ---------- Events ---------- */
+    $('#gPrev').addEventListener('click', function () { go(-1); });
+    $('#gNext').addEventListener('click', function () { go(1); });
+    $('#gSpeak').addEventListener('click', toggleSpeak);
+    $('#gTour').addEventListener('click', toggleTour);
+    $('#startTour').addEventListener('click', function () { state.tour = true; updateGuide(); go(1); });
+    document.querySelectorAll('header nav a[data-nav="home"]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); state.tour = false; history.pushState(null, '', location.pathname); route(); });
+    });
+
+    $('#qrPrev').addEventListener('click', function () { setQR(qrIdx - 1); });
+    $('#qrNext').addEventListener('click', function () { setQR(qrIdx + 1); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.target.closest('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+      var onQR = $('#v-qr').classList.contains('on');
+      if (/^[0-9]$/.test(e.key)) {
+        var d = +e.key;
+        if (onQR) { if (d === 0) setQR(QR.length - 1); else if (d <= P.length) setQR(d - 1); }
+        else if (d >= 1 && d <= P.length) location.hash = P[d - 1].slug;
+        return;
+      }
+      if (onQR) {
+        if (e.key === 'ArrowRight') setQR(qrIdx + 1);
+        else if (e.key === 'ArrowLeft') setQR(qrIdx - 1);
+        else if (e.key === 'p' || e.key === 'P') window.print();
+        return;
+      }
+      if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 's' || e.key === 'S') toggleSpeak();
+      else if (e.key === 't' || e.key === 'T') toggleTour();
+      else if (e.key === 'Escape') { state.tour = false; stopSpeech(); updateGuide(); }
+    });
+
+    if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function () {};
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    renderCards();
+    renderQRPicker();
+    route();
+  })();
+  </script>
+</body>
+</html>
