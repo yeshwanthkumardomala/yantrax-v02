@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YantraX v02</title>
+<meta name="description" content="YantraX v02 — the next build of the machine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090d;
+    --panel: #0e131b;
+    --line: #1c2533;
+    --text: #e8edf4;
+    --muted: #8a96a8;
+    --accent: #ff7a1a;
+    --accent-2: #ffb36b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #040508;
+    color: var(--text);
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+
+  /* ---------- Stage: the rotatable "screen" ---------- */
+  .stage {
+    position: fixed;
+    left: 50%; top: 50%;
+    width: 100vw; height: 100vh;
+    transform: translate(-50%, -50%) rotate(0deg);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1), width .45s, height .45s, border-radius .45s;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    container-type: inline-size;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+    background-attachment: local;
+  }
+  .stage.framed {
+    border: 1px solid #2a3546;
+    border-radius: 22px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 6px #0b0f15;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 22px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .logo { font-weight: 700; letter-spacing: .04em; }
+  .logo span { color: var(--accent); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: .95rem; }
+  nav a:hover { color: var(--text); }
+
+  .hero { padding: 96px 0 80px; }
+  .tag {
+    font-family: "JetBrains Mono", monospace; font-size: .8rem; color: var(--accent);
+    border: 1px solid var(--accent); padding: 4px 10px; border-radius: 999px; display: inline-block;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 11cqi, 7rem); line-height: .95; margin: 22px 0 18px; letter-spacing: -.03em;
+  }
+  h1 .x { color: var(--accent); }
+  h1 .v { font-family: "JetBrains Mono", monospace; font-size: .32em; color: var(--muted); vertical-align: super; letter-spacing: 0; }
+  .lead { color: var(--muted); font-size: 1.2rem; max-width: 560px; }
+  .cta { margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 8px; text-decoration: none;
+    font-weight: 600; border: 1px solid var(--line); color: var(--text); background: var(--panel);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #140800; }
+  .btn:hover { transform: translateY(-1px); }
+
+  section { padding: 60px 0; }
+  h2 { font-size: 1.8rem; margin-bottom: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card .num { font-family: "JetBrains Mono", monospace; color: var(--accent); font-size: .85rem; }
+  .card h3 { margin: 8px 0 6px; font-size: 1.15rem; }
+  .card p { color: var(--muted); font-size: .95rem; }
+
+  .status { font-family: "JetBrains Mono", monospace; font-size: .9rem; color: var(--muted); }
+  .status b { color: var(--accent-2); font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 110px; margin-top: 40px; color: var(--muted); font-size: .9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  footer a { color: var(--text); }
+
+  @container (max-width: 560px) {
+    nav a { margin-left: 12px; font-size: .88rem; }
+    .hero { padding: 56px 0 48px; }
+    .lead { font-size: 1.05rem; }
+  }
+
+  /* ---------- View controls (always upright) ---------- */
+  .viewbar {
+    position: fixed; right: 16px; bottom: 16px; z-index: 50;
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(14,19,27,.92); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 14px; padding: 6px;
+    font-family: "JetBrains Mono", monospace; font-size: .78rem;
+    max-width: calc(100vw - 32px); flex-wrap: wrap;
+  }
+  .viewbar button {
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    border-radius: 9px; padding: 7px 10px; cursor: pointer; font: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .viewbar button:hover { color: var(--text); background: #151c27; }
+  .viewbar button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  .viewbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+  .viewbar .deg { color: var(--accent-2); min-width: 42px; text-align: center; }
+  .viewbar svg { width: 15px; height: 15px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+    .stage { transition: none; scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="wrap">
+      <header>
+        <div class="logo">YANTRA<span>X</span></div>
+        <nav>
+          <a href="#about">About</a>
+          <a href="#status">Status</a>
+          <a href="https://github.com/yeshwanthkumardomala/yantrax-v02">GitHub</a>
+        </nav>
+      </header>
+
+      <main>
+        <div class="hero">
+          <span class="tag">// version 02</span>
+          <h1>Yantra<span class="x">X</span> <span class="v">v02</span></h1>
+          <p class="lead">The next build of the machine. Rebuilt from the ground up — faster, cleaner, smarter.</p>
+          <div class="cta">
+            <a class="btn primary" href="#about">Explore</a>
+            <a class="btn" href="https://github.com/yeshwanthkumardomala/yantrax-v02">View source</a>
+          </div>
+        </div>
+
+        <section id="about">
+          <h2>What's inside</h2>
+          <div class="grid">
+            <div class="card"><div class="num">01</div><h3>Core</h3><p>A new foundation built for speed and reliability.</p></div>
+            <div class="card"><div class="num">02</div><h3>Modules</h3><p>Plug-in parts you can add, swap and extend.</p></div>
+            <div class="card"><div class="num">03</div><h3>Interface</h3><p>A clean, simple way to control everything.</p></div>
+          </div>
+        </section>
+
+        <section id="status">
+          <h2>Status</h2>
+          <p class="status"><span class="dot"></span>Build <b>v02</b> — in active development</p>
+        </section>
+      </main>
+
+      <footer>
+        <span>© <span id="yr">2026</span> YantraX</span>
+        <span>Made by <a href="https://github.com/yeshwanthkumardomala">yeshwanthkumardomala</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- View controls -->
+  <div class="viewbar" role="toolbar" aria-label="View orientation">
+    <button data-mode="auto" aria-pressed="true" title="Fill the screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Auto
+    </button>
+    <button data-mode="portrait" aria-pressed="false" title="Portrait (9:16)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/></svg>Portrait
+    </button>
+    <button data-mode="landscape" aria-pressed="false" title="Landscape (16:9)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="2"/></svg>Landscape
+    </button>
+    <span class="sep"></span>
+    <button id="rotL" title="Rotate 90° left  [ key ]" aria-label="Rotate 90 degrees left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+    <span class="deg" id="deg">0°</span>
+    <button id="rotR" title="Rotate 90° right  [ ] key ]" aria-label="Rotate 90 degrees right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+    <button id="rotReset" title="Reset rotation  [ 0 key ]" aria-label="Reset rotation">0</button>
+  </div>
+
+  <script>
+  (function () {
+    var stage = document.getElementById('stage');
+    var degEl = document.getElementById('deg');
+    var modeBtns = document.querySelectorAll('.viewbar [data-mode]');
+    var state = { mode: 'auto', rot: 0 };   // rot is a running total so the spin animates the short way
+
+    try {
+      var saved = JSON.parse(localStorage.getItem('yantrax-view') || 'null');
+      if (saved && typeof saved.rot === 'number') state = saved;
+    } catch (e) {}
+
+    function save() { try { localStorage.setItem('yantrax-view', JSON.stringify(state)); } catch (e) {} }
+
+    function layout() {
+      var W = window.innerWidth, H = window.innerHeight;
+      var turned = Math.abs(((state.rot % 360) + 360) % 360) % 180 === 90;
+      var pad = state.mode === 'auto' ? 0 : 24;
+      // Space available for the stage *before* rotation
+      var aw = (turned ? H : W) - pad * 2;
+      var ah = (turned ? W : H) - pad * 2;
+      var w = aw, h = ah;
+      if (state.mode !== 'auto') {
+        var ratio = state.mode === 'portrait' ? 9 / 16 : 16 / 9;   // width / height
+        if (aw / ah > ratio) { h = ah; w = ah * ratio; } else { w = aw; h = aw / ratio; }
+      }
+      stage.style.width = Math.floor(w) + 'px';
+      stage.style.height = Math.floor(h) + 'px';
+      stage.style.transform = 'translate(-50%, -50%) rotate(' + state.rot + 'deg)';
+      stage.classList.toggle('framed', state.mode !== 'auto');
+      var shown = ((state.rot % 360) + 360) % 360;
+      degEl.textContent = shown + '°';
+      modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)); });
+    }
+
+    function setMode(m) { state.mode = m; layout(); save(); }
+    function rotate(d) { state.rot += d; layout(); save(); }
+    function reset() { state.rot = 0; layout(); save(); }
+
+    modeBtns.forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+    document.getElementById('rotL').addEventListener('click', function () { rotate(-90); });
+    document.getElementById('rotR').addEventListener('click', function () { rotate(90); });
+    document.getElementById('rotReset').addEventListener('click', reset);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.target.closest('input, textarea')) return;
+      if (e.key === '[') rotate(-90);
+      else if (e.key === ']') rotate(90);
+      else if (e.key === '0') reset();
+    });
+
+    window.addEventListener('resize', layout);
+    document.getElementById('yr').textContent = new Date().getFullYear();
+    layout();
+  })();
+  </script>
+</body>
+</html>
