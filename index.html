@@ -77,6 +77,10 @@
   }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #140800; }
   .btn:hover { transform: translateY(-1px); }
+  .btn .kbd {
+    font-family: "JetBrains Mono", monospace; font-size: .75em; margin-left: 8px;
+    border: 1px solid rgba(20,8,0,.35); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px;
+  }
 
   section { padding: 60px 0; }
   h2 { font-size: 1.8rem; margin-bottom: 26px; }
@@ -133,7 +137,7 @@
       <header>
         <div class="logo">YANTRA<span>X</span></div>
         <nav>
-          <a href="showcase.html">Showcase</a>
+          <a href="showcase.html">Projects</a>
           <a href="#about">About</a>
           <a href="https://github.com/yeshwanthkumardomala/yantrax-v02">GitHub</a>
         </nav>
@@ -145,7 +149,7 @@
           <h1>Yantra<span class="x">X</span> <span class="v">v02</span></h1>
           <p class="lead">The next build of the machine. Rebuilt from the ground up — faster, cleaner, smarter.</p>
           <div class="cta">
-            <a class="btn primary" href="showcase.html">Event showcase</a>
+            <a class="btn primary" href="showcase.html">View projects <kbd class="kbd">P</kbd></a>
             <a class="btn" href="https://github.com/yeshwanthkumardomala/yantrax-v02">View source</a>
           </div>
         </div>
@@ -243,6 +247,7 @@
       if (e.key === '[') rotate(-90);
       else if (e.key === ']') rotate(90);
       else if (e.key === '0') reset();
+      else if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) location.href = 'showcase.html';
       else if (e.key === 'v' || e.key === 'V') {
         var bar = document.querySelector('.viewbar');
         bar.hidden = !bar.hidden;
