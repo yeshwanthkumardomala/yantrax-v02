@@ -106,18 +106,19 @@
     </main>
 
     <footer>
-      <span>© <span id="yr">2026</span> YantraX</span>
-      <span>Made by <a href="https://github.com/yeshwanthkumardomala">yeshwanthkumardomala</a></span>
+      <span>© <span id="yr">2026</span> YantraX · Made by <a href="https://github.com/yeshwanthkumardomala">yeshwanthkumardomala</a></span>
+      <span>Organizer: <a href="kiosk.html">Kiosk mode (K)</a> · <a href="cards.html">Print stand cards</a></span>
     </footer>
   </div>
 
   <script src="js/orient.js?v=1"></script>
-  <script src="js/env.js?v=1"></script>
+  <script src="js/env.js?v=2"></script>
   <script>
     document.getElementById('yr').textContent = new Date().getFullYear();
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'p' || e.key === 'P') location.href = 'showcase.html';
+      else if (e.key === 'k' || e.key === 'K') location.href = 'kiosk.html';
     });
   </script>
 </body>

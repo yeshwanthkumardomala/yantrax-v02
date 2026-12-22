@@ -85,7 +85,8 @@
 
   aside { position: sticky; top: 80px; display: grid; gap: 14px; }
   .qr { background: #fff; color: #0b0f15; border-radius: 20px; padding: 20px; text-align: center; border-top: 8px solid var(--pa); }
-  .qr img { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
+  .qr .code { width: 100%; max-width: 260px; margin: 0 auto; }
+  .qr .code svg { width: 100%; height: auto; display: block; }
   .qr b { display: block; margin-top: 10px; font-size: 1.05rem; }
   .qr span { color: #555; font-size: .85rem; }
   .btn {
@@ -104,7 +105,7 @@
   @container (max-width: 860px) {
     .brief { grid-template-columns: 1fr; padding-bottom: 40px; }
     aside { position: static; }
-    .qr img { max-width: 240px; }
+    .qr .code { max-width: 240px; }
   }
   @container (max-width: 640px) {
     .pitem { grid-template-columns: 48px 1fr; grid-template-rows: auto auto; gap: 12px 14px; padding: 12px; }
@@ -147,8 +148,10 @@
   </main>
 
   <script src="js/orient.js?v=1"></script>
-  <script src="js/env.js?v=1"></script>
-  <script src="js/projects.js?v=2"></script>
+  <script src="js/env.js?v=2"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/qr.js?v=1"></script>
+  <script src="js/projects.js?v=3"></script>
   <script>
   (function () {
     var P = window.YANTRAX_PROJECTS || [];
@@ -182,8 +185,8 @@
           (p.note ? '<p class="note">' + p.note + '</p>' : '') +
         '</div>' +
         '<aside>' +
-          '<div class="qr"><img src="' + p.qr + '" alt="QR code for ' + p.name + '">' +
-            '<b>Scan to open on your phone</b><span>yantrax.v05.in</span></div>' +
+          '<div class="qr"><div class="code">' + YXQR.svg(YXQR.projectUrl(p.slug), { label: 'QR code for ' + p.name }) + '</div>' +
+            '<b>Scan to open on your phone</b><span>' + YXQR.shortUrl(YXQR.siteBase()) + '</span></div>' +
           '<button class="btn primary" id="speakBtn">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>' +
             '<span id="speakLbl">YantraX, explain</span></button>' +
@@ -264,6 +267,7 @@
       if (/^[1-9]$/.test(k)) open(+k);
       else if (k === 'p' || k === 'escape' || k === 'backspace') { if (cur >= 0) { e.preventDefault(); location.hash = ''; } }
       else if (k === 'h') location.href = 'index.html';
+      else if (k === 'k') location.href = 'kiosk.html' + (cur >= 0 ? '#' + P[cur].slug : '');
       else if (cur >= 0 && k === 'arrowright') go(1);
       else if (cur >= 0 && k === 'arrowleft') go(-1);
       else if (cur >= 0 && k === 's') toggleSpeak();

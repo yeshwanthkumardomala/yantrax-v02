@@ -9,6 +9,7 @@
 
   function add() {
     var b = document.createElement('div');
+    b.className = 'yx-env';
     b.textContent = 'TEST SITE';
     b.setAttribute('aria-label', 'This is the test site');
     b.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2000;' +
@@ -16,6 +17,9 @@
       'letter-spacing:.12em;padding:5px 10px;border-radius:999px;pointer-events:none;' +
       'box-shadow:0 4px 14px rgba(0,0,0,.4)';
     document.body.appendChild(b);
+    var st = document.createElement('style');
+    st.textContent = '@media print{.yx-env{display:none !important}}';
+    document.head.appendChild(st);
     if (document.title.indexOf('[TEST]') !== 0) document.title = '[TEST] ' + document.title;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);

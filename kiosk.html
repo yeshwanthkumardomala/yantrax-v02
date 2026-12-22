@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiosk · YantraX</title>
+<meta name="theme-color" content="#07090d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
+    --text: #e8edf4; --muted: #8a96a8; --accent: #ff7a1a; --pa: #ff7a1a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px; background-position: -1px -1px;
+    color: var(--text); font-family: "Space Grotesk", system-ui, sans-serif; line-height: 1.35;
+    user-select: none; -webkit-user-select: none;
+  }
+  .kiosk { height: 100%; min-height: 100%; position: relative; container-type: size; overflow: hidden; }
+  .kiosk.nocursor, .kiosk.nocursor * { cursor: none !important; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; animation: kin .5s ease; }
+  @keyframes kin { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: absolute; left: 3cqmin; right: 3cqmin; top: 2.4cqmin; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 2cqmin;
+  }
+  .brand { font-weight: 700; letter-spacing: .05em; font-size: 2.6cqmin; }
+  .brand span { color: var(--accent); }
+  .dots { display: flex; gap: 1cqmin; align-items: center; }
+  .dots i {
+    display: grid; place-items: center; min-width: 4.2cqmin; height: 4.2cqmin; border-radius: 1.2cqmin; padding: 0 1cqmin;
+    font: 600 2cqmin "JetBrains Mono", monospace; font-style: normal; color: var(--muted);
+    background: var(--panel); border: 1px solid var(--line); transition: .3s;
+  }
+  .dots i.on { color: #0b0f15; background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); transform: scale(1.08); }
+  .chip {
+    font: 600 1.8cqmin "JetBrains Mono", monospace; letter-spacing: .06em; padding: .9cqmin 1.6cqmin;
+    border-radius: 999px; border: 1px solid var(--line); background: rgba(14,19,27,.85); color: var(--muted); white-space: nowrap;
+  }
+  .chip b { color: var(--accent); }
+  .chip.auto::before { content: ""; display: inline-block; width: 1.2cqmin; height: 1.2cqmin; border-radius: 50%; background: #22c55e; margin-right: 1cqmin; vertical-align: middle; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  /* ---------- Caption (subtitles) ---------- */
+  .caption {
+    min-height: 9cqmin; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 3.4cqmin; font-weight: 500; color: var(--text); padding: 1.5cqmin 4cqmin;
+    background: rgba(5,7,10,.75); border-top: 1px solid var(--line); transition: opacity .25s;
+  }
+  .caption:empty { opacity: 0; }
+
+  /* ---------- Face screen ---------- */
+  #s-face .wrap { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto auto; }
+  #s-face .facebox { display: grid; place-items: center; padding-top: 8cqmin; }
+  #s-face .bigface { width: 62cqmin; height: 49cqmin; }
+  #s-face .caption { background: transparent; border: 0; font-size: 4.4cqmin; min-height: 14cqmin; }
+  #s-face .foot { display: flex; align-items: center; justify-content: center; gap: 1.6cqmin; flex-wrap: wrap; padding: 0 3cqmin 4cqmin; color: var(--muted); font-size: 2.3cqmin; }
+  #s-face .foot .p { display: inline-flex; align-items: center; gap: 1cqmin; background: var(--panel); border: 1px solid var(--line); border-radius: 1.6cqmin; padding: .8cqmin 1.6cqmin .8cqmin .8cqmin; color: var(--text); font-weight: 600; }
+  #s-face .foot .p b { display: grid; place-items: center; width: 3.6cqmin; height: 3.6cqmin; border-radius: 1cqmin; background: var(--c); color: #0b0f15; font-family: "JetBrains Mono", monospace; }
+
+  /* ---------- Project screen ---------- */
+  #s-proj .wrap {
+    position: absolute; inset: 0; display: grid;
+    grid-template-columns: 1.3fr 1fr; grid-template-rows: 9cqmin minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "left right" "cap cap";
+  }
+  #s-proj .left { grid-area: left; padding: 2cqmin 2cqmin 2cqmin 4cqmin; display: grid; grid-template-rows: minmax(0, 1.1fr) auto; gap: 2cqmin; min-height: 0; }
+  #s-proj .right { grid-area: right; padding: 2cqmin 4cqmin 2cqmin 2cqmin; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2cqmin; min-height: 0; }
+  #s-proj .caption { grid-area: cap; }
+  #s-proj figure { min-height: 0; border-radius: 2.4cqmin; overflow: hidden; border: 1px solid var(--line); background: #0b0f15; }
+  #s-proj figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .steps { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqmin; counter-reset: s; }
+  .steps li {
+    counter-increment: s; display: grid; grid-template-columns: 4.4cqmin 1fr; gap: 1.2cqmin; align-items: start;
+    padding: 1.2cqmin; border-radius: 1.6cqmin; background: var(--panel); border: 2px solid var(--line);
+    font-size: 2.05cqmin; color: var(--muted); transition: border-color .35s, color .35s, background .35s;
+  }
+  .steps li::before {
+    content: counter(s); width: 4.4cqmin; height: 4.4cqmin; border-radius: 1.1cqmin; display: grid; place-items: center;
+    font: 700 2.2cqmin "JetBrains Mono", monospace; color: #0b0f15; background: var(--pa);
+  }
+  .steps li.lit { border-color: var(--pa); color: var(--text); background: color-mix(in srgb, var(--pa) 12%, var(--panel)); }
+  .head { display: grid; grid-template-columns: 17cqmin 1fr; gap: 2cqmin; align-items: center; }
+  .miniface { width: 17cqmin; height: 13.5cqmin; }
+  .num { font: 600 1.9cqmin "JetBrains Mono", monospace; color: var(--pa); letter-spacing: .08em; }
+  .head h1 { font-size: 7.2cqmin; line-height: 1; letter-spacing: .03em; margin: .6cqmin 0; }
+  .head h2 { font-size: 2.6cqmin; font-weight: 500; color: var(--text); opacity: .9; }
+  .qrcard {
+    background: #fff; color: #0b0f15; border-radius: 2.6cqmin; border-top: 1.2cqmin solid var(--pa);
+    padding: 2cqmin; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; min-height: 0; text-align: center;
+  }
+  .qrcard .code { height: 100%; aspect-ratio: 1; max-width: 100%; min-height: 0; }
+  .qrcard .code svg { width: 100%; height: 100%; display: block; }
+  .qrcard b { font-size: 2.4cqmin; margin-top: 1cqmin; display: block; }
+  .qrcard span { font: 1.6cqmin "JetBrains Mono", monospace; color: #666; }
+
+  /* Portrait monitor */
+  @container (max-aspect-ratio: 1/1) {
+    #s-proj .wrap {
+      grid-template-columns: 1fr; grid-template-rows: 7cqmin auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "top" "head" "left" "qr" "cap";
+    }
+    #s-proj .right { display: contents; }
+    #s-proj .head { grid-area: head; padding: 2cqmin 4cqmin 0; }
+    #s-proj .left { padding: 2cqmin 4cqmin; grid-template-rows: minmax(0, 1fr) auto; }
+    #s-proj .qrcard { grid-area: qr; margin: 0 4cqmin 2cqmin; grid-template-columns: 26cqmin 1fr; grid-template-rows: auto; align-items: center; text-align: left; gap: 3cqmin; }
+    #s-proj .qrcard .code { height: auto; width: 26cqmin; }
+    .steps { grid-template-columns: 1fr; }
+    .head h1 { font-size: 9cqmin; }
+    .head h2 { font-size: 3.2cqmin; }
+    .steps li { font-size: 2.8cqmin; }
+    .caption { font-size: 3.6cqmin; }
+    #s-face .bigface { width: 78cqmin; height: 62cqmin; }
+  }
+
+  /* ---------- Start overlay ---------- */
+  #start { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: #05070a; cursor: pointer; }
+  #start .in { text-align: center; display: grid; justify-items: center; gap: 2.4cqmin; }
+  #start .startface { width: 40cqmin; height: 32cqmin; }
+  #start h1 { font-size: 6cqmin; letter-spacing: .02em; }
+  #start h1 span { color: var(--accent); }
+  #start p { color: var(--muted); font-size: 2.6cqmin; }
+  #start .go { margin-top: 1cqmin; background: var(--accent); color: #140800; font-weight: 700; font-size: 3cqmin; border: 0; border-radius: 1.6cqmin; padding: 1.8cqmin 4cqmin; cursor: pointer; font-family: inherit; }
+  #start .keys { font: 1.8cqmin "JetBrains Mono", monospace; color: var(--muted); max-width: 80cqmin; line-height: 1.8; }
+  #start kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .6cqmin; padding: 0 .8cqmin; background: var(--panel); color: var(--text); font-family: inherit; }
+
+  /* ---------- Controls (appear on mouse/touch) ---------- */
+  .ctrl {
+    position: absolute; right: 3cqmin; bottom: 13cqmin; z-index: 10; display: flex; gap: 1cqmin;
+    background: rgba(14,19,27,.92); border: 1px solid var(--line); border-radius: 2cqmin; padding: 1cqmin;
+    opacity: 0; transform: translateY(1cqmin); transition: .25s; pointer-events: none;
+  }
+  .ctrl.show { opacity: 1; transform: none; pointer-events: auto; }
+  .ctrl button {
+    width: 7cqmin; height: 7cqmin; min-width: 44px; min-height: 44px; border-radius: 1.4cqmin; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); cursor: pointer; display: grid; place-items: center;
+  }
+  .ctrl button:hover { border-color: var(--accent); }
+  .ctrl svg { width: 55%; height: 55%; }
+
+  @media (prefers-reduced-motion: reduce) { .screen.on { animation: none; } .chip.auto::before { animation: none; } }
+</style>
+</head>
+<body>
+<div class="kiosk" id="kiosk">
+
+  <!-- Face screen (intro / outro) -->
+  <section class="screen" id="s-face">
+    <div class="topbar">
+      <div class="brand">YANTRA<span>X</span></div>
+      <div class="dots" id="dots1"></div>
+      <div class="chip" id="chip1"></div>
+    </div>
+    <div class="wrap">
+      <div class="facebox"><div class="bigface" id="bigface"></div></div>
+      <div class="caption" id="cap1"></div>
+      <div class="foot" id="foot"></div>
+    </div>
+  </section>
+
+  <!-- Project screen -->
+  <section class="screen" id="s-proj">
+    <div class="wrap">
+      <div class="topbar" style="grid-area:top;position:relative;left:auto;right:auto;top:auto;padding:2.4cqmin 3cqmin 0">
+        <div class="brand">YANTRA<span>X</span></div>
+        <div class="dots" id="dots2"></div>
+        <div class="chip" id="chip2"></div>
+      </div>
+      <div class="left">
+        <figure><img id="pimg" alt=""></figure>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="right">
+        <div class="head">
+          <div class="miniface" id="miniface"></div>
+          <div>
+            <div class="num" id="pnum"></div>
+            <h1 id="pname"></h1>
+            <h2 id="ptag"></h2>
+          </div>
+        </div>
+        <div class="qrcard">
+          <div class="code" id="pqr"></div>
+          <div><b>Scan to read more on your phone</b><span id="purl"></span></div>
+        </div>
+      </div>
+      <div class="caption" id="cap2"></div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <div class="ctrl" id="ctrl" role="toolbar" aria-label="Kiosk controls">
+    <button id="cPrev" aria-label="Previous project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button id="cPlay" aria-label="Pause or resume tour"><svg viewBox="0 0 24 24" fill="currentColor" id="cPlayIcon"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button id="cNext" aria-label="Next project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button id="cExit" aria-label="Exit kiosk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <!-- Start overlay -->
+  <div id="start" role="button" tabindex="0" aria-label="Start kiosk">
+    <div class="in">
+      <div class="startface" id="startface"></div>
+      <h1>YANTRA<span>X</span> kiosk</h1>
+      <p>YantraX will explain each project in turn and keep looping.</p>
+      <button class="go" id="goBtn">Tap or press any key to start</button>
+      <div class="keys">
+        <kbd>←</kbd> <kbd>→</kbd> switch · <kbd>1</kbd>–<kbd>9</kbd> pick project · <kbd>Space</kbd> pause ·
+        <kbd>S</kbd> explain again · <kbd>F</kbd> full screen · <kbd>H</kbd> exit ·
+        <kbd>[</kbd> <kbd>]</kbd> rotate · <kbd>V</kbd> orientation bar
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/orient.js?v=1"></script>
+<script src="js/env.js?v=2"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/qr.js?v=1"></script>
+<script src="js/face.js?v=1"></script>
+<script src="js/projects.js?v=3"></script>
+<script>
+(function () {
+  var P = window.YANTRAX_PROJECTS || [];
+  var $ = function (s) { return document.querySelector(s); };
+  var synth = window.speechSynthesis || null;
+  var IDLE_MS = 60000;
+
+  var INTRO = "Hello! I'm YantraX, your guide for today's event. Let me show you our projects.";
+  var OUTRO = "That's all our projects for now. Scan a QR code at any stand to read more on your phone. Starting again!";
+
+  /* ---------- Faces ---------- */
+  var bigFace = YXFace.create($('#bigface'));
+  var miniFace = YXFace.create($('#miniface'));
+  var startFace = YXFace.create($('#startface'));
+  startFace.mood('sleep');
+
+  /* ---------- Static bits ---------- */
+  var dotsHTML = '<i data-i="intro" style="--c:var(--accent)">★</i>' + P.map(function (p, i) {
+    return '<i data-i="' + i + '" style="--c:' + p.accent + '">' + (i + 1) + '</i>';
+  }).join('');
+  $('#dots1').innerHTML = dotsHTML; $('#dots2').innerHTML = dotsHTML;
+  $('#foot').innerHTML = '<span>Projects:</span>' + P.map(function (p, i) {
+    return '<span class="p" style="--c:' + p.accent + '"><b>' + (i + 1) + '</b>' + p.name + '</span>';
+  }).join('') + '<span>· Scan a QR code at any stand</span>';
+
+  /* ---------- State ---------- */
+  // Sequence: intro face, each project, outro face, then loop
+  var seq = ['intro'].concat(P.map(function (_, i) { return i; })).concat(['outro']);
+  var pos = 0;
+  var mode = 'auto';             // auto | manual | paused
+  var lastInput = Date.now();
+  var waitT = null, stepTimer = null;
+  var activeFace = bigFace, activeCap = $('#cap1');
+
+  /* ---------- Speech with subtitles ---------- */
+  var sayId = 0;
+  function voice() {
+    var vs = synth ? synth.getVoices() : [];
+    return vs.find(function (v) { return /en-IN/i.test(v.lang); }) ||
+           vs.find(function (v) { return /^en/i.test(v.lang) && /Google|Microsoft|Natural/i.test(v.name); }) ||
+           vs.find(function (v) { return /^en/i.test(v.lang); }) || null;
+  }
+  function sentences(text) {
+    // Split on . ! ? followed by a capital letter, so "A.I. and I.o.T. based" stays in one piece
+    return text.split(/(?<=[.!?])\s+(?=[A-Z"'])/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function say(text, done) {
+    var id = ++sayId;
+    var parts = sentences(text), k = 0;
+    var v = voice();
+    var useVoice = !!(synth && v);
+    if (synth) synth.cancel();
+    function next() {
+      if (id !== sayId) return;
+      if (k >= parts.length) { activeFace.talk(false); activeCap.textContent = ''; if (done) done(); return; }
+      var s = parts[k++];
+      activeCap.textContent = s;
+      activeFace.talk(true);
+      var words = s.split(/\s+/).length;
+      var guess = Math.max(1800, words * 420);           // fallback timing if no voice / no onend
+      var finished = false;
+      function fin() { if (finished) return; finished = true; clearTimeout(safety); if (id === sayId) setTimeout(next, 220); }
+      var safety = setTimeout(fin, useVoice ? guess * 2.2 + 2500 : guess);
+      if (useVoice) {
+        var u = new SpeechSynthesisUtterance(s);
+        u.voice = v; u.lang = v.lang; u.rate = 0.98; u.pitch = 1.05;
+        u.onboundary = function () { if (id === sayId) activeFace.pulse(); };
+        u.onend = u.onerror = fin;
+        synth.speak(u);
+      }
+    }
+    setTimeout(next, 80);
+  }
+  function hush() {
+    sayId++;
+    if (synth) synth.cancel();
+    bigFace.talk(false); miniFace.talk(false);
+    $('#cap1').textContent = ''; $('#cap2').textContent = '';
+  }
+
+  /* ---------- Rendering ---------- */
+  function setDots(step) {
+    document.querySelectorAll('.dots i').forEach(function (d) {
+      var on = step === 'intro' || step === 'outro' ? d.dataset.i === 'intro' : d.dataset.i === String(step);
+      d.classList.toggle('on', on);
+    });
+  }
+  function showFace(step) {
+    $('#s-proj').classList.remove('on'); $('#s-face').classList.add('on');
+    activeFace = bigFace; activeCap = $('#cap1');
+    document.documentElement.style.setProperty('--pa', '#ff7a1a');
+    bigFace.mood('idle');
+    setDots(step);
+  }
+  function showProject(i) {
+    var p = P[i];
+    $('#s-face').classList.remove('on'); $('#s-proj').classList.add('on');
+    activeFace = miniFace; activeCap = $('#cap2');
+    document.documentElement.style.setProperty('--pa', p.accent);
+    $('#pimg').src = p.image; $('#pimg').alt = p.name + ' project model';
+    $('#pnum').textContent = 'PROJECT ' + (i + 1) + ' OF ' + P.length;
+    $('#pname').textContent = p.name;
+    $('#ptag').textContent = p.tagline;
+    $('#steps').innerHTML = p.how.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    var url = YXQR.projectUrl(p.slug);
+    $('#pqr').innerHTML = YXQR.svg(url, { label: 'QR code for ' + p.name });
+    $('#purl').textContent = YXQR.shortUrl(url);
+    miniFace.mood('idle');
+    setDots(i);
+  }
+  function light(on) {
+    clearInterval(stepTimer);
+    var li = document.querySelectorAll('#steps li');
+    li.forEach(function (x) { x.classList.remove('lit'); });
+    if (!on || !li.length) return;
+    var k = 0; li[0].classList.add('lit');
+    stepTimer = setInterval(function () { li[k].classList.remove('lit'); k = (k + 1) % li.length; li[k].classList.add('lit'); }, 3400);
+  }
+
+  /* ---------- Tour engine ---------- */
+  function clearWaits() { clearTimeout(waitT); waitT = null; light(false); }
+  function wait(ms, fn) { clearTimeout(waitT); waitT = setTimeout(fn, ms); }
+
+  function runStep() {
+    clearWaits(); hush();
+    var step = seq[pos];
+    if (step === 'intro' || step === 'outro') {
+      showFace(step);
+      wait(500, function () {
+        say(step === 'intro' ? INTRO : OUTRO, function () {
+          bigFace.mood('happy');
+          wait(step === 'intro' ? 1200 : 3500, advance);
+        });
+      });
+    } else {
+      showProject(step);
+      explainCurrent(function () { wait(2600, advance); });
+    }
+    updateChip();
+  }
+
+  function explainCurrent(done) {
+    var step = seq[pos];
+    if (typeof step !== 'number') { if (done) done(); return; }
+    hush(); clearWaits();
+    miniFace.mood('thinking');
+    wait(700, function () {
+      light(true);
+      // The intro already greets visitors, so drop a leading "Hello! I am YantraX."
+      var text = P[step].narration.replace(/^(Hello|Hi)!?\s+I am YantraX\.\s*/i, '');
+      say(text, function () {
+        light(false); miniFace.mood('happy');
+        if (done) done();
+      });
+    });
+  }
+
+  function advance() {
+    if (mode !== 'auto') return;
+    pos = (pos + 1) % seq.length;
+    runStep();
+  }
+
+  /* ---------- Manual control ---------- */
+  function touch() { lastInput = Date.now(); updateChip(); }
+
+  function currentProject() { var s = seq[pos]; return typeof s === 'number' ? s : -1; }
+
+  function goProject(i) {
+    if (!P.length) return;
+    i = (i + P.length) % P.length;
+    mode = 'manual'; touch();
+    clearWaits(); hush();
+    pos = seq.indexOf(i);
+    showProject(i);
+    explainCurrent(null);
+    updateChip();
+  }
+
+  function togglePause() {
+    touch();
+    if (mode === 'auto') { mode = 'paused'; clearWaits(); hush(); if (seq[pos] === 'intro' || seq[pos] === 'outro') bigFace.mood('idle'); else miniFace.mood('idle'); }
+    else { mode = 'auto'; runStep(); }
+    updateChip();
+  }
+
+  function updateChip() {
+    var left = Math.max(0, Math.ceil((IDLE_MS - (Date.now() - lastInput)) / 1000));
+    var t = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    var html, cls = 'chip';
+    if (mode === 'auto') { html = 'AUTO TOUR'; cls += ' auto'; }
+    else html = (mode === 'paused' ? 'PAUSED' : 'MANUAL') + ' · tour restarts in <b>' + t + '</b>';
+    ['#chip1', '#chip2'].forEach(function (s) { var c = $(s); c.className = cls; c.innerHTML = html; });
+    $('#cPlayIcon').innerHTML = mode === 'auto'
+      ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+
+  // Idle watchdog: after a minute without input, restart the tour from the start
+  setInterval(function () {
+    if (!started) return;
+    if (mode !== 'auto' && Date.now() - lastInput > IDLE_MS) { mode = 'auto'; pos = 0; runStep(); }
+    else if (mode !== 'auto') updateChip();
+  }, 1000);
+
+  /* ---------- Start ---------- */
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    try { var fs = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (fs && fs.catch) fs.catch(function () {}); } catch (e) {}
+    if (synth) { try { synth.cancel(); synth.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
+    $('#start').style.display = 'none';
+    startFace.destroy();
+    var slug = location.hash.replace('#', '');
+    var i = P.findIndex(function (p) { return p.slug === slug; });
+    pos = i >= 0 ? seq.indexOf(i) : 0;
+    mode = 'auto';
+    runStep();
+  }
+  $('#start').addEventListener('click', start);
+
+  function exitKiosk() {
+    hush();
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    location.href = 'index.html';
+  }
+  function toggleFull() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    } catch (e) {}
+  }
+
+  $('#cPrev').addEventListener('click', function (e) { e.stopPropagation(); var c = currentProject(); goProject(c < 0 ? P.length - 1 : c - 1); });
+  $('#cNext').addEventListener('click', function (e) { e.stopPropagation(); var c = currentProject(); goProject(c < 0 ? 0 : c + 1); });
+  $('#cPlay').addEventListener('click', function (e) { e.stopPropagation(); togglePause(); });
+  $('#cExit').addEventListener('click', function (e) { e.stopPropagation(); exitKiosk(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === '[' || k === ']' || k === '0' || k === 'v') { if (started) touch(); return; }   // orientation keys (handled by orient.js)
+    if (!started) { if (k !== 'escape' && k !== 'tab') { e.preventDefault(); start(); } return; }
+    if (/^[1-9]$/.test(k) && +k <= P.length) goProject(+k - 1);
+    else if (k === 'arrowright') { var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }
+    else if (k === 'arrowleft') { var c2 = currentProject(); goProject(c2 < 0 ? P.length - 1 : c2 - 1); }
+    else if (k === ' ' || k === 'spacebar') { e.preventDefault(); togglePause(); }
+    else if (k === 's' || k === 'enter') { touch(); if (currentProject() >= 0) { if (mode === 'auto') mode = 'manual'; explainCurrent(null); updateChip(); } }
+    else if (k === 'f') toggleFull();
+    else if (k === 'h' || k === 'q') exitKiosk();
+  });
+
+  /* ---------- Show controls + cursor on mouse/touch, hide after 3 s ---------- */
+  var hideT;
+  function wake() {
+    $('#ctrl').classList.add('show'); $('#kiosk').classList.remove('nocursor');
+    clearTimeout(hideT);
+    hideT = setTimeout(function () { $('#ctrl').classList.remove('show'); if (started) $('#kiosk').classList.add('nocursor'); }, 3000);
+  }
+  ['mousemove', 'touchstart', 'pointerdown'].forEach(function (ev) { document.addEventListener(ev, function () { if (started) wake(); }, { passive: true }); });
+
+  if (synth) { synth.getVoices(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = function () {}; }
+  showFace('intro');
+  updateChip();
+})();
+</script>
+</body>
+</html>
