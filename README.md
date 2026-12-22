@@ -17,7 +17,6 @@ YantraX is a robot guide for project showcases. The site lets visitors explore e
 | Kiosk | `kiosk.html` | The YantraX monitor: full-screen spoken tour with the animated face |
 | Stand cards | `cards.html` | Printable A5 cards with QR codes |
 | Phone remote | `remote.html` | Organizers: control YantraX from a paired phone |
-| Quiz | `quiz.html` | Visitors: 5 questions about the projects, asked by YantraX |
 | What's new | `whats-new.html` | Release notes from `changelog.json` |
 | Not found | `404.html` | Shown for broken links |
 
@@ -44,7 +43,6 @@ js/robotvoice.js           robot voice effects for live voice and typed speech
 js/motors.js               driving commands, watchdog, obstacle stop (simulator until the Mega firmware)
 js/vendor/peerjs.min.js    PeerJS 1.5.4 (MIT)
 js/stats.js                visitor stats (this laptop only)
-js/quiz.js                 quiz questions from project files
 js/zip.js                  zip download for edited projects
 sw.js                      offline copy (file list written by tools/build-sw.py)
 remote.html                the phone remote

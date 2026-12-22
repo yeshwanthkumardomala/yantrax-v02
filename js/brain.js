@@ -17,8 +17,8 @@
    bumps -> 'ouch', tipped over -> 'whoa'.
    brain.destroy() */
 (function () {
-  var NAUGHTY = ['peekaboo', 'lookAround', 'rollEyes', 'yawn', 'sneeze', 'fakeCry', 'pout', 'angel', 'dizzy', 'fakeSleep', 'wink', 'dance', 'laughFit', 'waveNobody', 'starEyes', 'shrug', 'idea', 'love'];
-  var POKES = ['wink', 'greet', 'laughFit', 'starEyes', 'thankYou', 'dance', 'love'];
+  var NAUGHTY = ['peekaboo', 'lookAround', 'rollEyes', 'yawn', 'sneeze', 'fakeCry', 'pout', 'angel', 'dizzy', 'fakeSleep', 'wink', 'dance', 'laughFit', 'waveNobody', 'starEyes', 'shrug', 'idea', 'love', 'sing', 'blush', 'showOff', 'eek'];
+  var POKES = ['wink', 'greet', 'laughFit', 'starEyes', 'thankYou', 'dance', 'love', 'blush', 'celebrate'];
 
   function create(head, opts) {
     opts = opts || {};
@@ -52,7 +52,7 @@
       pointerAt = now();
       input();
     };
-    var onKey = function () { input(); };
+    var onKey = function (e) { if (!e.defaultPrevented) input(); };   // face keys (js/facekeys.js) set their own mood
     var onTap = function () { b.poke(); };
     window.addEventListener('pointermove', onPointer, { passive: true });
     window.addEventListener('pointerdown', onPointer, { passive: true });

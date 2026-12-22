@@ -10,6 +10,7 @@
    buddy.talk(on)        moving mouth
    buddy.look(x, y)      look toward x, y in -1..1 (null = on its own)
    buddy.onMood(fn)      fn(name, panelColour) on every change
+   buddy.stopAntic()     end the current antic at once
    buddy.mount(el), buddy.destroy(), buddy.getMood(), buddy.busy()            */
 import * as THREE from './vendor/three.module.min.js';
 
@@ -36,6 +37,14 @@ export const MOODS = {
   crying:    ['#1d3f4f', 'Crying'],
   angel:     ['#4cbf9c', 'Angel'],
   listening: ['#4cbf9c', 'Listening'],
+  excited:   ['#ffcf6b', 'Excited'],
+  shy:       ['#f7a1c0', 'Shy'],
+  proud:     ['#ffcf6b', 'Proud'],
+  cool:      ['#9fd2ff', 'Cool'],
+  confused:  ['#c9b8e8', 'Confused'],
+  scared:    ['#9c8cf0', 'Scared'],
+  nervous:   ['#f4a184', 'Nervous'],
+  singing:   ['#9fd2ff', 'Singing'],
   talking:   ['#9fd2ff', 'Explaining']
 };
 export const MOOD_LIST = Object.keys(MOODS).filter((k) => k !== 'talking');
@@ -43,7 +52,7 @@ export const ANTIC_LABELS = {
   greet: 'Wave hello', thankYou: 'Thank you', idea: 'Idea', starEyes: 'Star eyes', laughFit: 'Laughing fit', dance: 'Dance',
   peekaboo: 'Peekaboo', lookAround: 'Look around', rollEyes: 'Roll eyes', yawn: 'Yawn', sneeze: 'Sneeze', fakeCry: 'Fake cry',
   pout: 'Pout', angel: 'Angel', dizzy: 'Dizzy spin', fakeSleep: 'Fake sleep', wink: 'Wink', shrug: 'Shrug', love: 'Love',
-  waveNobody: 'Wave at nobody', think: 'Think', nod: 'Nod', shake: 'Head shake', wakeUp: 'Wake up', ouch: 'Ouch (bumped)', whoa: 'Whoa (tilted)'
+  waveNobody: 'Wave at nobody', think: 'Think', nod: 'Nod', shake: 'Head shake', wakeUp: 'Wake up', ouch: 'Ouch (bumped)', whoa: 'Whoa (tilted)', sing: 'Sing', blush: 'Blush', showOff: 'Show off', eek: 'Eek!', celebrate: 'Celebrate'
 };
 export const ANTIC_LIST = Object.keys(ANTIC_LABELS);
 
@@ -73,6 +82,14 @@ const FACE = {
   angel:     { eyes: 'happy', mouth: 'smile', cheeks: true },
   listening: { eyes: 'oval', mouth: 'o', cheeks: true },
   talking:   { eyes: 'oval', mouth: 'talk', cheeks: true },
+  excited:   { eyes: 'chevron', mouth: 'big', cheeks: true },
+  shy:       { eyes: 'closed', mouth: 'smile', cheeks: 'big' },
+  proud:     { eyes: 'happy', mouth: 'smile', cheeks: true },
+  cool:      { eyes: 'shades', mouth: 'smirk', cheeks: false },
+  confused:  { eyes: 'confused', mouth: 'wavy', cheeks: false },
+  scared:    { eyes: 'round', mouth: 'wobble', cheeks: false, tears: 'sweat' },
+  nervous:   { eyes: 'oval', mouth: 'flat', cheeks: false, tears: 'sweat' },
+  singing:   { eyes: 'closed', mouth: 'o', cheeks: true },
   yawn:      { eyes: 'closed', mouth: 'yawn', cheeks: false }
 };
 
@@ -137,6 +154,23 @@ function drawEyes(c, type, s) {
       ellipse(c, L, cy, 96, 150 * s.blink);
       c.lineWidth = 30; c.beginPath(); c.arc(R, cy + 30, 66, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
       break;
+    case 'shades': {                        // sunglasses: dark lenses, yellow rims, a glint
+      both((x, side) => {
+        const w = 230, h = 150, r = 46, x0 = x - w / 2, y0 = cy - h / 2;
+        c.beginPath(); c.moveTo(x0 + r, y0); c.lineTo(x0 + w - r, y0); c.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
+        c.lineTo(x0 + w, y0 + h - r); c.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h); c.lineTo(x0 + r, y0 + h);
+        c.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r); c.lineTo(x0, y0 + r); c.quadraticCurveTo(x0, y0, x0 + r, y0); c.closePath();
+        c.fillStyle = '#0b0d12'; c.fill(); c.lineWidth = 14; c.strokeStyle = YEL; c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 12; c.beginPath(); c.moveTo(x0 + 40, y0 + 46); c.lineTo(x0 + 86, y0 + 24); c.stroke();
+      });
+      c.strokeStyle = YEL; c.lineWidth = 14; c.beginPath(); c.moveTo(L + 115, cy - 30); c.quadraticCurveTo(FW / 2 + s.lx, cy - 52, R - 115, cy - 30); c.stroke();
+      c.fillStyle = YEL; c.strokeStyle = YEL; break;
+    }
+    case 'confused':                         // one eye big, the other squinting up, a raised brow
+      ellipse(c, L, cy, 96, 150 * s.blink);
+      ellipse(c, R, cy - 22, 78, 88 * s.blink);
+      c.lineWidth = 18; c.beginPath(); c.moveTo(R - 60, cy - 118); c.quadraticCurveTo(R, cy - 150, R + 62, cy - 108); c.stroke();
+      break;
     case 'spiral': c.lineWidth = 20; both((x, side) => {
       c.beginPath();
       for (let a = 0; a < Math.PI * 2.6; a += 0.08) {
@@ -176,6 +210,7 @@ function drawMouth(c, type, s) {
       c.stroke(); break;
     case 'wobble': open(110, 70 + Math.sin(s.t * 14) * 10); break;
     case 'talk': open(120 + s.mouth * 30, 26 + s.mouth * 96); break;
+    case 'smirk': c.strokeStyle = PINK; c.lineWidth = 17; c.beginPath(); c.moveTo(x - 50, y + 22); c.quadraticCurveTo(x + 10, y + 34, x + 56, y - 4); c.stroke(); break;
   }
 }
 
@@ -188,13 +223,15 @@ function drawFace(c, mood, s, alpha) {
   c.shadowColor = 'rgba(255,210,63,0.55)'; c.shadowBlur = 18;
   drawEyes(c, f.eyes, s);
   c.shadowBlur = 0;
-  if (f.cheeks) { c.fillStyle = 'rgba(255,128,128,0.78)'; ellipse(c, FW / 2 - 330 + s.lx, 420 + s.ly, 96, 52); ellipse(c, FW / 2 + 330 + s.lx, 420 + s.ly, 96, 52); }
+  if (f.cheeks === 'big') { c.fillStyle = 'rgba(255,110,130,0.92)'; ellipse(c, FW / 2 - 320 + s.lx, 410 + s.ly, 150, 84); ellipse(c, FW / 2 + 320 + s.lx, 410 + s.ly, 150, 84); }
+  else if (f.cheeks) { c.fillStyle = 'rgba(255,128,128,0.78)'; ellipse(c, FW / 2 - 330 + s.lx, 420 + s.ly, 96, 52); ellipse(c, FW / 2 + 330 + s.lx, 420 + s.ly, 96, 52); }
   const mouth = (s.talking && mood !== 'sleepy') ? 'talk' : f.mouth;
   drawMouth(c, mouth, s);
   if (f.tears) {
     c.fillStyle = TEAR;
     if (f.tears === 'side') { drop(c, 140, 360 + (s.t * 90 % 60), 1.4); drop(c, FW - 140, 360 + ((s.t * 90 + 30) % 60), 1.4); }
     if (f.tears === 'one') drop(c, FW / 2 + 250, 400 + (s.t * 40 % 90), 1.5);
+    if (f.tears === 'sweat') drop(c, FW / 2 + 380 + s.lx, 150 + s.ly + (s.t * 26 % 40), 1.25);
     if (f.tears === 'stream') {
       for (const side of [-1, 1]) {
         const x = FW / 2 + side * 205;
@@ -305,6 +342,14 @@ const POSES = {
   angel: P('namaste', 'namaste', [-0.06, 0], [0.04, 0], ['halo']),
   listening: P('ear', 'rest', [0, 0.2], [0, 0]),
   talking: P('present', 'rest', [-0.04, 0], [0, 0]),
+  excited: P('handsUp', 'handsUp', [-0.12, 0], [0.07, 0], ['sparkles']),
+  shy: P('mouth', 'rest', [0.18, -0.14], [0, 0.02]),
+  proud: P('belly', 'belly', [-0.16, 0], [0.04, 0], ['rays']),
+  cool: P('cross', 'cross', [-0.05, 0.1], [0, 0.03], ['sparkles']),
+  confused: P('chin', 'rest', [0, 0.24], [0, 0], ['question']),
+  scared: P('cover', 'cover', [0.12, 0], [-0.05, 0], ['lines']),
+  nervous: P('rest', 'rest', [0.06, 0.12], [-0.02, 0]),
+  singing: P('present', 'present', [-0.12, 0.1], [0.02, 0], ['notes']),
   // poses used only inside antics
   yawn: P('mouth', 'rest', [-0.2, 0], [0, 0]),
   shrug: P('shrug', 'shrug', [0, 0.14], [0.05, 0]),
@@ -348,6 +393,11 @@ const ANTICS = {
   nod:        { len: 1.4, seq: [[1, 'happy', 'happy']], nod: true },
   shake:      { len: 1.4, seq: [[1, 'bored', 'bored']], shake: true },
   ouch:       { len: 2.6, seq: [[0.3, 'surprised', 'surprised'], [0.85, 'dizzy', 'dizzy'], [1, 'happy', 'happy']], spin: true },
+  sing:       { len: 4.0, seq: [[1, 'singing', 'singing']] },
+  blush:      { len: 2.6, seq: [[1, 'shy', 'shy']] },
+  showOff:    { len: 3.2, seq: [[0.4, 'proud', 'proud'], [1, 'cool', 'cool']] },
+  eek:        { len: 2.6, seq: [[0.45, 'scared', 'scared'], [1, 'nervous', 'nervous']], shake: true },
+  celebrate:  { len: 2.8, seq: [[1, 'excited', 'excited']], nod: true },
   whoa:       { len: 2.2, seq: [[0.5, 'surprised', 'surprised'], [1, 'thinking', 'thinking']], shake: true }
 };
 
@@ -558,6 +608,7 @@ class Buddy {
   look(x, y) { this.s.look = x == null ? null : { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y || 0)) }; }
   talk(on) { this.s.talking = !!on; }
   mode(m) { this.s.mode = m === 'explain' ? 'explain' : 'idle'; this.s.gestureT = 0; }
+  stopAntic() { const a = this.s.antic; if (a) { this.s.antic = null; a.done && a.done(); } }
   busy() { return !!this.s.antic; }
   react(name) {
     const def = ANTICS[name];
@@ -707,6 +758,8 @@ class Buddy {
     if (A && A.shake) yaw += Math.sin(ap * Math.PI * 4) * 0.35;
     if (s.pose === 'laugh') { roll += Math.sin(t * 14) * 0.05; }
     if (s.pose === 'dance') { roll += Math.sin(t * 6) * 0.14; }
+    if (s.pose === 'singing') { roll += Math.sin(t * 2.4) * 0.1; }
+    if (s.pose === 'scared' || s.mood === 'nervous') { yaw += Math.sin(t * 30) * 0.012; }
     if (s.talking) pitch += Math.sin(t * 5) * 0.03;
     const h = this.head.rotation;
     h.x = damp(h.x, pitch, 7, dt); h.y = damp(h.y, yaw, 7, dt); h.z = damp(h.z, roll, 6, dt);
@@ -760,7 +813,7 @@ function fallback(el) {
   let cur = 'neutral'; const ls = [];
   return Promise.resolve({
     mood: (m) => { cur = m; ls.forEach((fn) => fn(m, (MOODS[m] || MOODS.neutral)[0])); }, getMood: () => cur,
-    onMood: (fn) => { ls.push(fn); fn(cur, MOODS[cur][0]); }, look() {}, talk() {}, mode() {},
+    onMood: (fn) => { ls.push(fn); fn(cur, MOODS[cur][0]); }, look() {}, talk() {}, mode() {}, stopAntic() {},
     react: () => Promise.resolve(), busy: () => false, mount: (e) => e.appendChild(img), destroy: () => img.remove(), el, fallback: true
   });
 }

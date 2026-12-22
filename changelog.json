@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "0.9.1",
+      "date": "2026-12-23",
+      "title": "Steadier phone link, explain mode, 8 new expressions",
+      "items": [
+        {
+          "text": "While you talk or type from the phone, YantraX stays in explaining mode: no antics or mood changes until you finish"
+        },
+        {
+          "text": "Phone link stays connected through link-service hiccups, notices a dead link within 10 s and reconnects by itself; reconnects in a couple of seconds after the laptop page reloads; more relay servers for different networks"
+        },
+        {
+          "text": "8 new expressions: Excited, Shy, Proud, Cool, Confused, Scared, Nervous, Singing — and 5 new antics: Sing, Blush, Show off, Eek!, Celebrate"
+        },
+        {
+          "text": "Quiz removed from the site"
+        },
+        {
+          "text": "Keyboard shortcuts everywhere: press ? on any page for its list. Face keys on Home, Kiosk and Face lab (E explain, G wave, D dance, Shift+1…9 expressions…), number keys jump between Control Centre sections, and the remote on a computer drives with WASD, talks while T is held, Space stops"
+        }
+      ]
+    },
+    {
       "version": "0.9.0",
       "date": "2026-12-22",
       "title": "Faster, offline, quiz, stats and project editor",

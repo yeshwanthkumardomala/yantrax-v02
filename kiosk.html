@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -227,18 +227,19 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.9.0"></script>
-<script src="js/core.js?v=0.9.0"></script>
+<script src="js/orient.js?v=0.9.1"></script>
+<script src="js/core.js?v=0.9.1"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.9.0"></script>
-<script src="js/presence.js?v=0.9.0"></script>
-<script src="js/hardware.js?v=0.9.0"></script>
-<script src="js/brain.js?v=0.9.0"></script>
+<script src="js/qr.js?v=0.9.1"></script>
+<script src="js/presence.js?v=0.9.1"></script>
+<script src="js/hardware.js?v=0.9.1"></script>
+<script src="js/brain.js?v=0.9.1"></script>
 <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-<script src="js/robotvoice.js?v=0.9.0"></script>
-<script src="js/motors.js?v=0.9.0"></script>
-<script src="js/remote.js?v=0.9.0"></script>
-<script src="js/stats.js?v=0.9.0"></script>
+<script src="js/robotvoice.js?v=0.9.1"></script>
+<script src="js/motors.js?v=0.9.1"></script>
+<script src="js/remote.js?v=0.9.1"></script>
+<script src="js/stats.js?v=0.9.1"></script>
+<script src="js/facekeys.js?v=0.9.1"></script>
 <script>
 YX.loadEvent().then(function (ev) {
   return YX.loadProjects().then(function (P) { kiosk(P, ev); });
@@ -273,7 +274,7 @@ function kiosk(P, ev) {
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.9.0').then(function (m) {
+  import('./js/buddy.js?v=0.9.1').then(function (m) {
     window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
     return m.createBuddy($('#startface'));
   }).then(function (h) {
@@ -289,7 +290,12 @@ function kiosk(P, ev) {
     if (S.get('camera') === 'on') YXPresence.start({ deviceId: S.get('cameraId') });
     if (YXHW.supported && S.get('hwAuto') !== false) YXHW.start();
     if (window.yxRemote) window.yxRemote.attachHead();
+    YXFaceKeys.attach({ head: function () { return H; }, brain: function () { return brain; } });
   });
+  YX.shortcuts([
+    ['Kiosk', [['Any key', 'Start the tour'], ['1…9', 'Open project'], ['← →', 'Previous / next project'], ['Space', 'Pause / resume tour'], ['S or Enter', 'Explain this project again'], ['F', 'Full screen'], ['H or Q', 'Leave kiosk'], ['C', 'Control Centre']]],
+    ['YantraX face', YXFaceKeys.LIST]
+  ]);
 
   /* Phone remote: drives the tour from a paired phone (Control Centre → Phone remote) */
   YXStats.start({ page: 'kiosk' });
@@ -585,7 +591,6 @@ function kiosk(P, ev) {
     var k = e.key.toLowerCase();
     if (k === '[' || k === ']' || k === '0' || k === 'v') { if (started) touch(); return; }   // orientation keys (handled by orient.js)
     if (!started) { if (k !== 'escape' && k !== 'tab') { e.preventDefault(); start(); } return; }
-    if (k === 'q') { hush(); location.href = 'quiz.html'; return; }
     if (/^[1-9]$/.test(k) && +k <= P.length) goProject(+k - 1);
     else if (k === 'arrowright') { var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }
     else if (k === 'arrowleft') { var c2 = currentProject(); goProject(c2 < 0 ? P.length - 1 : c2 - 1); }

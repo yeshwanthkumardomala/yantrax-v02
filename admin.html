@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -56,6 +56,7 @@
   .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 24px; font-size: .9rem; }
   .keys div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
   .keys span { color: var(--muted); }
+  .kh { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; margin: 16px 0 6px; }
 
   /* Face lab */
   .lab { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; }
@@ -544,20 +545,43 @@
 
     <!-- Shortcuts -->
     <section class="card" style="margin-top:16px" aria-labelledby="kbH">
-      <h2 id="kbH">Keyboard shortcuts</h2>
+      <h2 id="kbH">Keyboard shortcuts <span class="muted" style="font-size:.85rem;font-weight:400">· press <kbd>?</kbd> on any page for its list</span></h2>
+      <h3 class="kh">Everywhere</h3>
       <div class="keys">
-        <div><span>Home</span><kbd>H</kbd></div>
-        <div><span>Projects</span><kbd>P</kbd></div>
-        <div><span>Kiosk</span><kbd>K</kbd></div>
-        <div><span>Control Centre</span><kbd>C</kbd></div>
+        <div><span>Home · Projects · Kiosk · Control Centre</span><span><kbd>H</kbd> <kbd>P</kbd> <kbd>K</kbd> <kbd>C</kbd></span></div>
+        <div><span>Shortcut list</span><kbd>?</kbd></div>
+        <div><span>Rotate screen · reset · bar</span><span><kbd>[</kbd> <kbd>]</kbd> <kbd>0</kbd> <kbd>V</kbd></span></div>
+      </div>
+      <h3 class="kh">YantraX face (Home, Kiosk, Face lab)</h3>
+      <div class="keys">
+        <div><span>Explain mode on / off</span><kbd>E</kbd></div>
+        <div><span>Idle · Naughty · Sleep</span><span><kbd>I</kbd> <kbd>N</kbd> <kbd>Z</kbd></span></div>
+        <div><span>Wave · Thank you · Dance</span><span><kbd>G</kbd> <kbd>T</kbd> <kbd>D</kbd></span></div>
+        <div><span>Laugh · Wink · Blush · Sing</span><span><kbd>L</kbd> <kbd>W</kbd> <kbd>B</kbd> <kbd>U</kbd></span></div>
+        <div><span>Expressions (happy … sad)</span><span><kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>9</kbd></span></div>
+        <div><span>Back to hello</span><span><kbd>Shift</kbd>+<kbd>0</kbd></span></div>
+      </div>
+      <h3 class="kh">Home · Kiosk · Projects</h3>
+      <div class="keys">
+        <div><span>Home: full screen · camera</span><span><kbd>F</kbd> <kbd>M</kbd></span></div>
         <div><span>Open project 1, 2 …</span><kbd>1</kbd></div>
-        <div><span>Explain project</span><kbd>S</kbd></div>
-        <div><span>Previous / next</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+        <div><span>Previous / next project</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+        <div><span>Explain project</span><span><kbd>S</kbd> / <kbd>Enter</kbd></span></div>
         <div><span>Kiosk pause / resume</span><kbd>Space</kbd></div>
-        <div><span>Kiosk full screen</span><kbd>F</kbd></div>
-        <div><span>Rotate screen</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
-        <div><span>Reset rotation</span><kbd>0</kbd></div>
-        <div><span>Orientation bar</span><kbd>V</kbd></div>
+        <div><span>Kiosk full screen · leave</span><span><kbd>F</kbd> <kbd>Q</kbd></span></div>
+      </div>
+      <h3 class="kh">Control Centre</h3>
+      <div class="keys">
+        <div><span>Event mode · Settings · Face lab · Stats</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+        <div><span>Remote · Sensors · Projects · Shortcuts</span><span><kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></span></div>
+        <div><span>Add a project</span><kbd>N</kbd></div>
+      </div>
+      <h3 class="kh">Phone remote on a computer</h3>
+      <div class="keys">
+        <div><span>Tabs: Control · Speak · Drive · Camera</span><span><kbd>C</kbd> <kbd>V</kbd> <kbd>R</kbd> <kbd>M</kbd></span></div>
+        <div><span>Hold to talk</span><kbd>T</kbd></div>
+        <div><span>Drive (Drive tab)</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</span></div>
+        <div><span>Turn 90° · STOP</span><span><kbd>Q</kbd> <kbd>E</kbd> · <kbd>Space</kbd></span></div>
       </div>
     </section>
   </main>
@@ -573,18 +597,19 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.9.0"></script>
-  <script src="js/core.js?v=0.9.0"></script>
-  <script src="js/presence.js?v=0.9.0"></script>
+  <script src="js/orient.js?v=0.9.1"></script>
+  <script src="js/core.js?v=0.9.1"></script>
+  <script src="js/presence.js?v=0.9.1"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.9.0"></script>
-  <script src="js/robotvoice.js?v=0.9.0"></script>
-  <script src="js/remote.js?v=0.9.0"></script>
-  <script src="js/stats.js?v=0.9.0"></script>
-  <script src="js/zip.js?v=0.9.0"></script>
-  <script src="js/stk500.js?v=0.9.0"></script>
-  <script src="js/hardware.js?v=0.9.0"></script>
-  <script src="js/brain.js?v=0.9.0"></script>
+  <script src="js/qr.js?v=0.9.1"></script>
+  <script src="js/robotvoice.js?v=0.9.1"></script>
+  <script src="js/remote.js?v=0.9.1"></script>
+  <script src="js/stats.js?v=0.9.1"></script>
+  <script src="js/zip.js?v=0.9.1"></script>
+  <script src="js/facekeys.js?v=0.9.1"></script>
+  <script src="js/stk500.js?v=0.9.1"></script>
+  <script src="js/hardware.js?v=0.9.1"></script>
+  <script src="js/brain.js?v=0.9.1"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -855,7 +880,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.9.0').then(function (m) {
+    import('./js/buddy.js?v=0.9.1').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
         return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k][0] + '"><i></i>' + LABEL[k] + '</button>';
@@ -1218,12 +1243,11 @@
     function render() {
       fillDays();
       var d = YXStats.day(shown);
-      var quiz = d.quiz.played ? Math.round(d.quiz.correct / Math.max(1, d.quiz.total) * 100) + '%' : '—';
       $('vsTiles').innerHTML =
         tile('Visits', d.visits) + tile('People', d.people, 'camera counts groups') +
         tile('Average stay', fmtDur(d.avg)) + tile('Longest stay', fmtDur(d.longest)) +
         tile('Busiest hour', d.busiest >= 0 ? ('0' + d.busiest).slice(-2) + ':00' : '—') +
-        tile('Quiz', d.quiz.played, d.quiz.played ? quiz + ' correct' : 'played');
+        tile('Phone remote', d.remote, 'times a phone connected');
       chart(d.hours);
       var slugs = Object.keys(d.projects).sort(function (a, b) { return d.projects[b].explained - d.projects[a].explained; });
       Object.keys(names).forEach(function (sl) { if (slugs.indexOf(sl) < 0) slugs.push(sl); });
@@ -1249,6 +1273,23 @@
     setInterval(render, 15000);
     window.addEventListener('resize', function () { chart(YXStats.day(shown).hours); });
     render();
+  })();
+  </script>
+  <script>
+  /* ---------- Control Centre keys: jump to a section ---------- */
+  (function () {
+    var JUMP = [['1', 'emH', 'Event mode'], ['2', 'setH', 'Settings'], ['3', 'flH', 'Face lab'], ['4', 'vsH', 'Visitor stats'], ['5', 'rmH', 'Phone remote'], ['6', 'hwH', 'Body sensors'], ['7', 'pcH', 'Projects'], ['8', 'kbH', 'Keyboard shortcuts']];
+    window.YX_KEYS = function (e, k) {
+      var j = JUMP.find(function (x) { return x[0] === k; });
+      if (j && !e.shiftKey) { var el = document.getElementById(j[1]); if (el) { el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; } }
+      if (k === 'n' && !e.shiftKey && document.getElementById('peAdd')) { document.getElementById('peAdd').click(); return true; }
+      return false;
+    };
+    YX.shortcuts([
+      ['Control Centre', JUMP.map(function (x) { return [x[0], x[2]]; }).concat([['N', 'Add a project']])],
+      ['Face lab (YantraX in this page)', YXFaceKeys.LIST.filter(function (x) { return x[0] !== 'N'; })]
+    ]);
+    YXFaceKeys.attach({ head: function () { return window.yxLabHead; }, brain: function () { return window.yxLabBrain; }, skip: ['n'] });
   })();
   </script>
   <script>

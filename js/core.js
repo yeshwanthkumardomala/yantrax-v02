@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.9.0';
+  var VERSION = '0.9.1';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -182,7 +182,7 @@
     if (e.key !== LOCAL) return;
     projectsP = null;
     var pg = document.body && document.body.getAttribute('data-page');
-    if (pg === 'home' || pg === 'projects' || pg === 'quiz') location.reload();
+    if (pg === 'home' || pg === 'projects') location.reload();
     document.dispatchEvent(new Event('yx-projects-changed'));
   });
 
@@ -225,8 +225,32 @@
     }
   }
 
+  /* ---------- Shortcut help: press ? on any page ---------- */
+  var pageKeys = [];
+  var GLOBAL_KEYS = [['H', 'Home'], ['P', 'Projects'], ['K', 'Kiosk'], ['C', 'Control Centre'], ['?', 'This list'], ['[  ]', 'Rotate the screen'], ['0', 'Reset rotation'], ['V', 'Orientation bar']];
+  function shortcuts(groups) { pageKeys = groups || []; }
+  function toggleHelp(force) {
+    var el = document.getElementById('yx-keys');
+    if (el && force !== true) { el.remove(); return; }
+    if (el) return;
+    el = document.createElement('div'); el.id = 'yx-keys'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Keyboard shortcuts');
+    var own = document.body.getAttribute('data-keys') === 'own';
+    var groups = pageKeys.concat(own ? [] : [['Everywhere', GLOBAL_KEYS]]);
+    el.innerHTML = '<div class="yx-keys-box"><div class="yx-keys-head"><b>Keyboard shortcuts</b><button type="button" aria-label="Close">✕</button></div>' +
+      groups.map(function (g) { return '<h4>' + esc(g[0]) + '</h4><div class="yx-keys-grid">' + g[1].map(function (k) { return '<div><kbd>' + esc(k[0]) + '</kbd><span>' + esc(k[1]) + '</span></div>'; }).join('') + '</div>'; }).join('') +
+      '<p>Press <kbd>?</kbd> or <kbd>Esc</kbd> to close.</p></div>';
+    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('button')) el.remove(); });
+    document.body.appendChild(el);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === '?') { e.preventDefault(); e.stopImmediatePropagation(); toggleHelp(); }
+    else if (e.key === 'Escape' && document.getElementById('yx-keys')) { e.preventDefault(); e.stopImmediatePropagation(); toggleHelp(); }
+  }, true);
+
   /* ---------- Global keys ---------- */
-  var ROUTES = { h: ['home', 'index.html'], p: ['projects', 'showcase.html'], k: ['kiosk', 'kiosk.html'], c: ['admin', 'admin.html'], q: ['quiz', 'quiz.html'] };
+  var ROUTES = { h: ['home', 'index.html'], p: ['projects', 'showcase.html'], k: ['kiosk', 'kiosk.html'], c: ['admin', 'admin.html'] };
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -242,7 +266,7 @@
     settings: settings,
     siteBase: siteBase, qrBase: qrBase, projectUrl: projectUrl, normaliseUrl: normalise,
     loadEvent: loadEvent, loadProjects: loadProjects, projectsLocal: projectsLocal,
-    esc: esc, toast: toast, loadError: loadError
+    esc: esc, toast: toast, loadError: loadError, shortcuts: shortcuts, showShortcuts: toggleHelp
   };
 
   /* ---------- Offline copy + install as an app ---------- */

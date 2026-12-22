@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
 <style>
   html, body { height: 100%; }
   body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -49,7 +49,7 @@
   .tbtn.primary { background: var(--accent); border-color: var(--accent); color: #1a0d00; }
   .tbtn svg { width: 18px; height: 18px; flex: none; }
   .tbtn small { display: block; font: 600 .66rem var(--mono); color: var(--muted); }
-  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
   .seg button { min-height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font: 600 .86rem var(--font); }
   .seg button.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
   .projlist { display: grid; gap: 8px; }
@@ -151,15 +151,8 @@
           <button type="button" data-page="home">Home</button>
           <button type="button" data-page="projects">Projects</button>
           <button type="button" data-page="kiosk">Kiosk</button>
-          <button type="button" data-page="quiz">Quiz</button>
         </div>
 
-        <div id="quizBox" hidden>
-          <h2 class="sec">Quiz <span id="quizState" style="text-transform:none;letter-spacing:0;font-family:var(--mono)"></span></h2>
-          <p id="quizQ" style="font-weight:600;margin:0 0 10px"></p>
-          <div class="projlist" id="quizOpts"></div>
-          <div class="row"><button class="tbtn primary" id="quizStart" type="button">Start a new quiz</button></div>
-        </div>
 
         <div id="showBox">
           <h2 class="sec">Show <span id="kState" style="text-transform:none;letter-spacing:0;font-family:var(--mono)"></span></h2>
@@ -249,7 +242,7 @@
   </div>
   <div class="note" id="note" role="status"></div>
 
-  <script src="js/core.js?v=0.9.0"></script>
+  <script src="js/core.js?v=0.9.1"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
   <script>
   (function () {
@@ -290,44 +283,71 @@
     $('codeIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pairBtn').click(); });
 
     /* ---------- link ---------- */
+    // Same route-finding servers as the laptop (js/remote.js)
+    var ICE = [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
+      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+      { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+    ];
+    var tries = 0, openT = null;
     function start() {
       showApp();
       stopping = false;
       pill('warn', 'Connecting…');
       if (peer && !peer.destroyed) { connect(); return; }
-      var o = { debug: 0 }, x = window.YX_PEER_OPTS; if (x) for (var k in x) o[k] = x[k];
+      var o = { debug: 0, pingInterval: 4000, config: { iceServers: ICE } }, x = window.YX_PEER_OPTS; if (x) for (var k in x) o[k] = x[k];
       peer = new Peer(o);
-      peer.on('open', connect);
+      peer.on('open', function () { if (!connected) connect(); });
       peer.on('call', onCamCall);
-      peer.on('disconnected', function () { if (!stopping) setTimeout(function () { try { peer.reconnect(); } catch (e) {} }, 1500); });
+      // The link service connection can drop on its own; our direct link to the laptop keeps working, so just re-register quietly
+      peer.on('disconnected', function () { if (!stopping) setTimeout(function () { if (peer && !peer.destroyed && peer.disconnected) { try { peer.reconnect(); } catch (e) {} } }, 1500); });
       peer.on('error', function (e) {
-        if (e.type === 'peer-unavailable') { pill('warn', 'Laptop not ready'); $('moodSub').textContent = 'Open Home, Projects or Kiosk on the YantraX laptop'; later(4000); }
-        else if (/network|server-error|socket-error|socket-closed/.test(e.type)) { pill('bad', 'No internet'); later(4000); }
+        if (e.type === 'peer-unavailable') { if (!connected) { pill('warn', 'Laptop not ready'); $('moodSub').textContent = 'Open Home, Projects or Kiosk on the YantraX laptop'; later(); } }
+        else if (/network|server-error|socket-error|socket-closed/.test(e.type)) { if (!connected) { pill('bad', 'No internet'); later(); } }
         else if (e.type === 'browser-incompatible') { showPair('This browser can\'t make the connection. Use Chrome or Safari.'); }
       });
     }
-    function later(ms) { clearTimeout(reconnectT); reconnectT = setTimeout(function () { if (!stopping) { if (peer && peer.disconnected) { try { peer.reconnect(); } catch (e) {} } connect(); } }, ms); }
+    function later(ms) {
+      clearTimeout(reconnectT);
+      var wait = ms != null ? ms : Math.min(6000, 1500 * Math.pow(1.4, tries++));     // back off gently
+      reconnectT = setTimeout(function () {
+        if (stopping || connected) return;
+        if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} }
+        connect();
+      }, wait);
+    }
     function connect() {
-      if (!peer || peer.disconnected || stopping) return;
-      if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-      var c = peer.connect(PREFIX + code.id.toLowerCase(), { reliable: true });
+      if (!peer || peer.destroyed || stopping) return;
+      if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} return; }      // 'open' will call us again
+      if (conn) { var old = conn; conn = null; try { old.close(); } catch (e) {} }
+      var c = peer.connect(PREFIX + code.id.toLowerCase(), { reliable: true, serialization: 'json' });
       conn = c;
+      clearTimeout(openT);
+      openT = setTimeout(function () { if (c === conn && !connected) { try { c.close(); } catch (e) {} conn = null; later(); } }, 12000);   // never stuck on "Connecting…"
       c.on('open', function () { c.send({ t: 'hello', key: code.key, name: deviceName() }); });
       c.on('data', function (m) { if (c === conn) onMsg(m); });
       c.on('close', function () {
         if (c !== conn) return;
         connected = false; conn = null; dropVoice();
-        if (!stopping) { pill('warn', 'Reconnecting…'); later(2000); }
+        if (!stopping) { pill('warn', 'Reconnecting…'); later(800); }
       });
       c.on('error', function () {});
+    }
+    function reconnectNow() {           // the link looks dead: start a fresh one straight away
+      if (stopping) return;
+      connected = false; dropVoice();
+      if (conn) { var old = conn; conn = null; try { old.close(); } catch (e) {} }
+      pill('warn', 'Reconnecting…');
+      later(300);
     }
     function send(m) { if (conn && conn.open && connected) { try { conn.send(m); } catch (e) {} return true; } return false; }
 
     function onMsg(m) {
       if (!m || typeof m !== 'object') return;
       if (m.t === 'denied') { stopping = true; connected = false; showPair(m.why || 'Wrong code'); return; }
-      if (m.t === 'bye') { connected = false; note(m.why || 'Disconnected', 5000); if (/took control|code changed/i.test(m.why || '')) { stopping = true; showPair(m.why); } return; }
-      if (m.t === 'welcome') { connected = true; welcome = m; lastPong = Date.now(); pill('ok', 'Connected'); buildWelcome(); wake(); return; }
+      if (m.t === 'bye') { connected = false; note(m.why || 'Disconnected', 5000); if (/took control|code changed|Control Centre/i.test(m.why || '')) { stopping = true; showPair(m.why + ' — tap Connect to join again.'); } return; }
+      if (m.t === 'welcome') { connected = true; tries = 0; clearTimeout(openT); welcome = m; lastPong = Date.now(); pill('ok', 'Connected'); buildWelcome(); wake(); return; }
+      lastPong = Date.now();        // any message from the laptop proves the link is alive
       if (m.t === 'state') { state = m; render(); return; }
       if (m.t === 'pong') { lastPong = Date.now(); var ms = Date.now() - m.at; pill('ok', 'Connected · ' + ms + ' ms'); return; }
       if (m.t === 'note') { note(m.text, 5000); return; }
@@ -336,14 +356,19 @@
     setInterval(function () {
       if (!connected) return;
       send({ t: 'ping', at: Date.now() });
-      if (Date.now() - lastPong > 7000) { pill('warn', 'Weak connection…'); }
+      var quiet = Date.now() - lastPong;
+      if (quiet > 10000) reconnectNow();                 // nothing from the laptop for 10 s: the link died silently
+      else if (quiet > 5000) pill('warn', 'Weak connection…');
     }, 2000);
 
     /* ---------- screen wake lock while connected ---------- */
     var lock = null;
     function wake() { if (navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {}); }
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { if (connected) wake(); else if (code && !stopping) later(200); }
+      if (document.visibilityState === 'visible') {
+        if (connected && Date.now() - lastPong < 6000) wake();
+        else if (code && !stopping) reconnectNow();      // back from the lock screen: reconnect at once
+      }
       else { joyEnd(); pttEnd(); }
     });
 
@@ -388,18 +413,6 @@
       var d = (s.hw && s.hw.d) || null, cells = document.querySelectorAll('#sonar3 div');
       cells.forEach(function (c, i) { var v = d ? d[i] : null; c.querySelector('b').textContent = v == null ? '—' : v > 0 ? v + ' cm' : v === 0 ? 'clear' : 'missing'; c.classList.toggle('near', v > 0 && v < 40); });
       $('camBtn').textContent = s.cam ? 'Hide camera' : 'Show camera';
-      var qz = s.quiz, inQuiz = s.page === 'quiz' && qz;
-      $('quizBox').hidden = !inQuiz; $('showBox').hidden = !!inQuiz;
-      if (inQuiz) {
-        $('quizState').textContent = qz.view === 'q' ? '· question ' + (qz.n + 1) + ' of ' + qz.total : qz.view === 'end' ? '· score ' + qz.score + '/' + qz.total : '· ready';
-        $('quizQ').textContent = qz.view === 'q' ? qz.q : qz.view === 'end' ? 'Finished — ' + qz.score + ' correct.' : 'Start the quiz on the laptop screen.';
-        var key = qz.view + qz.n + qz.answered;
-        if ($('quizOpts').dataset.key !== key) {
-          $('quizOpts').dataset.key = key;
-          $('quizOpts').innerHTML = (qz.options || []).map(function (o, k) { return '<button class="tbtn' + (qz.answered ? (k === qz.answer ? ' on' : '') : '') + '" type="button" data-qa="' + k + '"' + (qz.answered ? ' disabled' : '') + '><b>' + (k + 1) + '</b>' + YX.esc(o) + '</button>'; }).join('');
-        }
-        $('quizStart').hidden = qz.view === 'q';
-      }
       document.querySelectorAll('#modeChips .tbtn').forEach(function (b) { b.classList.toggle('on', b.dataset.emode === s.eventMode); });
     }
 
@@ -423,8 +436,6 @@
       else if (b.dataset.mood) send({ t: 'mood', v: b.dataset.mood });
       else if (b.dataset.antic) send({ t: 'antic', v: b.dataset.antic });
       else if (b.dataset.emode) send({ t: 'eventMode', v: b.dataset.emode });
-      else if (b.dataset.qa != null) send({ t: 'quiz', v: 'answer', i: +b.dataset.qa });
-      else if (b.id === 'quizStart') send({ t: 'quiz', v: 'start' });
       else if (b.dataset.turn) { if (!send({ t: 'turn', deg: +b.dataset.turn })) note('Not connected'); }
       else return;
       if (navigator.vibrate) navigator.vibrate(10);
@@ -578,6 +589,54 @@
       call.on('close', function () { $('camv').srcObject = null; });
     }
     $('camBtn').addEventListener('click', function () { send({ t: 'cam', on: !(state && state.cam) }); });
+
+    /* ---------- keyboard (when the remote is open on a computer) ---------- */
+    var held = {}, keyDriveT = null;
+    function tabOn(name) { var b = document.querySelector('.tabs button[data-tab="' + name + '"]'); return b && b.classList.contains('on'); }
+    function keyVec() {
+      var x = (held.d || held.arrowright ? 1 : 0) - (held.a || held.arrowleft ? 1 : 0);
+      var y = (held.w || held.arrowup ? 1 : 0) - (held.s || held.arrowdown ? 1 : 0);
+      return { x: x, y: y };
+    }
+    function keyDrive() {
+      var v = keyVec();
+      if (!v.x && !v.y) { clearInterval(keyDriveT); keyDriveT = null; send({ t: 'stop' }); return; }
+      if (!keyDriveT) keyDriveT = setInterval(function () { var w = keyVec(); if (w.x || w.y) send({ t: 'drive', x: w.x, y: w.y, s: speed() }); }, 100);
+      send({ t: 'drive', x: v.x, y: v.y, s: speed() });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || !$('pairView').hidden) return;
+      if (e.target.closest && e.target.closest('input, textarea, select')) return;
+      var k = e.key.toLowerCase();
+      if (k === ' ') { e.preventDefault(); joyEnd(); held = {}; clearInterval(keyDriveT); keyDriveT = null; send({ t: 'stop' }); return; }
+      if (k === 't' && !e.repeat) { e.preventDefault(); pttStart(); return; }                         // hold T to talk
+      if (e.repeat) return;
+      if (tabOn('drive') && /^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(k)) { e.preventDefault(); held[k] = true; keyDrive(); return; }
+      if (tabOn('drive') && (k === 'q' || k === 'e')) { send({ t: 'turn', deg: k === 'q' ? -90 : 90 }); return; }
+      var tabKey = { c: 'control', v: 'speak', r: 'drive', m: 'cam' }[k];
+      if (tabKey) { document.querySelector('.tabs button[data-tab="' + tabKey + '"]').click(); return; }
+      if (/^[1-9]$/.test(k)) { send({ t: 'show', v: 'project', n: +k - 1 }); return; }
+      if (k === 'arrowleft') send({ t: 'show', v: 'prev' });
+      else if (k === 'arrowright') send({ t: 'show', v: 'next' });
+      else if (k === 'p') send({ t: 'show', v: 'pause' });
+      else if (k === 'x') send({ t: 'show', v: 'explain' });
+      else if (k === 'h') send({ t: 'hush' });
+      else if (k === 'e') send({ t: 'mode', v: 'explain' });
+      else if (k === 'i') send({ t: 'mode', v: 'idle' });
+      else if (k === 'n') send({ t: 'mode', v: 'naughty' });
+      else if (k === 'z') send({ t: 'mode', v: 'sleep' });
+    });
+    document.addEventListener('keyup', function (e) {
+      var k = e.key.toLowerCase();
+      if (k === 't') { pttEnd(); return; }
+      if (held[k]) { delete held[k]; keyDrive(); }
+    });
+    window.addEventListener('blur', function () { if (Object.keys(held).length) { held = {}; keyDrive(); } pttEnd(); });
+    YX.shortcuts([
+      ['Remote', [['C · V · R · M', 'Control · Speak · Drive · Camera tab'], ['1…9', 'Show project'], ['← →', 'Previous / next'], ['P', 'Pause / resume tour'], ['X', 'Explain this project'],
+        ['E · I · N · Z', 'Explain · Idle · Naughty · Sleep'], ['Hold T', 'Talk through YantraX'], ['H', 'Hush (stop speaking)']]],
+      ['Drive tab', [['W A S D or arrows', 'Drive while held'], ['Q · E', 'Turn 90° left / right'], ['Space', 'STOP']]]
+    ]);
 
     /* ---------- go ---------- */
     code = parseCode(location.hash.slice(1)) || store.get('code', null);

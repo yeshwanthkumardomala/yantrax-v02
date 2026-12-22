@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
 <style>
   /* Full-screen buddy: the page is only YantraX and its mood colour */
   html, body { height: 100%; }
@@ -128,7 +128,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2" transform="rotate(-15 12 12)"/></svg>
             <span>Tilt to play</span>
           </button>
-          <a class="btn glass" href="quiz.html">Play quiz <span class="kbd">Q</span></a>
           <a class="btn primary lg" href="showcase.html">View projects <span class="kbd">P</span></a>
         </div>
       </div>
@@ -138,20 +137,21 @@
       <span class="camtag glass" id="camTag" title="The camera is only used to look at you. Nothing is recorded or sent."><span class="rec"></span>Camera on · nothing recorded</span>
       <span class="hwtag glass" id="hwTag" title="The Arduino in YantraX's body is connected"><span class="dot"></span>Body sensors on</span>
     </div>
-    <div class="hint glass" id="hint">Move or tap to show the menu · P for projects</div>
+    <div class="hint glass" id="hint">Move or tap to show the menu · P projects · ? shortcuts</div>
   </main>
 
-  <script src="js/orient.js?v=0.9.0"></script>
-  <script src="js/core.js?v=0.9.0"></script>
-  <script src="js/presence.js?v=0.9.0"></script>
-  <script src="js/hardware.js?v=0.9.0"></script>
-  <script src="js/gyro.js?v=0.9.0"></script>
-  <script src="js/brain.js?v=0.9.0"></script>
+  <script src="js/orient.js?v=0.9.1"></script>
+  <script src="js/core.js?v=0.9.1"></script>
+  <script src="js/presence.js?v=0.9.1"></script>
+  <script src="js/hardware.js?v=0.9.1"></script>
+  <script src="js/gyro.js?v=0.9.1"></script>
+  <script src="js/brain.js?v=0.9.1"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.9.0"></script>
-  <script src="js/motors.js?v=0.9.0"></script>
-  <script src="js/remote.js?v=0.9.0"></script>
-  <script src="js/stats.js?v=0.9.0"></script>
+  <script src="js/robotvoice.js?v=0.9.1"></script>
+  <script src="js/motors.js?v=0.9.1"></script>
+  <script src="js/remote.js?v=0.9.1"></script>
+  <script src="js/stats.js?v=0.9.1"></script>
+  <script src="js/facekeys.js?v=0.9.1"></script>
   <script>
   (function () {
     var $ = function (s) { return document.getElementById(s); };
@@ -159,7 +159,7 @@
     YXHW.on(function (type, st) { if (type === 'status') $('hwTag').classList.toggle('on', st === 'connected' || st === 'simulated'); });
 
     /* ---- Buddy + personality ---- */
-    import('./js/buddy.js?v=0.9.0').then(function (m) {
+    import('./js/buddy.js?v=0.9.1').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       return m.createBuddy($('headBox'));
@@ -175,6 +175,7 @@
       });
       window.yxBrain = YXBrain.create(head, { el: $('headBox'), naughtyAfter: S.get('naughtyAfter'), sleepAfter: S.get('sleepAfter') });
       window.yxHead = head;
+      YXFaceKeys.attach({ head: function () { return window.yxHead; }, brain: function () { return window.yxBrain; } });
       S.onChange(function () { if (window.yxBrain) yxBrain.set({ naughtyAfter: S.get('naughtyAfter'), sleepAfter: S.get('sleepAfter') }); });
       if (S.get('camera') === 'on') startCam();
 
@@ -221,7 +222,15 @@
       try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {}
     }
     $('fsBtn').addEventListener('click', toggleFull);
-    window.YX_KEYS = function (e, k) { if (k === 'f') { toggleFull(); return true; } return false; };
+    window.YX_KEYS = function (e, k) {
+      if (k === 'f') { toggleFull(); return true; }
+      if (k === 'm') { $('camBtn').click(); return true; }
+      return false;
+    };
+    YX.shortcuts([
+      ['Home', [['P', 'View projects'], ['F', 'Full screen'], ['M', 'Camera on / off'], ['K', 'Start kiosk']]],
+      ['YantraX face', YXFaceKeys.LIST]
+    ]);
 
     /* ---- Camera: on automatically on the event device, opt-in elsewhere ---- */
     function startCam() { return YXPresence.start({ deviceId: S.get('cameraId') }); }

@@ -19,7 +19,13 @@
   var S = function () { return window.YX ? YX.settings : null; };
 
   // window.YX_PEER_OPTS lets a test page use its own PeerJS server; normal use = the free PeerJS cloud
-  function peerOpts() { var o = { debug: 0 }; var x = window.YX_PEER_OPTS; if (x) for (var k in x) o[k] = x[k]; return o; }
+  // Several STUN servers find the direct route; TURN relays carry the link when phone and laptop are on different networks
+  var ICE = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+    { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+  ];
+  function peerOpts() { var o = { debug: 0, pingInterval: 4000, config: { iceServers: ICE } }; var x = window.YX_PEER_OPTS; if (x) for (var k in x) o[k] = x[k]; return o; }
   function rnd(n, chars) {
     var a = new Uint32Array(n); crypto.getRandomValues(a);
     var out = ''; for (var i = 0; i < n; i++) out += chars[a[i] % chars.length];
@@ -83,8 +89,13 @@
       peer.on('call', onCall);
       peer.on('disconnected', function () { if (peer && !peer.destroyed) setTimeout(function () { try { peer.reconnect(); } catch (e) {} }, 1500); });
       peer.on('error', function (e) {
-        if (e.type === 'unavailable-id') { writeStatus('busy'); retry(6000); }          // another YantraX tab is hosting
-        else if (/network|server-error|socket-error|socket-closed|browser-incompatible/.test(e.type)) { writeStatus('offline'); retry(5000); }
+        if (e.type === 'unavailable-id') { writeStatus('busy'); retry(3000); }          // another YantraX tab is hosting, or the old page's address is still being released
+        else if (/network|server-error|socket-error|socket-closed/.test(e.type)) {
+          // Only the link service hiccuped. A connected phone talks to us directly, so keep it and just re-register.
+          if (ctl && ctl.open) { setTimeout(function () { if (peer && !peer.destroyed && peer.disconnected) { try { peer.reconnect(); } catch (er) {} } }, 2000); }
+          else { writeStatus('offline'); retry(5000); }
+        }
+        else if (e.type === 'browser-incompatible') { writeStatus('offline'); }
         else if (e.type === 'peer-unavailable') { /* camera call to a phone that left */ }
         else console.warn('[YantraX remote]', e.type, e.message);
       });
@@ -96,7 +107,7 @@
     }
     function dropPhone(why) {
       if (ctl) { if (why) send({ t: 'bye', why: why }); var old = ctl; ctl = null; setTimeout(function () { try { old.close(); } catch (e) {} }, 150); }
-      stopVoice(); stopCam();
+      stopVoice(); stopCam(); pttOn = false; endExplain(0);
       if (window.YXMotors) YXMotors.stop();
       writeStatus();
     }
@@ -111,7 +122,7 @@
           if (m.t === 'hello' && String(m.key) === c.key) {
             ok = true; clearTimeout(deny);
             if (ctl && ctl !== conn) dropPhone('Another phone took control of YantraX');
-            ctl = conn; phoneName = String(m.name || 'Phone').slice(0, 40); sinceAt = Date.now();
+            ctl = conn; phoneName = String(m.name || 'Phone').slice(0, 40); sinceAt = Date.now(); lastMsgAt = Date.now();
             welcome();
             if (window.YXStats) YXStats.track('remote');
             writeStatus('ready');
@@ -122,9 +133,10 @@
           return;
         }
         if (conn !== ctl) return;
+        lastMsgAt = Date.now();
         handle(m);
       });
-      conn.on('close', function () { if (conn === ctl) { ctl = null; stopVoice(); stopCam(); if (window.YXMotors) YXMotors.stop(); writeStatus(); } });
+      conn.on('close', function () { if (conn === ctl) { ctl = null; stopVoice(); stopCam(); pttOn = false; endExplain(0); if (window.YXMotors) YXMotors.stop(); writeStatus(); } });
       conn.on('error', function () {});
     }
 
@@ -151,7 +163,6 @@
         t: 'state', page: hooks.page || 'home', mood: mood, colour: colour,
         brain: b ? b.state : '', talking: !!live || speaking,
         kiosk: hooks.kioskState ? hooks.kioskState() : null,
-        quiz: hooks.quizState ? hooks.quizState() : null,
         sound: window.YXVoice ? YXVoice.ready() : false,
         hw: hw ? { status: hw.status, presence: hw.presence, d: hw.data && hw.data.d, tilt: hw.data && hw.data.p != null ? [hw.data.p / 10, hw.data.r / 10] : null } : null,
         motors: mo ? { status: mo.status, left: mo.state.left, right: mo.state.right, blocked: mo.state.blocked } : null,
@@ -159,7 +170,28 @@
       });
     }
 
-    var speaking = false, holdT = null, heldFrom = null;
+    var pttOn = false, speaking = false, holdT = null, heldFrom = null, lastMsgAt = 0;
+    var explaining = false, explainT = null, explainPaused = null;
+    // While someone talks through YantraX from the phone: no antics, no personality, explaining face and gestures only
+    function beginExplain() {
+      var h = head(), b = brain(); if (!h) return;
+      clearTimeout(explainT);
+      if (!explaining) { explaining = true; if (b) { explainPaused = b.paused; b.pause(true); } }
+      if (h.stopAntic) h.stopAntic();
+      h.mood('talking'); h.mode('explain');
+    }
+    function endExplain(delay) {
+      clearTimeout(explainT);
+      explainT = setTimeout(function () {
+        if (!explaining) return;
+        var h = head(), b = brain();
+        explaining = false;
+        if (h) { h.talk(false); h.mode('idle'); h.mood('happy'); }
+        if (b && explainPaused !== null && heldFrom === null) b.pause(explainPaused);
+        explainPaused = null;
+        pushState();
+      }, delay == null ? 1200 : delay);
+    }
     // a face command from the phone pauses the personality (naughty antics etc.) for 20 s
     function holdBrain(b) {
       if (!b) return;
@@ -179,7 +211,7 @@
         case 'mode':
           if (!h) break;
           if (m.v !== 'explain') releaseBrain(b);
-          if (m.v === 'explain') { holdBrain(b); h.mode('explain'); h.talk(true); setTimeout(function () { if (!live && !speaking) { h.talk(false); h.mode('idle'); } }, 6000); }
+          if (m.v === 'explain') { beginExplain(); h.talk(true); setTimeout(function () { if (!pttOn && !speaking) { h.talk(false); endExplain(0); } }, 6000); }
           else if (m.v === 'idle') { h.talk(false); h.mode('idle'); if (b) b.wake(); }
           else if (m.v === 'sleep') { h.talk(false); h.mode('idle'); if (b) b.nap(); h.mood('sleepy'); }
           else if (m.v === 'naughty') { h.talk(false); h.mode('idle'); if (b) { b.pause(false); b.naughty(); } }
@@ -188,7 +220,7 @@
         case 'nav':
           if (m.v === hooks.page) break;
           send({ t: 'note', text: 'Switching the laptop to ' + m.v + '… tap the laptop screen once if sound stops.' });
-          setTimeout(function () { location.href = { home: 'index.html', projects: 'showcase.html', kiosk: 'kiosk.html', quiz: 'quiz.html' }[m.v] || 'index.html'; }, 250);
+          setTimeout(function () { location.href = { home: 'index.html', projects: 'showcase.html', kiosk: 'kiosk.html' }[m.v] || 'index.html'; }, 250);
           break;
         case 'show':
           if (m.v === 'project' && hooks.project) hooks.project(+m.n);
@@ -205,18 +237,18 @@
           if (!YXVoice.ready()) warnSound();
           YXVoice.say(m.text, {
             style: m.style || S().get('voiceStyle'),
-            onStart: function () { speaking = true; if (h) { h.mode('explain'); h.talk(true); } pushState(); },
-            onEnd: function () { speaking = false; if (h) { h.talk(false); h.mode('idle'); } send({ t: 'said' }); pushState(); }
+            onStart: function () { speaking = true; beginExplain(); if (h) h.talk(true); pushState(); },
+            onEnd: function () { speaking = false; if (h) h.talk(false); if (!pttOn) endExplain(900); send({ t: 'said' }); pushState(); }
           });
           break;
         case 'hush':
           if (window.YXVoice) YXVoice.hush();
           if (hooks.hush) hooks.hush();
-          if (h) { h.talk(false); h.mode('idle'); }
+          speaking = false; pttOn = false; endExplain(0);
           break;
         case 'ptt':
-          if (m.on) { if (hooks.beforeSpeak) hooks.beforeSpeak(); if (window.YXVoice) YXVoice.hush(); if (!YXVoice.ready()) warnSound(); if (h) h.mode('explain'); }
-          else if (h) { h.mode('idle'); }
+          if (m.on) { pttOn = true; if (hooks.beforeSpeak) hooks.beforeSpeak(); if (window.YXVoice) YXVoice.hush(); if (!YXVoice.ready()) warnSound(); beginExplain(); }
+          else { pttOn = false; endExplain(1500); }
           break;
         case 'style':
           if (m.style) S().set('voiceStyle', m.style);
@@ -233,7 +265,6 @@
           break;
         case 'stop': if (window.YXMotors) YXMotors.stop(); break;
         case 'cam': if (m.on) startCam(); else stopCam(); break;
-        case 'quiz': if (hooks.quiz) { hooks.quiz(m); setTimeout(pushState, 200); } break;
         case 'eventMode': if (S().applyMode(m.v)) { send({ t: 'note', text: S().modes[m.v].label + ' mode is on' }); pushState(); } break;
       }
     }
@@ -312,7 +343,10 @@
     if (window.YXMotors) YXMotors.on(function () { if (ctl) throttle(); });
     var thr = 0;
     function throttle() { var n = Date.now(); if (n - thr > 250) { thr = n; pushState(); } }
-    beatT = setInterval(function () { writeStatus(); }, 5000);
+    beatT = setInterval(function () {
+      writeStatus();
+      if (ctl && Date.now() - lastMsgAt > 20000) dropPhone();      // phone silent for 20 s (it pings every 2 s): the link is dead
+    }, 5000);
     pushT = setInterval(pushState, 1500);
     window.addEventListener('pagehide', function () { close(); try { localStorage.setItem(STATUS_KEY, JSON.stringify({ host: 'none', at: 0 })); } catch (e) {} });
 
@@ -324,5 +358,5 @@
     return R;
   }
 
-  window.YXRemote = { code: code, url: url, newCode: newCode, kick: kick, status: status, onStatus: onStatus, host: host, PREFIX: PREFIX, peerOpts: peerOpts };
+  window.YXRemote = { code: code, url: url, newCode: newCode, kick: kick, status: status, onStatus: onStatus, host: host, PREFIX: PREFIX, peerOpts: peerOpts, ICE: ICE };
 })();

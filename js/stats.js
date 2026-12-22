@@ -102,7 +102,6 @@
       out.push(['summary', k, 'average_seconds', s.avg].map(q).join(','));
       out.push(['summary', k, 'longest_seconds', s.longest].map(q).join(','));
       out.push(['summary', k, 'busiest_hour', s.busiest >= 0 ? s.busiest + ':00' : ''].map(q).join(','));
-      out.push(['summary', k, 'quiz_played', s.quiz.played, s.quiz.correct, s.quiz.total].map(q).join(','));
       out.push(['summary', k, 'phone_remote_sessions', s.remote].map(q).join(','));
       s.hours.forEach(function (n, h) { out.push(['hour', k, ('0' + h).slice(-2) + ':00', n].map(q).join(',')); });
       Object.keys(s.projects).forEach(function (slug) { var p = s.projects[slug]; out.push(['project', k, slug, p.explained, p.viewed].map(q).join(',')); });
