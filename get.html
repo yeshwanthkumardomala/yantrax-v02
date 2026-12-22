@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your photo · YantraX</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
+<style>
+  body { background: #07090d; }
+  .g { max-width: 560px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px 32px; text-align: center; }
+  .g img { width: 100%; border-radius: 16px; border: 1px solid var(--line); margin: 18px 0 14px; display: block; }
+  .g h1 { font-size: 1.5rem; margin: 18px 0 6px; }
+  .g p { color: var(--muted); }
+  .g .btns { display: grid; gap: 10px; }
+  .spin { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--line-2); border-top-color: var(--accent); margin: 40px auto 10px; animation: sp 1s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body data-page="get" data-keys="own">
+  <main class="g">
+    <a class="yx-logo" href="index.html" style="font-size:1.2rem">YANTRA<span>X</span></a>
+    <div id="wait"><div class="spin"></div><p id="msg">Getting your photo from YantraX…</p></div>
+    <div id="got" hidden>
+      <h1>Here's your photo! 🎉</h1>
+      <img id="img" alt="Your photo with YantraX">
+      <div class="btns">
+        <a class="btn primary lg" id="save" download="yantrax-photo.jpg">Save photo</a>
+        <button class="btn lg" id="share" type="button" hidden>Share…</button>
+      </div>
+      <p style="font-size:.86rem;margin-top:14px">On iPhone you can also press and hold the photo, then "Save to Photos". The laptop has already forgotten it.</p>
+    </div>
+    <p style="margin-top:28px"><a href="showcase.html">See today's projects →</a></p>
+  </main>
+  <script src="js/core.js?v=0.10.0"></script>
+  <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
+  <script src="js/robotvoice.js?v=0.10.0"></script>
+  <script src="js/remote.js?v=0.10.0"></script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var h = location.hash.slice(1), dot = h.lastIndexOf('.'), id = h.slice(0, dot), token = h.slice(dot + 1), done = false, tries = 0;
+    function fail(t) { if (done) return; $('msg').textContent = t; document.querySelector('.spin').style.display = 'none'; }
+    if (!/^yantrax-v02-photo-[a-z0-9]+$/.test(id) || !token) { fail('This link isn\'t a YantraX photo. Scan the code at the photo booth again.'); return; }
+    var peer = new Peer(YXRemote.peerOpts());
+    function ask() {
+      var c = peer.connect(id, { reliable: true });
+      c.on('open', function () { c.send({ t: 'hi', token: token }); });
+      c.on('data', function (m) {
+        if (!m) return;
+        if (m.t === 'gone') { fail('This photo has been deleted. Take a new one at the booth!'); return; }
+        if (m.t === 'photo' && m.data) {
+          done = true;
+          var blob = new Blob([m.data], { type: 'image/jpeg' }), url = URL.createObjectURL(blob);
+          $('img').src = url; $('save').href = url;
+          $('wait').hidden = true; $('got').hidden = false;
+          var file = new File([blob], m.name || 'yantrax-photo.jpg', { type: 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            $('share').hidden = false;
+            $('share').addEventListener('click', function () { navigator.share({ files: [file], title: 'Me with YantraX' }).catch(function () {}); });
+          }
+          setTimeout(function () { try { peer.destroy(); } catch (e) {} }, 1500);
+        }
+      });
+    }
+    peer.on('open', ask);
+    peer.on('error', function (e) {
+      if (e.type === 'peer-unavailable') fail('This photo is no longer available (photos are deleted after 2 minutes). Take a new one at the booth!');
+      else if (/network|server|socket/.test(e.type) && tries++ < 3) setTimeout(function () { try { peer.reconnect(); } catch (er) {} }, 1500);
+      else fail('Couldn\'t reach YantraX. Check your internet and scan the code again.');
+    });
+    setTimeout(function () { fail('Taking too long. Check your internet and scan the code again.'); }, 25000);
+  })();
+  </script>
+</body>
+</html>

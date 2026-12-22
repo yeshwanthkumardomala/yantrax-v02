@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second screen · YantraX</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
+<style>
+  html, body { height: 100%; } body { overflow: hidden; background: #07090d; }
+  .s2 { position: absolute; inset: 0; container-type: size; display: grid; grid-template-columns: 1.1fr 1fr; gap: 4cqmin; padding: 6cqmin; align-items: center; }
+  .s2 .photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3cqmin; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 3cqmin 8cqmin rgba(0,0,0,.4); }
+  .eye { font: 600 2.2cqmin var(--mono); letter-spacing: .14em; color: var(--pa, var(--accent)); text-transform: uppercase; }
+  h1 { font-size: 7cqmin; line-height: 1; margin: 1.5cqmin 0 1cqmin; }
+  .tag { font-size: 3cqmin; color: var(--muted); }
+  ol { margin: 3cqmin 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1.4cqmin; }
+  ol li { counter-increment: s; display: flex; gap: 1.6cqmin; align-items: flex-start; font-size: 2.6cqmin; color: var(--muted); padding: 1.2cqmin 1.6cqmin; border-radius: 1.6cqmin; border: 1px solid transparent; transition: .3s; }
+  ol li::before { content: counter(s); flex: none; width: 4cqmin; height: 4cqmin; border-radius: 1cqmin; display: grid; place-items: center; background: var(--panel-2); font: 700 2cqmin var(--mono); color: var(--text); }
+  ol li.lit { color: var(--text); border-color: var(--pa, var(--accent)); background: rgba(255,255,255,.04); }
+  ol li.lit::before { background: var(--pa, var(--accent)); color: #0b0f15; }
+  .qrrow { display: flex; gap: 2cqmin; align-items: center; margin-top: 3cqmin; }
+  .qrrow .qr { width: 14cqmin; background: #fff; border-radius: 1.4cqmin; padding: .8cqmin; } .qrrow .qr svg { display: block; width: 100%; height: auto; }
+  .qrrow small { font-size: 2.2cqmin; color: var(--muted); }
+  .cap { position: absolute; left: 6cqmin; right: 6cqmin; bottom: 3cqmin; text-align: center; font-size: 3.2cqmin; color: var(--text); min-height: 4cqmin; }
+  .idle { position: absolute; top: 3cqmin; right: 4cqmin; font: 600 1.8cqmin var(--mono); color: var(--muted); }
+  .welcome { grid-column: 1 / -1; text-align: center; }
+  .welcome h1 { font-size: 9cqmin; }
+  .welcome .list { display: flex; gap: 2cqmin; justify-content: center; flex-wrap: wrap; margin-top: 4cqmin; }
+  .welcome .list span { padding: 1.4cqmin 2.4cqmin; border-radius: 2cqmin; background: var(--panel); border: 1px solid var(--line); font-size: 2.8cqmin; font-weight: 600; }
+  .welcome .list b { color: var(--accent); margin-right: 1cqmin; font-family: var(--mono); }
+  .fade { animation: f2 .5s ease; } @keyframes f2 { from { opacity: 0; transform: translateY(1cqmin); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body data-page="screen2">
+  <main class="s2" id="s2"></main>
+  <div class="cap" id="cap"></div>
+  <div class="idle" id="idle"></div>
+  <script src="js/orient.js?v=0.10.0"></script>
+  <script src="js/core.js?v=0.10.0"></script>
+  <script src="js/vendor/qrcode.js?v=1.4.4"></script>
+  <script src="js/qr.js?v=0.10.0"></script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); }, esc = YX.esc, P = [], ev = {}, last = 0, cur = null, rot = 0;
+    var bc = window.BroadcastChannel ? new BroadcastChannel('yantrax-screen') : null;
+    function welcome() {
+      cur = 'welcome';
+      document.documentElement.style.setProperty('--pa', 'var(--accent)');
+      $('s2').innerHTML = '<div class="welcome fade"><div class="eye">' + esc(ev.name || 'Project showcase') + '</div><h1>Meet our projects</h1><p class="tag">' + esc(ev.tagline || 'YantraX will explain each one') + '</p>' +
+        '<div class="list">' + P.map(function (p, i) { return '<span><b>' + (i + 1) + '</b>' + esc(p.name) + '</span>'; }).join('') + '</div></div>';
+    }
+    function project(i, lit) {
+      var p = P[i]; if (!p) return welcome();
+      if (cur !== 'p' + i) {
+        cur = 'p' + i;
+        document.documentElement.style.setProperty('--pa', p.accent || 'var(--accent)');
+        var url = YXQR.projectUrl(p.slug);
+        $('s2').innerHTML = '<img class="photo fade" src="' + esc(p.image) + '" alt="' + esc(p.name) + '"><div class="fade"><div class="eye">Project ' + (i + 1) + ' of ' + P.length + '</div><h1>' + esc(p.name) + '</h1><div class="tag">' + esc(p.tagline || '') + '</div>' +
+          '<ol id="steps">' + (p.how || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+          '<div class="qrrow"><div class="qr">' + YXQR.svg(url, { label: 'QR code for ' + p.name, margin: 1 }) + '</div><small>Scan to read about ' + esc(p.name) + ' on your phone</small></div></div>';
+      }
+      document.querySelectorAll('#steps li').forEach(function (li, k) { li.classList.toggle('lit', k === lit); });
+    }
+    function apply(m) {
+      if (!m) return;
+      last = Date.now(); $('idle').textContent = '';
+      if (m.kind === 'project') project(m.i, m.lit); else welcome();
+      $('cap').textContent = m.caption || '';
+    }
+    if (bc) bc.onmessage = function (e) { if (e.data && e.data.kind) apply(e.data); };
+    // nothing from the kiosk for a while: show the projects one by one
+    setInterval(function () {
+      if (Date.now() - last < 120000 || !P.length) return;
+      $('idle').textContent = 'Showing all projects';
+      $('cap').textContent = '';
+      rot = (rot + 1) % (P.length + 1);
+      if (rot === P.length) welcome(); else project(rot, -1);
+    }, 12000);
+    window.YX_KEYS = function (e, k) { if (k === 'f') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (er) {} return true; } return false; };
+    YX.shortcuts([['Second screen', [['F', 'Full screen'], ['Drag this window', 'to the second monitor']]]]);
+    Promise.all([YX.loadEvent().catch(function () { return {}; }), YX.loadProjects()]).then(function (r) {
+      ev = r[0] || {}; P = r[1] || [];
+      welcome();
+      if (bc) bc.postMessage('hello');
+    });
+  })();
+  </script>
+</body>
+</html>

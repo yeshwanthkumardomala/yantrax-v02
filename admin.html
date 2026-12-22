@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -111,6 +111,12 @@
   .ord button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer; }
   .ord button:disabled { opacity: .3; cursor: default; }
   @container (max-width: 860px) { .pe-grid { grid-template-columns: 1fr; } }
+  /* Announcements */
+  .an-row { display: grid; grid-template-columns: 110px 1fr 160px auto auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .an-row input[type=text], .an-row input[type=time], .an-row select, .an-txt { background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; font: inherit; width: 100%; }
+  .an-txt { min-height: 90px; resize: vertical; }
+  .an-row .sw { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .84rem; }
+  @container (max-width: 860px) { .an-row { grid-template-columns: 1fr 1fr; } .an-row .grow { grid-column: 1 / -1; } }
   /* Event modes */
   .modes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   .modebtn { text-align: left; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; }
@@ -200,6 +206,14 @@
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
         <div><b>Visitor view</b><span>See the projects as visitors do · <kbd>P</kbd></span></div>
       </a>
+      <a class="action" href="screen2.html" target="_blank" rel="noopener">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="9" y="10" width="13" height="10" rx="2"/></svg></div>
+        <div><b>Second screen</b><span>Opens a window for another monitor that follows the kiosk</span></div>
+      </a>
+      <a class="action" href="booth.html">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <div><b>Photo booth</b><span>Visitors pose with YantraX and get the photo on their phone</span></div>
+      </a>
       <a class="action" href="whats-new.html">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.4L21 9l-5 4.6L17.5 21 12 17.3 6.5 21 8 13.6 3 9l6.6-.6z"/></svg></div>
         <div><b>What's new</b><span id="latestRel">Release notes and versions</span></div>
@@ -211,6 +225,26 @@
       <h2 id="emH">Event mode <span class="badge" id="emNow">—</span></h2>
       <p class="muted" style="margin:-4px 0 14px;font-size:.9rem">One tap sets the voice, tour timing, personality and driving speed for the situation. You can still fine-tune any setting afterwards.</p>
       <div class="modes" id="emList"></div>
+    </section>
+
+    <!-- Announcements & ticker -->
+    <section class="card" style="margin-top:16px" aria-labelledby="anH" id="announce">
+      <h2 id="anH">Announcements &amp; ticker</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:.9rem">YantraX announces these on the screen it's showing, with a banner and a countdown. Example: "Prize ceremony" at 16:00 with reminders 15 and 5 minutes before.</p>
+      <div id="anList"></div>
+      <div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn" id="anAdd" type="button">+ Add announcement</button>
+        <span style="flex:1"></span>
+        <input type="text" id="anNowText" placeholder="Say something now…" maxlength="200" style="min-width:240px;background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;font:inherit">
+        <button class="btn primary" id="anNow" type="button">Say now</button>
+      </div>
+      <div class="row3" style="grid-template-columns:1fr 1fr;margin-top:18px;gap:18px">
+        <div>
+          <label class="choice"><input type="checkbox" id="tmOn"><span>Time-of-day personality<small>"Good morning / afternoon / evening" in the kiosk intro, lunchtime yawns, sleepy evenings.</small></span></label>
+          <label class="choice"><input type="checkbox" id="tkOn"><span>Ticker on the kiosk<small>Event name, next announcement, Wi-Fi and the lines on the right scroll along the bottom.</small></span></label>
+        </div>
+        <div class="field"><label for="tkLines">Ticker lines (one per line)</label><textarea class="an-txt" id="tkLines" placeholder="Thanks to our sponsors: …&#10;Lunch is served in Hall B"></textarea></div>
+      </div>
     </section>
 
     <div class="cols">
@@ -266,6 +300,17 @@
             <div class="rate"><input type="range" id="voiceVol" min="0.2" max="1" step="0.05"><output id="volOut"></output></div>
           </div>
           <p class="help muted" style="font-size:.82rem">Voices come from this computer. For the best sound on Windows, use Chrome or Edge.</p>
+        </div>
+
+        <div class="field" style="margin-top:6px">
+          <label for="pinIn">Lock PIN <span class="muted" style="font-weight:400" id="pinState"></span></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digits" style="max-width:150px;background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;font:inherit">
+            <button class="btn sm" id="pinSet" type="button">Set PIN</button>
+            <button class="btn sm" id="pinOff" type="button">Remove</button>
+            <button class="btn sm" id="pinLock" type="button">Lock now</button>
+          </div>
+          <small class="muted" style="font-size:.8rem">Protects this Control Centre and leaving the kiosk on this laptop. The paired phone still controls everything.</small>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">
@@ -331,6 +376,9 @@
             <div class="field"><label>&nbsp;</label><button class="btn" id="camTest" type="button">Test camera</button></div>
           </div>
           <div class="camwrap"><video id="camVideo" muted playsinline></video><canvas id="camBoxes"></canvas><div class="msg" id="camMsg">Camera is off</div></div>
+          <h3 style="margin-top:16px">Listening — laptop microphone</h3>
+          <label class="choice"><input type="checkbox" id="lsClaps"><span>Two claps wake YantraX<small>Works offline. When awake, two claps get a surprised or celebrating reaction.</small></span></label>
+          <label class="choice"><input type="checkbox" id="lsWake"><span>"Hi YantraX" makes it greet you<small>Uses Chrome's speech recognition, so it needs internet. Also: "YantraX, dance" / "thank you" / "sing". Nothing is recorded.</small></span></label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
             <button class="btn sm" id="simOne" type="button">Simulate a visitor</button>
             <button class="btn sm" id="simTwo" type="button">Simulate two visitors</button>
@@ -349,6 +397,7 @@
         <div class="field"><label for="vsDay">Day</label><select id="vsDay"></select></div>
         <button class="btn" id="vsCsv" type="button">Export day (CSV)</button>
         <button class="btn" id="vsCsvAll" type="button">Export all days</button>
+        <a class="btn" id="vsReport" href="report.html" target="_blank" rel="noopener">Daily report (PDF)</a>
         <button class="btn sm" id="vsReset" type="button" style="margin-left:auto">Reset stats</button>
       </div>
       <div class="tiles" id="vsTiles"></div>
@@ -597,19 +646,22 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.9.1"></script>
-  <script src="js/core.js?v=0.9.1"></script>
-  <script src="js/presence.js?v=0.9.1"></script>
+  <script src="js/orient.js?v=0.10.0"></script>
+  <script src="js/core.js?v=0.10.0"></script>
+  <script src="js/lock.js?v=0.10.0"></script>
+  <script>YXLock.protectPage();</script>
+  <script src="js/presence.js?v=0.10.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.9.1"></script>
-  <script src="js/robotvoice.js?v=0.9.1"></script>
-  <script src="js/remote.js?v=0.9.1"></script>
-  <script src="js/stats.js?v=0.9.1"></script>
-  <script src="js/zip.js?v=0.9.1"></script>
-  <script src="js/facekeys.js?v=0.9.1"></script>
-  <script src="js/stk500.js?v=0.9.1"></script>
-  <script src="js/hardware.js?v=0.9.1"></script>
-  <script src="js/brain.js?v=0.9.1"></script>
+  <script src="js/qr.js?v=0.10.0"></script>
+  <script src="js/robotvoice.js?v=0.10.0"></script>
+  <script src="js/remote.js?v=0.10.0"></script>
+  <script src="js/stats.js?v=0.10.0"></script>
+  <script src="js/zip.js?v=0.10.0"></script>
+  <script src="js/facekeys.js?v=0.10.0"></script>
+  <script src="js/schedule.js?v=0.10.0"></script>
+  <script src="js/stk500.js?v=0.10.0"></script>
+  <script src="js/hardware.js?v=0.10.0"></script>
+  <script src="js/brain.js?v=0.10.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -655,6 +707,15 @@
     $('#voiceRate').addEventListener('input', function () { $('#rateOut').textContent = (+$('#voiceRate').value).toFixed(2) + '×'; });
     $('#voiceRate').addEventListener('change', function () { S.set('voiceRate', +$('#voiceRate').value); saved(); });
     $('#voiceName').addEventListener('change', function () { S.set('voiceName', $('#voiceName').value); saved(); renderStatus(); });
+    function pinUI() { var on = YXLock.isSet(); $('#pinState').textContent = on ? '· on' : '· off'; $('#pinOff').disabled = !on; $('#pinLock').disabled = !on; }
+    $('#pinSet').addEventListener('click', function () {
+      var v = $('#pinIn').value.trim();
+      if (!/^\d{4,8}$/.test(v)) { YX.toast('Use 4 to 8 digits'); return; }
+      YXLock.set(v).then(function () { $('#pinIn').value = ''; pinUI(); YX.toast('PIN set — remember it!'); });
+    });
+    $('#pinOff').addEventListener('click', function () { YXLock.clear(); pinUI(); YX.toast('Lock removed'); });
+    $('#pinLock').addEventListener('click', function () { YXLock.lockNow(); location.reload(); });
+    pinUI();
     $('#voiceVol').value = S.get('voiceVolume'); $('#volOut').textContent = Math.round(S.get('voiceVolume') * 100) + '%';
     $('#voiceVol').addEventListener('input', function () { $('#volOut').textContent = Math.round(this.value * 100) + '%'; });
     $('#voiceVol').addEventListener('change', function () { S.set('voiceVolume', +this.value); saved(); });
@@ -880,7 +941,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.9.1').then(function (m) {
+    import('./js/buddy.js?v=0.10.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
         return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k][0] + '"><i></i>' + LABEL[k] + '</button>';
@@ -1260,7 +1321,7 @@
       a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
       a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     }
-    $('vsDay').addEventListener('change', function () { shown = this.value; render(); });
+    $('vsDay').addEventListener('change', function () { shown = this.value; $('vsReport').href = 'report.html?d=' + shown; render(); });
     $('vsCsv').addEventListener('click', function () { download('yantrax-visitors-' + shown + '.csv', YXStats.csv(shown)); });
     $('vsCsvAll').addEventListener('click', function () { download('yantrax-visitors-all.csv', YXStats.csv('all')); });
     $('vsReset').addEventListener('click', function () {
@@ -1278,7 +1339,7 @@
   <script>
   /* ---------- Control Centre keys: jump to a section ---------- */
   (function () {
-    var JUMP = [['1', 'emH', 'Event mode'], ['2', 'setH', 'Settings'], ['3', 'flH', 'Face lab'], ['4', 'vsH', 'Visitor stats'], ['5', 'rmH', 'Phone remote'], ['6', 'hwH', 'Body sensors'], ['7', 'pcH', 'Projects'], ['8', 'kbH', 'Keyboard shortcuts']];
+    var JUMP = [['1', 'emH', 'Event mode'], ['2', 'setH', 'Settings'], ['3', 'flH', 'Face lab'], ['4', 'vsH', 'Visitor stats'], ['5', 'rmH', 'Phone remote'], ['6', 'hwH', 'Body sensors'], ['7', 'pcH', 'Projects'], ['8', 'kbH', 'Keyboard shortcuts'], ['9', 'anH', 'Announcements']];
     window.YX_KEYS = function (e, k) {
       var j = JUMP.find(function (x) { return x[0] === k; });
       if (j && !e.shiftKey) { var el = document.getElementById(j[1]); if (el) { el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; } }
@@ -1290,6 +1351,7 @@
       ['Face lab (YantraX in this page)', YXFaceKeys.LIST.filter(function (x) { return x[0] !== 'N'; })]
     ]);
     YXFaceKeys.attach({ head: function () { return window.yxLabHead; }, brain: function () { return window.yxLabBrain; }, skip: ['n'] });
+    ['lsClaps', 'listenClaps', 'lsWake', 'listenWake'].reduce(function (_, __, i, arr) { if (i % 2) return; var el = document.getElementById(arr[i]), key = arr[i + 1]; el.checked = YX.settings.get(key) === true; el.addEventListener('change', function () { YX.settings.set(key, el.checked); YX.toast(el.checked ? 'On — the YantraX screen will ask for the microphone' : 'Off'); }); }, 0);
   })();
   </script>
   <script>
@@ -1312,6 +1374,62 @@
       setTimeout(function () { location.reload(); }, 600);   // refresh the forms below with the new values
     });
     S.onChange(render);
+    render();
+  })();
+  </script>
+  <script>
+  /* ---------- Announcements & ticker ---------- */
+  (function () {
+    var S = YX.settings, $ = function (id) { return document.getElementById(id); }, esc = YX.esc;
+    function list() { var a = S.get('announcements'); return Array.isArray(a) ? a.slice() : []; }
+    function save(a) { S.set('announcements', a); }
+    var REM = [['', 'No reminder'], ['5', '5 min before'], ['15,5', '15 + 5 min before'], ['30,15,5', '30 + 15 + 5 min before']];
+    function render() {
+      var a = list();
+      $('anList').innerHTML = a.length ? a.map(function (it, i) {
+        var rem = (it.remind || []).join(',');
+        return '<div class="an-row" data-i="' + i + '">' +
+          '<input type="time" data-f="time" value="' + esc(it.time || '') + '" aria-label="Time">' +
+          '<input type="text" class="grow" data-f="text" value="' + esc(it.text || '') + '" placeholder="e.g. Prize ceremony" maxlength="120" aria-label="What">' +
+          '<select data-f="remind" aria-label="Reminders">' + REM.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === rem ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>' +
+          '<label class="sw"><input type="checkbox" data-f="on"' + (it.on !== false ? ' checked' : '') + '> On</label>' +
+          '<button class="btn sm" type="button" data-act="say">Say now</button>' +
+          '<button class="btn sm" type="button" data-act="del" aria-label="Remove">✕</button></div>';
+      }).join('') : '<p class="muted" style="font-size:.88rem">No announcements yet.</p>';
+    }
+    function sayNow(text, title) {
+      try { localStorage.setItem('yantrax-announce-now', JSON.stringify({ text: text, title: title || text, at: Date.now() })); } catch (e) {}
+      YX.toast('Sent to the YantraX screen (open Home or Kiosk)');
+    }
+    $('anList').addEventListener('change', function (e) {
+      var row = e.target.closest('.an-row'); if (!row) return;
+      var a = list(), it = a[+row.dataset.i], f = e.target.dataset.f;
+      if (f === 'on') it.on = e.target.checked;
+      else if (f === 'remind') it.remind = e.target.value ? e.target.value.split(',').map(Number) : [];
+      else it[f] = e.target.value.trim();
+      save(a);
+    });
+    $('anList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var a = list(), i = +b.closest('.an-row').dataset.i, it = a[i];
+      if (b.dataset.act === 'del') { a.splice(i, 1); save(a); render(); }
+      if (b.dataset.act === 'say' && it.text) {
+        var p = (it.time || '00:00').split(':'), t = new Date(); t.setHours(+p[0], +p[1], 0, 0);
+        var mins = Math.max(0, Math.round((t - Date.now()) / 60000));
+        sayNow(YXSchedule.phrase(it, mins), it.text);
+      }
+    });
+    $('anAdd').addEventListener('click', function () {
+      var a = list(), d = new Date(Date.now() + 3600000);
+      a.push({ id: 'a' + Date.now().toString(36), text: '', time: ('0' + d.getHours()).slice(-2) + ':00', remind: [15, 5], on: true });
+      save(a); render();
+      var rows = document.querySelectorAll('#anList .an-row'); if (rows.length) rows[rows.length - 1].querySelector('[data-f=text]').focus();
+    });
+    $('anNow').addEventListener('click', function () { var t = $('anNowText').value.trim(); if (!t) return; sayNow(t); $('anNowText').value = ''; });
+    $('anNowText').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('anNow').click(); });
+    $('tmOn').checked = S.get('timeMoods') !== false; $('tmOn').addEventListener('change', function () { S.set('timeMoods', this.checked); });
+    $('tkOn').checked = S.get('tickerOn') !== false; $('tkOn').addEventListener('change', function () { S.set('tickerOn', this.checked); });
+    $('tkLines').value = S.get('tickerLines') || ''; $('tkLines').addEventListener('change', function () { S.set('tickerLines', this.value); });
     render();
   })();
   </script>

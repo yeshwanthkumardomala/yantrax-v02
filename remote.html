@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
 <style>
   html, body { height: 100%; }
   body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -146,6 +146,23 @@
     <main>
       <!-- Control -->
       <section class="tab on" id="t-control">
+        <h2 class="sec">Quick</h2>
+        <div class="grid four" id="quickRow">
+          <button class="tbtn" type="button" data-antic="greet">👋<small>Wave</small></button>
+          <button class="tbtn" type="button" data-antic="thankYou">🙏<small>Thanks</small></button>
+          <button class="tbtn" type="button" data-antic="celebrate">🎉<small>Celebrate</small></button>
+          <button class="tbtn" type="button" data-antic="dance">💃<small>Dance</small></button>
+          <button class="tbtn" type="button" data-mood="happy">😊<small>Happy</small></button>
+          <button class="tbtn" type="button" data-mood="love">😍<small>Love</small></button>
+          <button class="tbtn" type="button" data-mood="cool">😎<small>Cool</small></button>
+          <button class="tbtn" type="button" data-mood="excited">🤩<small>Excited</small></button>
+        </div>
+
+        <div id="annBox" hidden>
+          <h2 class="sec">Announcements</h2>
+          <div class="projlist" id="annList"></div>
+        </div>
+
         <h2 class="sec">Laptop screen</h2>
         <div class="seg" id="pageSeg">
           <button type="button" data-page="home">Home</button>
@@ -198,6 +215,7 @@
           <button class="tbtn" id="dictBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg>Dictate</button>
           <button class="tbtn primary" id="sayBtn" type="button">Say it</button>
         </div>
+        <div class="row"><button class="tbtn" id="repeatBtn" type="button" disabled>↻ Repeat last</button><button class="tbtn" id="announceBtn" type="button">📣 Say as announcement</button></div>
 
         <h2 class="sec">Quick phrases</h2>
         <div class="phr" id="phrases"></div>
@@ -242,7 +260,7 @@
   </div>
   <div class="note" id="note" role="status"></div>
 
-  <script src="js/core.js?v=0.9.1"></script>
+  <script src="js/core.js?v=0.10.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
   <script>
   (function () {
@@ -380,6 +398,9 @@
       $('moodChips').innerHTML = (w.moods || []).map(function (x) { return '<button class="tbtn" type="button" data-mood="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
       $('anticChips').innerHTML = (w.antics || []).map(function (x) { return '<button class="tbtn" type="button" data-antic="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
       $('modeChips').innerHTML = (w.modes || []).map(function (x) { return '<button class="tbtn" type="button" data-emode="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
+      var ann = w.announcements || [];
+      $('annBox').hidden = !ann.length;
+      $('annList').innerHTML = ann.map(function (a) { return '<button class="tbtn" type="button" data-ann="' + YX.esc(a.id) + '"><b>' + YX.esc(a.time) + '</b>' + YX.esc(a.text) + '</button>'; }).join('');
       $('projList').innerHTML = (w.projects || []).map(function (n, i) { return '<button class="tbtn" type="button" data-proj="' + i + '"><b>' + (i + 1) + '</b>' + YX.esc(n) + '</button>'; }).join('');
       if (w.style && !store.get('styleSet', false)) { style = w.style; amount = w.amount != null ? w.amount : amount; }
       buildStyles();
@@ -436,6 +457,7 @@
       else if (b.dataset.mood) send({ t: 'mood', v: b.dataset.mood });
       else if (b.dataset.antic) send({ t: 'antic', v: b.dataset.antic });
       else if (b.dataset.emode) send({ t: 'eventMode', v: b.dataset.emode });
+      else if (b.dataset.ann) send({ t: 'announce', id: b.dataset.ann });
       else if (b.dataset.turn) { if (!send({ t: 'turn', deg: +b.dataset.turn })) note('Not connected'); }
       else return;
       if (navigator.vibrate) navigator.vibrate(10);
@@ -459,12 +481,19 @@
     });
 
     /* ---------- speak: typed / dictated ---------- */
+    var lastSaid = '';
     function sayText(t) {
       t = String(t || '').trim(); if (!t) return;
+      lastSaid = t; $('repeatBtn').disabled = false;
       if (!send({ t: 'say', text: t, style: style })) note('Not connected to YantraX');
       else note('YantraX: “' + t.slice(0, 60) + (t.length > 60 ? '…' : '') + '”', 2200);
     }
     $('sayBtn').addEventListener('click', function () { sayText($('sayText').value); });
+    $('repeatBtn').addEventListener('click', function () { if (lastSaid) sayText(lastSaid); });
+    $('announceBtn').addEventListener('click', function () {
+      var t = $('sayText').value.trim(); if (!t) { note('Type the announcement first'); return; }
+      if (send({ t: 'announce', text: t })) note('Announced with a banner on the laptop'); else note('Not connected to YantraX');
+    });
     var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
     if (!Rec) $('dictBtn').hidden = true;
     $('dictBtn').addEventListener('click', function () {

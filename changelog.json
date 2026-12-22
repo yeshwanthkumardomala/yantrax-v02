@@ -1,6 +1,44 @@
 {
   "releases": [
     {
+      "version": "0.10.0",
+      "date": "2026-12-23",
+      "title": "Announcements, photo booth, second screen and more",
+      "items": [
+        {
+          "text": "Announcements: schedule them in Control Centre with reminders; YantraX says them with a banner and countdown, or fire one any time from Control Centre or the phone",
+          "link": "admin.html#announce"
+        },
+        {
+          "text": "Time-of-day personality: good morning / afternoon / evening greetings, lunchtime yawns, sleepy evenings"
+        },
+        {
+          "text": "Ticker along the bottom of the kiosk: event name, next announcement, Wi-Fi and your own lines"
+        },
+        {
+          "text": "Listening (opt-in): two claps wake YantraX; \"Hi YantraX\" makes it greet you (needs internet). Nothing is recorded"
+        },
+        {
+          "text": "Lock mode: a PIN protects the Control Centre and leaving the kiosk"
+        },
+        {
+          "text": "Daily visitor report to print or save as PDF",
+          "link": "report.html"
+        },
+        {
+          "text": "Second screen: a window for another monitor that follows the project YantraX is explaining",
+          "link": "screen2.html"
+        },
+        {
+          "text": "Photo booth: visitors pose with YantraX and get the photo on their phone by QR — sent directly, never uploaded, deleted after 2 minutes",
+          "link": "booth.html"
+        },
+        {
+          "text": "Phone remote: Quick reactions, announcement buttons, Repeat last and Say as announcement"
+        }
+      ]
+    },
+    {
       "version": "0.9.1",
       "date": "2026-12-23",
       "title": "Steadier phone link, explain mode, 8 new expressions",

@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.9.1';
+  var VERSION = '0.10.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -40,7 +40,14 @@
     driveStopCm: 25,       // stop driving forward when something is closer than this
     motorSim: false,       // drive a simulated robot until the Mega motor firmware is ready
     voiceVolume: 1,        // 0..1 loudness of YantraX's voice
-    eventMode: 'normal'    // last event mode chosen (normal | busy | quiet | kids | judges)
+    eventMode: 'normal',   // last event mode chosen (normal | busy | quiet | kids | judges)
+    timeMoods: true,       // greetings and moods follow the time of day
+    announcements: [],     // [{ id, text, time: 'HH:MM', remind: [15, 5], on: true }]
+    tickerOn: true,        // scrolling line at the bottom of the kiosk
+    tickerLines: '',       // extra ticker lines, one per line (sponsors, Wi-Fi tips …)
+    listenClaps: false,    // laptop microphone: two claps wake YantraX
+    listenWake: false,     // laptop microphone: "Hi YantraX" makes it greet (needs internet)
+    lockPin: ''            // PIN for Control Centre and leaving the kiosk ('' = no lock)
   };
   // Event modes: one tap changes several settings together
   var MODES = {

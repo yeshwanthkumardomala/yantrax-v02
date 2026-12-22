@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo booth · YantraX</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
+<style>
+  html, body { height: 100%; } body { overflow: hidden; background: #07090d; color: #fff; }
+  .booth { position: absolute; inset: 0; container-type: size; display: grid; grid-template-columns: 1fr minmax(260px, 30cqw); }
+  .stage { position: relative; display: grid; place-items: center; padding: 3cqmin; }
+  .frame { position: relative; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; border-radius: 2.4cqmin; overflow: hidden; background: #000; border: 1px solid var(--line); }
+  .frame video, .frame canvas.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .frame video { transform: scaleX(-1); }
+  .frame.has-shot .buddy, .frame.has-shot .band { display: none; }
+  .frame .buddy { position: absolute; right: 2%; bottom: 0; height: 62%; pointer-events: none; filter: drop-shadow(0 1cqmin 2cqmin rgba(0,0,0,.5)); }
+  .frame .band { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6cqmin 2.4cqmin; background: linear-gradient(to top, rgba(7,9,13,.85), transparent); font: 700 2.6cqmin "Space Grotesk", sans-serif; }
+  .frame .band span { color: #ffb36b; font: 600 1.8cqmin var(--mono); display: block; }
+  .count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 30cqmin var(--mono); color: #fff; text-shadow: 0 1cqmin 4cqmin rgba(0,0,0,.6); pointer-events: none; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .flash.go { animation: fl .5s ease; } @keyframes fl { 0% { opacity: .95; } 100% { opacity: 0; } }
+  .side { border-left: 1px solid var(--line); background: var(--panel); padding: 3cqmin; display: flex; flex-direction: column; gap: 2cqmin; overflow: auto; }
+  .side h1 { font-size: 3.4cqmin; margin: 0; line-height: 1.1; }
+  .side p { color: var(--muted); margin: 0; font-size: 1.9cqmin; }
+  .face2 { height: 26cqmin; border-radius: 2cqmin; overflow: hidden; }
+  .face2 .headbox { width: 100%; height: 100%; }
+  .qrbig { background: #fff; border-radius: 1.6cqmin; padding: 1.2cqmin; width: min(100%, 30cqmin); align-self: center; } .qrbig svg { display: block; width: 100%; height: auto; }
+  .bigbtn { font-size: 2.4cqmin; padding: 1.6cqmin 2.4cqmin; }
+  .status { font: 600 1.8cqmin var(--mono); color: #ffb36b; min-height: 2.4cqmin; }
+  .privacy { font-size: 1.5cqmin !important; margin-top: auto !important; }
+  .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 4cqmin; font-size: 2.4cqmin; }
+  @container (max-aspect-ratio: 1/1) { .booth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .side { border-left: 0; border-top: 1px solid var(--line); } .face2 { display: none; } }
+</style>
+</head>
+<body data-page="booth">
+  <div class="booth">
+    <div class="stage">
+      <div class="frame" id="frame">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas class="shot" id="shot" hidden></canvas>
+        <img class="buddy" id="buddyImg" src="assets/buddy.png" alt="">
+        <div class="band" id="band"><span id="bandDate"></span><b id="bandName">YantraX</b></div>
+        <div class="count" id="count"></div>
+        <div class="flash" id="flash"></div>
+        <div class="msg" id="camMsg">Starting the camera…</div>
+      </div>
+    </div>
+    <aside class="side">
+      <a class="yx-logo" href="index.html" style="font-size:2.4cqmin">YANTRA<span>X</span></a>
+      <div class="face2 moodpanel" id="facePanel"><div class="headbox" id="headBox"></div></div>
+      <section id="vReady">
+        <h1>Photo with YantraX</h1>
+        <p style="margin-top:1cqmin">Stand in front of the camera and press the button. You'll get the photo on your phone.</p>
+        <div class="row" style="margin-top:2cqmin"><button class="btn primary lg bigbtn" id="snap" type="button">📸 Take photo <span class="kbd">Space</span></button></div>
+      </section>
+      <section id="vDone" hidden>
+        <h1>Scan to get your photo</h1>
+        <p style="margin-top:1cqmin">Open your phone camera and point it at the code.</p>
+        <div class="qrbig" id="qr" style="margin-top:2cqmin"></div>
+        <div class="status" id="status"></div>
+        <div class="row" style="margin-top:1cqmin;display:flex;gap:1cqmin;flex-wrap:wrap">
+          <button class="btn" id="again" type="button">↻ Retake <span class="kbd">R</span></button>
+          <button class="btn" id="done" type="button">Done <span class="kbd">Esc</span></button>
+        </div>
+      </section>
+      <p class="privacy muted">Photos go straight from this laptop to your phone. Nothing is uploaded or kept: the photo is deleted after 2 minutes. Needs internet on both.</p>
+    </aside>
+  </div>
+  <script src="js/orient.js?v=0.10.0"></script>
+  <script src="js/core.js?v=0.10.0"></script>
+  <script src="js/vendor/qrcode.js?v=1.4.4"></script>
+  <script src="js/qr.js?v=0.10.0"></script>
+  <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
+  <script src="js/robotvoice.js?v=0.10.0"></script>
+  <script src="js/remote.js?v=0.10.0"></script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var S = YX.settings, head = null, stream = null, photo = null, peer = null, token = '', forgetT = null, busy = false, delivered = 0;
+    var KEEP = 120000;
+
+    /* camera */
+    function startCam() {
+      var id = S.get('cameraId');
+      navigator.mediaDevices.getUserMedia({ video: { deviceId: id ? { exact: id } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+        .then(function (s) { stream = s; $('video').srcObject = s; $('camMsg').hidden = true; })
+        .catch(function (e) { $('camMsg').textContent = e.name === 'NotAllowedError' ? 'Camera blocked — allow the camera for this site.' : 'No camera found on this laptop.'; });
+    }
+
+    /* YantraX */
+    import('./js/buddy.js?v=0.10.0').then(function (m) { return m.createBuddy($('headBox')); }).then(function (h) {
+      head = h; h.react('greet');
+      h.onMood(function (n, c) { $('facePanel').style.setProperty('--mood', c); });
+    }).catch(function () {});
+    function speak(t) { if (window.YXVoice) YXVoice.say(t, { style: 'normal', onStart: function () { if (head) head.talk(true); }, onEnd: function () { if (head) head.talk(false); } }); }
+
+    /* take a photo */
+    function snap() {
+      if (busy || !stream) return;
+      busy = true; forget(); show('ready');
+      if (head) { head.stopAntic(); head.mood('excited'); }
+      var n = 3;
+      speak('Get ready!');
+      (function step() {
+        $('count').textContent = n || '';
+        if (n === 0) { capture(); return; }
+        if (n === 1 && head) head.react('celebrate');
+        n--; setTimeout(step, 1000);
+      })();
+    }
+    function capture() {
+      var v = $('video'), c = $('shot'), W = 1280, H = 720;
+      c.width = W; c.height = H;
+      var g = c.getContext('2d'), vw = v.videoWidth || W, vh = v.videoHeight || H, k = Math.max(W / vw, H / vh);
+      g.save(); g.translate(W, 0); g.scale(-1, 1);                       // mirrored like a selfie
+      g.drawImage(v, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k); g.restore();
+      var bi = $('buddyImg'); if (bi.complete && bi.naturalWidth) { var bh = H * 0.62, bw = bh * bi.naturalWidth / bi.naturalHeight; g.drawImage(bi, W - bw - W * 0.02, H - bh, bw, bh); }
+      var grd = g.createLinearGradient(0, H - 140, 0, H); grd.addColorStop(0, 'rgba(7,9,13,0)'); grd.addColorStop(1, 'rgba(7,9,13,.88)');
+      g.fillStyle = grd; g.fillRect(0, H - 140, W, 140);
+      g.fillStyle = '#ffb36b'; g.font = '600 22px "JetBrains Mono", monospace'; g.fillText($('bandDate').textContent, 34, H - 64);
+      g.fillStyle = '#fff'; g.font = '700 38px "Space Grotesk", sans-serif'; g.fillText($('bandName').textContent + ' · with YantraX', 34, H - 22);
+      $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+      $('count').textContent = '';
+      c.hidden = false; $('frame').classList.add('has-shot');
+      c.toBlob(function (b) {
+        b.arrayBuffer().then(function (buf) { photo = buf; offer(); });
+      }, 'image/jpeg', 0.86);
+      if (head) head.react('thankYou');
+      speak('Lovely! Scan the code to get your photo.');
+      busy = false;
+    }
+
+    /* hand the photo to the visitor's phone, directly */
+    function offer() {
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      token = Math.random().toString(36).slice(2, 10);
+      var id = 'yantrax-v02-photo-' + Math.random().toString(36).slice(2, 12);
+      peer = new Peer(id, YXRemote.peerOpts());
+      peer.on('open', function () {
+        $('qr').innerHTML = YXQR.svg(YX.siteBase() + 'get.html#' + id + '.' + token, { label: 'QR code to download your photo', margin: 1 });
+        $('status').textContent = 'Photo ready · deleted in 2 minutes';
+        show('done');
+      });
+      peer.on('connection', function (conn) {
+        conn.on('data', function (m) {
+          if (!m || m.t !== 'hi') return;
+          if (m.token !== token || !photo) { conn.send({ t: 'gone' }); return; }
+          conn.send({ t: 'photo', name: 'yantrax-photo.jpg', data: photo });
+          delivered++; $('status').textContent = '✓ Sent to ' + delivered + ' phone' + (delivered === 1 ? '' : 's') + ' · deleted in 2 minutes';
+          if (head) head.react('greet');
+        });
+      });
+      peer.on('error', function (e) { if (/network|server|socket/.test(e.type)) $('status').textContent = 'No internet — the photo can\'t be sent right now'; });
+      delivered = 0;
+      clearTimeout(forgetT); forgetT = setTimeout(function () { forget(); show('ready'); }, KEEP);
+    }
+    function forget() {
+      clearTimeout(forgetT); photo = null; token = '';
+      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      var c = $('shot'); c.hidden = true; $('frame').classList.remove('has-shot'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
+      $('qr').innerHTML = '';
+    }
+    function show(v) { $('vReady').hidden = v !== 'ready'; $('vDone').hidden = v !== 'done'; }
+
+    $('snap').addEventListener('click', snap);
+    $('again').addEventListener('click', function () { forget(); show('ready'); snap(); });
+    $('done').addEventListener('click', function () { forget(); show('ready'); });
+    window.YX_KEYS = function (e, k) {
+      if (k === ' ' || k === 'enter') { e.preventDefault(); if ($('vDone').hidden) snap(); return true; }
+      if (k === 'r') { $('again').click(); return true; }
+      if (k === 'escape') { $('done').click(); return true; }
+      if (k === 'f') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (er) {} return true; }
+      return false;
+    };
+    YX.shortcuts([['Photo booth', [['Space / Enter', 'Take photo'], ['R', 'Retake'], ['Esc', 'Done (delete photo)'], ['F', 'Full screen']]]]);
+    window.addEventListener('pagehide', forget);
+
+    $('bandDate').textContent = new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
+    YX.loadEvent().then(function (ev) { if (ev.name) $('bandName').textContent = ev.name; }).catch(function () {});
+    startCam();
+  })();
+  </script>
+</body>
+</html>

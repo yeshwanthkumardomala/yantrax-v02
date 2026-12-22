@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily report · YantraX</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #12161d; --muted: #5d6675; --line: #e3e6eb; --bar: #e8650f; --accent: #ff7a1a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef0f3; color: var(--ink); font: 15px/1.45 "Space Grotesk", system-ui, sans-serif; }
+  .tools { max-width: 210mm; margin: 16px auto 0; padding: 0 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tools select, .tools button, .tools a { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid #c9ced6; background: #fff; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .tools .primary { background: var(--accent); border-color: var(--accent); color: #1a0d00; font-weight: 600; }
+  .sheet { max-width: 210mm; min-height: 270mm; margin: 12px auto 24px; background: #fff; padding: 16mm 15mm; box-shadow: 0 6px 30px rgba(0,0,0,.08); }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+  .brand { font-weight: 700; letter-spacing: .06em; font-size: 1.1rem; }
+  .brand span { color: var(--accent); }
+  h1 { margin: 6px 0 2px; font-size: 1.7rem; line-height: 1.15; }
+  .sub { color: var(--muted); font: 600 .82rem "JetBrains Mono", monospace; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .tile small { color: var(--muted); font-size: .78rem; display: block; }
+  .tile b { font: 700 1.5rem "JetBrains Mono", monospace; display: block; margin-top: 2px; }
+  h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 18px 0 8px; }
+  svg { display: block; width: 100%; height: 190px; }
+  .bar { fill: var(--bar); } .grid { stroke: var(--line); } .axis { fill: var(--muted); font: 10px "JetBrains Mono", monospace; } .val { fill: var(--ink); font: 600 10px "JetBrains Mono", monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; }
+  td.n, th.n { text-align: right; font-family: "JetBrains Mono", monospace; }
+  .two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  .note { color: var(--muted); font-size: .8rem; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; }
+    .tools { display: none; }
+    .sheet { margin: 0; box-shadow: none; max-width: none; min-height: auto; }
+  }
+  @media (max-width: 640px) { .sheet { padding: 18px; } .tiles { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-page="report">
+  <div class="tools">
+    <a href="admin.html#stats">← Control Centre</a>
+    <select id="day" aria-label="Day"></select>
+    <span style="flex:1"></span>
+    <button class="primary" id="print" type="button">Print / Save as PDF</button>
+  </div>
+  <article class="sheet" id="sheet">
+    <header>
+      <div><div class="brand">YANTRA<span>X</span> · visitor report</div><h1 id="evName">Project showcase</h1><div class="sub" id="date"></div></div>
+      <div class="sub" style="text-align:right">Made by YantraX<br><span id="made"></span></div>
+    </header>
+    <div class="tiles" id="tiles"></div>
+    <h2>Visits by hour</h2>
+    <svg id="chart" role="img" aria-label="Visits by hour"></svg>
+    <div class="two">
+      <div><h2>Projects</h2><table><thead><tr><th>Project</th><th class="n">Explained</th><th class="n">Opened</th></tr></thead><tbody id="proj"></tbody></table></div>
+      <div><h2>Longest visits</h2><table><thead><tr><th>Time</th><th class="n">Stayed</th><th class="n">People</th></tr></thead><tbody id="longest"></tbody></table></div>
+    </div>
+    <p class="note">Counted by YantraX on the event laptop from its camera and body sensors. A visit is someone in front of YantraX for at least 2 seconds. No pictures or faces were stored.</p>
+  </article>
+  <script src="js/core.js?v=0.10.0"></script>
+  <script src="js/stats.js?v=0.10.0"></script>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); }, esc = YX.esc, names = {};
+    function dur(s) { if (!s) return '0s'; var m = Math.floor(s / 60), r = s % 60; return m ? m + 'm' + (r ? ' ' + r + 's' : '') : r + 's'; }
+    var q = new URLSearchParams(location.search).get('d'), today = YXStats.dayKey(), days = YXStats.days();
+    if (days.indexOf(today) < 0) days.unshift(today);
+    $('day').innerHTML = days.map(function (d) { return '<option value="' + d + '">' + new Date(d + 'T00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</option>'; }).join('');
+    $('day').value = q && days.indexOf(q) >= 0 ? q : today;
+    $('day').addEventListener('change', function () { history.replaceState(null, '', '?d=' + this.value); render(); });
+    $('print').addEventListener('click', function () { window.print(); });
+    $('made').textContent = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    function chart(hours) {
+      var W = 680, H = 190, padL = 28, padB = 20, padT = 14, first = hours.findIndex(function (n) { return n > 0; }), last = 23 - hours.slice().reverse().findIndex(function (n) { return n > 0; });
+      var h0 = first < 0 ? 9 : Math.min(first, 9), h1 = first < 0 ? 18 : Math.max(last, 18), list = [];
+      for (var h = h0; h <= h1; h++) list.push([h, hours[h]]);
+      var max = Math.max(4, Math.max.apply(null, hours)), step = max <= 8 ? 2 : max <= 20 ? 5 : max <= 50 ? 10 : 20; max = Math.ceil(max / step) * step;
+      var bw = (W - padL) / list.length, barW = Math.min(30, bw - 6), y = function (v) { return padT + (H - padT - padB) * (1 - v / max); }, out = '';
+      for (var g = 0; g <= max; g += step) out += '<line class="grid" x1="' + padL + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text class="axis" x="' + (padL - 5) + '" y="' + (y(g) + 3) + '" text-anchor="end">' + g + '</text>';
+      var peak = Math.max.apply(null, list.map(function (d) { return d[1]; }));
+      list.forEach(function (d, i) {
+        var x = padL + i * bw + (bw - barW) / 2, top = y(d[1]), base = y(0), hgt = base - top, r = Math.min(4, hgt / 2, barW / 2);
+        if (hgt > 0) out += '<path class="bar" d="M' + x + ',' + base + 'V' + (top + r) + 'Q' + x + ',' + top + ' ' + (x + r) + ',' + top + 'H' + (x + barW - r) + 'Q' + (x + barW) + ',' + top + ' ' + (x + barW) + ',' + (top + r) + 'V' + base + 'Z"/>';
+        if (d[1] && d[1] === peak) out += '<text class="val" x="' + (x + barW / 2) + '" y="' + (top - 4) + '" text-anchor="middle">' + d[1] + '</text>';
+        out += '<text class="axis" x="' + (padL + i * bw + bw / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + ('0' + d[0]).slice(-2) + '</text>';
+      });
+      $('chart').setAttribute('viewBox', '0 0 ' + W + ' ' + H); $('chart').innerHTML = out;
+    }
+    function render() {
+      var d = YXStats.day($('day').value);
+      $('date').textContent = new Date(d.date + 'T00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      var top = Object.keys(d.projects).sort(function (a, b) { return d.projects[b].explained - d.projects[a].explained; })[0];
+      var T = [['Visits', d.visits], ['People', d.people], ['Average stay', dur(d.avg)], ['Longest stay', dur(d.longest)], ['Busiest hour', d.busiest >= 0 ? ('0' + d.busiest).slice(-2) + ':00' : '—'], ['Most explained', top ? (names[top] || top) : '—']];
+      $('tiles').innerHTML = T.map(function (t) { return '<div class="tile"><small>' + t[0] + '</small><b>' + esc(t[1]) + '</b></div>'; }).join('');
+      chart(d.hours);
+      var slugs = Object.keys(names).concat(Object.keys(d.projects).filter(function (s) { return !names[s]; }));
+      $('proj').innerHTML = slugs.length ? slugs.map(function (s) { var p = d.projects[s] || { explained: 0, viewed: 0 }; return '<tr><td>' + esc(names[s] || s) + '</td><td class="n">' + p.explained + '</td><td class="n">' + p.viewed + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="empty">No projects</td></tr>';
+      var L = d.sessions.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+      $('longest').innerHTML = L.length ? L.map(function (x) { return '<tr><td>' + new Date(x[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</td><td class="n">' + dur(x[1]) + '</td><td class="n">' + x[2] + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="empty">No visits counted</td></tr>';
+    }
+    YX.loadEvent().then(function (ev) { if (ev.name) { $('evName').textContent = ev.name; document.title = ev.name + ' · Visitor report'; } }).catch(function () {});
+    YX.loadProjects().then(function (P) { P.forEach(function (p) { names[p.slug] = p.name; }); render(); }).catch(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

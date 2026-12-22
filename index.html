@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
 <style>
   /* Full-screen buddy: the page is only YantraX and its mood colour */
   html, body { height: 100%; }
@@ -136,22 +136,25 @@
     <div class="tags">
       <span class="camtag glass" id="camTag" title="The camera is only used to look at you. Nothing is recorded or sent."><span class="rec"></span>Camera on · nothing recorded</span>
       <span class="hwtag glass" id="hwTag" title="The Arduino in YantraX's body is connected"><span class="dot"></span>Body sensors on</span>
+      <span class="hwtag glass" id="micTag" title="YantraX listens for claps / its name. Nothing is recorded."><span class="dot" style="background:#ffb36b;box-shadow:0 0 0 3px rgba(255,179,107,.25)"></span>Listening · nothing recorded</span>
     </div>
     <div class="hint glass" id="hint">Move or tap to show the menu · P projects · ? shortcuts</div>
   </main>
 
-  <script src="js/orient.js?v=0.9.1"></script>
-  <script src="js/core.js?v=0.9.1"></script>
-  <script src="js/presence.js?v=0.9.1"></script>
-  <script src="js/hardware.js?v=0.9.1"></script>
-  <script src="js/gyro.js?v=0.9.1"></script>
-  <script src="js/brain.js?v=0.9.1"></script>
+  <script src="js/orient.js?v=0.10.0"></script>
+  <script src="js/core.js?v=0.10.0"></script>
+  <script src="js/presence.js?v=0.10.0"></script>
+  <script src="js/hardware.js?v=0.10.0"></script>
+  <script src="js/gyro.js?v=0.10.0"></script>
+  <script src="js/brain.js?v=0.10.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.9.1"></script>
-  <script src="js/motors.js?v=0.9.1"></script>
-  <script src="js/remote.js?v=0.9.1"></script>
-  <script src="js/stats.js?v=0.9.1"></script>
-  <script src="js/facekeys.js?v=0.9.1"></script>
+  <script src="js/robotvoice.js?v=0.10.0"></script>
+  <script src="js/motors.js?v=0.10.0"></script>
+  <script src="js/remote.js?v=0.10.0"></script>
+  <script src="js/stats.js?v=0.10.0"></script>
+  <script src="js/facekeys.js?v=0.10.0"></script>
+  <script src="js/schedule.js?v=0.10.0"></script>
+  <script src="js/listen.js?v=0.10.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.getElementById(s); };
@@ -159,7 +162,7 @@
     YXHW.on(function (type, st) { if (type === 'status') $('hwTag').classList.toggle('on', st === 'connected' || st === 'simulated'); });
 
     /* ---- Buddy + personality ---- */
-    import('./js/buddy.js?v=0.9.1').then(function (m) {
+    import('./js/buddy.js?v=0.10.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       return m.createBuddy($('headBox'));
@@ -192,6 +195,10 @@
       if (YXHW.supported && S.get('hwAuto') !== false) YXHW.start();
 
       YXStats.start({ page: 'home' });
+      YXSchedule.start({ page: 'home', head: function () { return window.yxHead; } });
+      var lst = { head: function () { return window.yxHead; }, brain: function () { return window.yxBrain; }, onStatus: function (st) { $('micTag').classList.toggle('on', st === 'on'); if (st === 'denied') YX.toast('Microphone blocked — allow it to let YantraX hear claps'); } };
+      YXListen.start(lst);
+      S.onChange(function (k) { if (k === 'listenClaps' || k === 'listenWake' || k === null) YXListen.start(lst); });
       /* Phone remote (pair in Control Centre) */
       YXMotors.simulate(!!S.get('motorSim'));
       S.onChange(function (k) { if (k === 'motorSim' || k === null) YXMotors.simulate(!!S.get('motorSim')); });

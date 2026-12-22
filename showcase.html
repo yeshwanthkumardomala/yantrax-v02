@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.9.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
 <style>
   .view { display: none; }
   .view.on { display: block; animation: fade .3s ease; }
@@ -132,15 +132,16 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.9.1"></script>
-  <script src="js/core.js?v=0.9.1"></script>
+  <script src="js/orient.js?v=0.10.0"></script>
+  <script src="js/core.js?v=0.10.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.9.1"></script>
-  <script src="js/motors.js?v=0.9.1"></script>
-  <script src="js/remote.js?v=0.9.1"></script>
-  <script src="js/stats.js?v=0.9.1"></script>
+  <script src="js/robotvoice.js?v=0.10.0"></script>
+  <script src="js/motors.js?v=0.10.0"></script>
+  <script src="js/remote.js?v=0.10.0"></script>
+  <script src="js/stats.js?v=0.10.0"></script>
+  <script src="js/schedule.js?v=0.10.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.9.1"></script>
+  <script src="js/qr.js?v=0.10.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -199,6 +200,7 @@
       cur = i;
       $('#v-list').classList.toggle('on', i < 0);
       $('#v-project').classList.toggle('on', i >= 0);
+      if (window.BroadcastChannel) { try { (window._yxbc = window._yxbc || new BroadcastChannel('yantrax-screen')).postMessage(i >= 0 ? { kind: 'project', i: i, slug: P[i].slug, lit: -1, caption: '' } : { kind: 'face', i: -1 }); } catch (e) {} }
       if (i >= 0) {
         YXStats.track('view', { slug: P[i].slug });
         renderProject(i);
@@ -271,6 +273,7 @@
       window.addEventListener('hashchange', route);
       route();
       YXStats.start({ page: 'projects' });
+      YXSchedule.start({ page: 'projects', beforeSpeak: function () { stopSpeech(); setSpeaking(false); } });
       /* Phone remote: the projects screen can be controlled too */
       YXMotors.simulate(!!YX.settings.get('motorSim'));
       window.yxRemote = YXRemote.host({

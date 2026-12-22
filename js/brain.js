@@ -144,6 +144,8 @@
         if (!head.busy() && t >= nextAntic) {
           var pick;
           do { pick = NAUGHTY[Math.floor(Math.random() * NAUGHTY.length)]; } while (pick === lastAntic);
+          var timed = window.YXSchedule && YXSchedule.timeAntic();      // lunchtime yawns, sleepy evenings…
+          if (timed && timed !== lastAntic) pick = timed;
           lastAntic = pick;
           head.react(pick);
           nextAntic = t + 3.5 + Math.random() * 3;

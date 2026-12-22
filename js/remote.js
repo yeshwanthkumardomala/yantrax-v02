@@ -149,7 +149,8 @@
           projects: (list || []).map(function (x) { return x.name; }),
           moods: mods.moods || [], antics: mods.antics || [],
           style: S().get('voiceStyle'), amount: S().get('voiceAmount'), driveMax: S().get('driveMax'),
-          modes: Object.keys(S().modes).map(function (k) { return [k, S().modes[k].label]; })
+          modes: Object.keys(S().modes).map(function (k) { return [k, S().modes[k].label]; }),
+          announcements: window.YXSchedule ? YXSchedule.list().map(function (x) { return { id: x.id, text: x.text, time: x.time }; }) : []
         });
         pushState();
       }).catch(function () {});
@@ -265,6 +266,11 @@
           break;
         case 'stop': if (window.YXMotors) YXMotors.stop(); break;
         case 'cam': if (m.on) startCam(); else stopCam(); break;
+        case 'announce':
+          if (!window.YXSchedule) break;
+          if (m.text) YXSchedule.say(String(m.text).slice(0, 300));
+          else { var it = YXSchedule.list().filter(function (x) { return x.id === m.id; })[0]; if (it) { var mins = Math.round((function () { var p = it.time.split(':'), t = new Date(); t.setHours(+p[0], +p[1], 0, 0); return (t - Date.now()) / 60000; })()); YXSchedule.say(YXSchedule.phrase(it, Math.max(0, mins)), it.text); } }
+          break;
         case 'eventMode': if (S().applyMode(m.v)) { send({ t: 'note', text: S().modes[m.v].label + ' mode is on' }); pushState(); } break;
       }
     }
