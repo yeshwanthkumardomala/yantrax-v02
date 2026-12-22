@@ -38,7 +38,17 @@
     voiceAmount: 0.8,      // robot effect strength 0..1
     driveMax: 60,          // % top speed for driving
     driveStopCm: 25,       // stop driving forward when something is closer than this
-    motorSim: false        // drive a simulated robot until the Mega motor firmware is ready
+    motorSim: false,       // drive a simulated robot until the Mega motor firmware is ready
+    voiceVolume: 1,        // 0..1 loudness of YantraX's voice
+    eventMode: 'normal'    // last event mode chosen (normal | busy | quiet | kids | judges)
+  };
+  // Event modes: one tap changes several settings together
+  var MODES = {
+    normal: { label: 'Normal', note: 'Balanced for most of the day', set: { kioskIdle: 60, voiceRate: 0.98, voiceVolume: 1, naughtyAfter: 10, sleepAfter: 120, hwRange: 120, voiceStyle: 'robot', driveMax: 60 } },
+    busy:   { label: 'Busy hall', note: 'Louder, quicker, tour restarts sooner, fewer antics', set: { kioskIdle: 30, voiceRate: 1.05, voiceVolume: 1, naughtyAfter: 30, sleepAfter: 600, hwRange: 90, driveMax: 40 } },
+    quiet:  { label: 'Quiet', note: 'Softer, slower voice; naps sooner', set: { kioskIdle: 120, voiceRate: 0.92, voiceVolume: 0.55, naughtyAfter: 20, sleepAfter: 60, hwRange: 120, driveMax: 50 } },
+    kids:   { label: 'Kids', note: 'Slower speech, playful antics, tiny-bot voice, gentle driving', set: { kioskIdle: 60, voiceRate: 0.9, voiceVolume: 1, naughtyAfter: 5, sleepAfter: 300, hwRange: 90, voiceStyle: 'tiny', driveMax: 35 } },
+    judges: { label: 'Judges', note: 'Calm and professional: no antics, never sleeps, long pauses', set: { kioskIdle: 300, voiceRate: 0.95, voiceVolume: 1, naughtyAfter: 600, sleepAfter: 3600, hwRange: 160, voiceStyle: 'robot', driveMax: 50 } }
   };
   var listeners = [];
   function read() {
@@ -70,7 +80,20 @@
       listeners.forEach(function (fn) { fn(null); });
     },
     onChange: function (fn) { listeners.push(fn); },
-    defaults: DEFAULTS
+    defaults: DEFAULTS,
+    modes: MODES,
+    applyMode: function (name) {
+      var m = MODES[name]; if (!m) return false;
+      for (var k in m.set) { current[k] = m.set[k]; }
+      current.eventMode = name;
+      try { localStorage.setItem(KEY, JSON.stringify(current)); } catch (e) {}
+      listeners.forEach(function (fn) { fn(null); });
+      return true;
+    },
+    activeMode: function () {
+      for (var n in MODES) { var ok = true; for (var k in MODES[n].set) { if (current[k] !== MODES[n].set[k]) { ok = false; break; } } if (ok) return n; }
+      return 'custom';
+    }
   };
   // Keep other open tabs (e.g. kiosk on the monitor) in sync with Control Centre
   window.addEventListener('storage', function (e) {

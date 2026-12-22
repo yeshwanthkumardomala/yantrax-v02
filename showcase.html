@@ -243,6 +243,7 @@
       var u = new SpeechSynthesisUtterance(P[cur].narration);
       var v = voice(); if (v) { u.voice = v; u.lang = v.lang; }
       u.rate = +YX.settings.get('voiceRate') || 0.98;
+      u.volume = YX.settings.get('voiceVolume') == null ? 1 : +YX.settings.get('voiceVolume');
       u.onstart = function () { setSpeaking(true); };
       u.onend = u.onerror = function () { setSpeaking(false); };
       synth.speak(u);

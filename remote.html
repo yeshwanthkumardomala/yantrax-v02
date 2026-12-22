@@ -171,6 +171,8 @@
           <button class="tbtn" data-mode="naughty" type="button">Naughty</button>
           <button class="tbtn" data-mode="sleep" type="button">Sleep</button>
         </div>
+        <h2 class="sec">Event mode</h2>
+        <div class="chips" id="modeChips"></div>
         <h2 class="sec">Expressions</h2>
         <div class="chips" id="moodChips"></div>
         <h2 class="sec">Antics</h2>
@@ -344,6 +346,7 @@
       LABELS = {}; (w.moods || []).forEach(function (x) { LABELS[x[0]] = x[1]; });
       $('moodChips').innerHTML = (w.moods || []).map(function (x) { return '<button class="tbtn" type="button" data-mood="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
       $('anticChips').innerHTML = (w.antics || []).map(function (x) { return '<button class="tbtn" type="button" data-antic="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
+      $('modeChips').innerHTML = (w.modes || []).map(function (x) { return '<button class="tbtn" type="button" data-emode="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
       $('projList').innerHTML = (w.projects || []).map(function (n, i) { return '<button class="tbtn" type="button" data-proj="' + i + '"><b>' + (i + 1) + '</b>' + YX.esc(n) + '</button>'; }).join('');
       if (w.style && !store.get('styleSet', false)) { style = w.style; amount = w.amount != null ? w.amount : amount; }
       buildStyles();
@@ -377,6 +380,7 @@
       var d = (s.hw && s.hw.d) || null, cells = document.querySelectorAll('#sonar3 div');
       cells.forEach(function (c, i) { var v = d ? d[i] : null; c.querySelector('b').textContent = v == null ? '—' : v > 0 ? v + ' cm' : v === 0 ? 'clear' : 'missing'; c.classList.toggle('near', v > 0 && v < 40); });
       $('camBtn').textContent = s.cam ? 'Hide camera' : 'Show camera';
+      document.querySelectorAll('#modeChips .tbtn').forEach(function (b) { b.classList.toggle('on', b.dataset.emode === s.eventMode); });
     }
 
     /* ---------- tabs ---------- */
@@ -398,6 +402,7 @@
       else if (b.dataset.mode) send({ t: 'mode', v: b.dataset.mode });
       else if (b.dataset.mood) send({ t: 'mood', v: b.dataset.mood });
       else if (b.dataset.antic) send({ t: 'antic', v: b.dataset.antic });
+      else if (b.dataset.emode) send({ t: 'eventMode', v: b.dataset.emode });
       else if (b.dataset.turn) { if (!send({ t: 'turn', deg: +b.dataset.turn })) note('Not connected'); }
       else return;
       if (navigator.vibrate) navigator.vibrate(10);

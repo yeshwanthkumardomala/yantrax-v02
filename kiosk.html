@@ -285,6 +285,7 @@ function kiosk(P, ev) {
       onArrive: function () { lastFace = Date.now(); if (waiting) greetVisitor(); }
     });
     brain.pause(true);                         // the tour chooses moods; the brain keeps YantraX looking at people
+    S.onChange(function () { brain.set({ naughtyAfter: S.get('naughtyAfter'), sleepAfter: S.get('sleepAfter') }); });
     if (S.get('camera') === 'on') YXPresence.start({ deviceId: S.get('cameraId') });
     if (YXHW.supported && S.get('hwAuto') !== false) YXHW.start();
     if (window.yxRemote) window.yxRemote.attachHead();
@@ -391,7 +392,7 @@ function kiosk(P, ev) {
       var safety = setTimeout(fin, useVoice ? guess * 2.2 + 2500 : guess);
       if (useVoice) {
         var u = new SpeechSynthesisUtterance(s);
-        u.voice = v; u.lang = v.lang; u.rate = +YX.settings.get('voiceRate') || 0.98; u.pitch = 1.05;
+        u.voice = v; u.lang = v.lang; u.rate = +YX.settings.get('voiceRate') || 0.98; u.pitch = 1.05; u.volume = YX.settings.get('voiceVolume') == null ? 1 : +YX.settings.get('voiceVolume');
         u.onboundary = function () { if (id === sayId) activeFace.pulse(); };
         u.onend = u.onerror = fin;
         synth.speak(u);

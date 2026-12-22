@@ -136,7 +136,8 @@
           t: 'welcome', page: hooks.page || 'home', version: window.YX ? YX.version : '',
           projects: (list || []).map(function (x) { return x.name; }),
           moods: mods.moods || [], antics: mods.antics || [],
-          style: S().get('voiceStyle'), amount: S().get('voiceAmount'), driveMax: S().get('driveMax')
+          style: S().get('voiceStyle'), amount: S().get('voiceAmount'), driveMax: S().get('driveMax'),
+          modes: Object.keys(S().modes).map(function (k) { return [k, S().modes[k].label]; })
         });
         pushState();
       }).catch(function () {});
@@ -153,7 +154,7 @@
         sound: window.YXVoice ? YXVoice.ready() : false,
         hw: hw ? { status: hw.status, presence: hw.presence, d: hw.data && hw.data.d, tilt: hw.data && hw.data.p != null ? [hw.data.p / 10, hw.data.r / 10] : null } : null,
         motors: mo ? { status: mo.status, left: mo.state.left, right: mo.state.right, blocked: mo.state.blocked } : null,
-        cam: !!camCall
+        cam: !!camCall, eventMode: S().activeMode()
       });
     }
 
@@ -231,6 +232,7 @@
           break;
         case 'stop': if (window.YXMotors) YXMotors.stop(); break;
         case 'cam': if (m.on) startCam(); else stopCam(); break;
+        case 'eventMode': if (S().applyMode(m.v)) { send({ t: 'note', text: S().modes[m.v].label + ' mode is on' }); pushState(); } break;
       }
     }
     function warnSound() {

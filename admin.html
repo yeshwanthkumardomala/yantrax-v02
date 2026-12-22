@@ -97,6 +97,14 @@
   .raw b { color: var(--text); font-weight: 600; }
   .bumpflash { animation: bump .7s ease; }
   @keyframes bump { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px rgba(239,68,68,.5); } }
+  /* Event modes */
+  .modes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .modebtn { text-align: left; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; }
+  .modebtn b { display: block; font-size: 1rem; }
+  .modebtn small { display: block; color: var(--muted); font-size: .78rem; margin-top: 4px; line-height: 1.35; }
+  .modebtn.on { border-color: var(--accent); background: rgba(255,122,26,.08); }
+  .modebtn.on b::after { content: ' ✓'; color: var(--accent); }
+  @container (max-width: 860px) { .modes { grid-template-columns: 1fr 1fr; } }
   /* Visitor stats */
   .vs-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
   .vs-top .field { min-width: 180px; margin: 0; }
@@ -184,6 +192,13 @@
       </a>
     </div>
 
+    <!-- Event mode -->
+    <section class="card" style="margin-top:16px" aria-labelledby="emH" id="modes">
+      <h2 id="emH">Event mode <span class="badge" id="emNow">—</span></h2>
+      <p class="muted" style="margin:-4px 0 14px;font-size:.9rem">One tap sets the voice, tour timing, personality and driving speed for the situation. You can still fine-tune any setting afterwards.</p>
+      <div class="modes" id="emList"></div>
+    </section>
+
     <div class="cols">
       <!-- Settings -->
       <section class="card" aria-labelledby="setH">
@@ -231,6 +246,10 @@
           <div class="field" style="margin-top:14px">
             <label for="voiceRate">Speed</label>
             <div class="rate"><input type="range" id="voiceRate" min="0.7" max="1.3" step="0.02"><output id="rateOut"></output></div>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="voiceVol">Volume</label>
+            <div class="rate"><input type="range" id="voiceVol" min="0.2" max="1" step="0.05"><output id="volOut"></output></div>
           </div>
           <p class="help muted" style="font-size:.82rem">Voices come from this computer. For the best sound on Windows, use Chrome or Edge.</p>
         </div>
@@ -284,9 +303,9 @@
           <h3>Personality</h3>
           <div class="row3">
             <div class="field"><label for="naughtyAfter">Naughty after alone for</label>
-              <select id="naughtyAfter"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
+              <select id="naughtyAfter"><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="600">Never (10 minutes)</option></select></div>
             <div class="field"><label for="sleepAfter">Falls asleep after</label>
-              <select id="sleepAfter"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></div>
+              <select id="sleepAfter"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="3600">1 hour</option></select></div>
             <div class="field"><label for="labMode">Right now</label>
               <div id="labState" class="badge" style="justify-self:start;margin-top:6px">active</div></div>
           </div>
@@ -562,6 +581,9 @@
     $('#voiceRate').addEventListener('input', function () { $('#rateOut').textContent = (+$('#voiceRate').value).toFixed(2) + '×'; });
     $('#voiceRate').addEventListener('change', function () { S.set('voiceRate', +$('#voiceRate').value); saved(); });
     $('#voiceName').addEventListener('change', function () { S.set('voiceName', $('#voiceName').value); saved(); renderStatus(); });
+    $('#voiceVol').value = S.get('voiceVolume'); $('#volOut').textContent = Math.round(S.get('voiceVolume') * 100) + '%';
+    $('#voiceVol').addEventListener('input', function () { $('#volOut').textContent = Math.round(this.value * 100) + '%'; });
+    $('#voiceVol').addEventListener('change', function () { S.set('voiceVolume', +this.value); saved(); });
     $('#resetBtn').addEventListener('click', function () { S.reset(); fill(); YX.toast('Settings reset to defaults'); });
 
     /* ---------- Voices ---------- */
@@ -1052,6 +1074,29 @@
     window.addEventListener('storage', function (e) { if (e.key === 'yantrax-stats') render(); });
     setInterval(render, 15000);
     window.addEventListener('resize', function () { chart(YXStats.day(shown).hours); });
+    render();
+  })();
+  </script>
+  <script>
+  /* ---------- Event mode ---------- */
+  (function () {
+    var S = YX.settings, list = document.getElementById('emList');
+    function render() {
+      var now = S.activeMode();
+      list.innerHTML = Object.keys(S.modes).map(function (k) {
+        var m = S.modes[k];
+        return '<button class="modebtn' + (k === now ? ' on' : '') + '" type="button" data-mode="' + k + '"><b>' + m.label + '</b><small>' + m.note + '</small></button>';
+      }).join('');
+      document.getElementById('emNow').textContent = now === 'custom' ? 'Custom settings' : S.modes[now].label;
+      document.getElementById('emNow').className = 'badge' + (now === 'custom' ? ' warn' : ' ok');
+    }
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mode]'); if (!b) return;
+      S.applyMode(b.dataset.mode);
+      YX.toast(S.modes[b.dataset.mode].label + ' mode on');
+      setTimeout(function () { location.reload(); }, 600);   // refresh the forms below with the new values
+    });
+    S.onChange(render);
     render();
   })();
   </script>

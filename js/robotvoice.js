@@ -20,6 +20,7 @@
     normal: { ring: 0,   comb: 0,   fb: 0,    hp: 60,  lp: 12000, drive: 0, pitch: 1.0,  rate: 0.98 }
   };
   var ctx = null;
+  function vol() { var v = window.YX ? YX.settings.get('voiceVolume') : 1; return v == null ? 1 : Math.max(0, Math.min(1, +v)); }
   function getCtx() {
     if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
     return ctx;
@@ -60,7 +61,7 @@
     var shaper = c.createWaveShaper();
     var comp = c.createDynamicsCompressor();
     comp.threshold.value = -22; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
-    var out = c.createGain(); out.gain.value = 1.6;
+    var out = c.createGain(); out.gain.value = 1.6 * vol();
     var an = c.createAnalyser(); an.fftSize = 512;
 
     src.connect(hp); hp.connect(lp);
@@ -86,6 +87,7 @@
       comb.delayTime.setTargetAtTime((p.comb || 1) / 1000, t, 0.02);
       fb.gain.setTargetAtTime(p.comb ? p.fb * a : 0, t, 0.02);
       shaper.curve = curve(p.drive * a);
+      out.gain.setTargetAtTime(1.6 * vol(), t, 0.05);
     }
     setStyle(opts.style || 'robot', opts.amount);
 
@@ -138,6 +140,7 @@
     var u = new SpeechSynthesisUtterance(text);
     var v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
     u.pitch = p.pitch; u.rate = p.rate;
+    u.volume = vol();
     var ended = false;
     function end() { if (ended) return; ended = true; clearTimeout(safety); if (opts.onEnd) opts.onEnd(); }
     var safety = setTimeout(end, 2500 + text.split(/\s+/).length * 700);
