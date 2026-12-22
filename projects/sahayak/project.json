@@ -1,0 +1,22 @@
+{
+  "name": "SAHAYAK",
+  "tagline": "Smart Medicine Dispenser for Elderly People",
+  "accent": "#4f8cff",
+  "image": "photo.jpg",
+  "about": "A smart medicine box that reminds elderly people to take the right medicine at the right time. It speaks a reminder, lights up the correct compartment and opens it automatically.",
+  "how": [
+    "Medicines are placed in Morning, Afternoon, Evening and Night compartments.",
+    "At the set time, a buzzer and voice reminder alert the user.",
+    "The correct compartment lights up and its lid opens.",
+    "The user presses a button to confirm — if not, the alert repeats."
+  ],
+  "parts": [
+    "Arduino Nano",
+    "DS3231 RTC clock",
+    "SG90 servo motors",
+    "DFPlayer Mini + speaker",
+    "LEDs & buzzer",
+    "Push buttons"
+  ],
+  "narration": "This is SAHAYAK, a smart medicine dispenser for elderly people. At the scheduled time, it sounds a buzzer, plays a voice reminder, lights up the correct compartment and opens the lid automatically. If the user does not confirm, it reminds them again. Scan the QR code to read more on your phone."
+}

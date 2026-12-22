@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What's new · YantraX</title>
+<meta name="description" content="Release notes for YantraX: every upgrade, by version.">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.3.0">
+<style>
+  .top { padding: 40px 0 12px; }
+  .top .h1 { margin-top: 8px; }
+  .rels { display: grid; gap: 16px; max-width: 820px; }
+  .rel { display: grid; grid-template-columns: 150px 1fr; gap: 20px; }
+  .rel .meta { padding-top: 22px; }
+  .rel .ver { font: 700 1.05rem var(--mono); color: var(--accent); }
+  .rel .date { color: var(--muted); font-size: .86rem; }
+  .rel .card h2 { font-size: 1.25rem; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .rel ul { list-style: none; display: grid; gap: 10px; }
+  .rel li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; color: var(--text); }
+  .rel li::before { content: "✓"; color: var(--ok); font-weight: 700; }
+  .rel li a { color: var(--accent-2); text-decoration: none; font-size: .9rem; white-space: nowrap; }
+  .rel li a:hover { text-decoration: underline; }
+  @container (max-width: 640px) { .rel { grid-template-columns: 1fr; gap: 6px; } .rel .meta { padding-top: 0; display: flex; gap: 10px; align-items: baseline; } }
+</style>
+</head>
+<body data-page="whatsnew">
+  <header class="yx-header">
+    <div class="container yx-header-in">
+      <a class="yx-logo" href="index.html" aria-label="YantraX home">YANTRA<span>X</span></a>
+      <nav class="yx-nav" aria-label="Main">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="showcase.html" data-nav="projects">Projects</a>
+        <a href="admin.html" data-nav="admin"><span class="full">Control Centre</span><span class="short">Control</span></a>
+      </nav>
+      <button class="yx-toggle" data-orient-toggle title="Screen orientation (V)" aria-label="Screen orientation options">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M20 8a8 8 0 0 1 0 8M4 16a8 8 0 0 1 0-8"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="top">
+      <div class="eyebrow">// Release notes</div>
+      <h1 class="h1">What's new</h1>
+      <p class="lead">Every YantraX upgrade, newest first. You're running <b data-yx-version></b>.</p>
+    </div>
+    <div class="rels" id="rels"><div class="state">Loading…</div></div>
+  </main>
+
+  <footer class="yx-footer">
+    <div class="container">
+      <span>© <span data-yx-year>2026</span> YantraX · <span data-yx-version></span></span>
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="admin.html">Control Centre</a>
+        <a href="https://github.com/yeshwanthkumardomala/yantrax-v02">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/orient.js?v=0.3.0"></script>
+  <script src="js/core.js?v=0.3.0"></script>
+  <script>
+  (function () {
+    var esc = YX.esc;
+    function fmt(d) {
+      try { return new Date(d + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; }
+    }
+    fetch('changelog.json?v=' + YX.version, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
+      document.getElementById('rels').innerHTML = (c.releases || []).map(function (r, i) {
+        return '<article class="rel"><div class="meta"><div class="ver">v' + esc(r.version) + '</div><div class="date">' + esc(fmt(r.date)) + '</div></div>' +
+          '<div class="card"><h2>' + esc(r.title) + (r.version === YX.version ? ' <span class="badge ok">Current</span>' : '') + '</h2><ul>' +
+          (r.items || []).map(function (it) {
+            return '<li><span>' + esc(it.text) + (it.link ? ' · <a href="' + esc(it.link) + '">Open →</a>' : '') + '</span></li>';
+          }).join('') + '</ul></div></article>';
+      }).join('');
+    }).catch(function () {
+      document.getElementById('rels').innerHTML = '<div class="notice bad">Couldn\'t load the release notes.</div>';
+    });
+  })();
+  </script>
+</body>
+</html>

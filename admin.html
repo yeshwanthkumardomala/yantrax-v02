@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control Centre · YantraX</title>
+<meta name="description" content="Run the YantraX event: start the kiosk, print stand cards, change settings and check projects.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.3.0">
+<style>
+  .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .top .h1 { margin-top: 8px; }
+  .top .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .actions { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); margin-top: 24px; }
+  .action {
+    display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: start; text-decoration: none;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; transition: border-color .2s, transform .2s;
+  }
+  .action:hover, .action:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+  .action .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--panel-2); color: var(--accent); }
+  .action.primary .ic { background: var(--accent); color: #140800; }
+  .action .ic svg { width: 24px; height: 24px; }
+  .action b { display: block; font-size: 1.05rem; }
+  .action span { color: var(--muted); font-size: .88rem; display: block; margin-top: 2px; }
+
+  .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  .stack { display: grid; gap: 16px; }
+  .card h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .group { padding: 4px 0 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .group:last-of-type { border-bottom: 0; margin-bottom: 0; }
+  .group h3 { font-size: 1rem; margin-bottom: 6px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .voice-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+  .rate { display: flex; align-items: center; gap: 12px; }
+  .rate output { font: 600 .9rem var(--mono); min-width: 44px; text-align: right; }
+  .saved { font: .78rem var(--mono); color: var(--ok); opacity: 0; transition: opacity .3s; }
+  .saved.show { opacity: 1; }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: .92rem; }
+  .kv dt { color: var(--muted); }
+  .kv dd { font-family: var(--mono); font-size: .84rem; word-break: break-all; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pc td:first-child { font: 700 .95rem var(--mono); color: var(--c); }
+  .pc .pname { font-weight: 600; }
+  .pc .issues { color: var(--muted); font-size: .84rem; }
+
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 24px; font-size: .9rem; }
+  .keys div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+  .keys span { color: var(--muted); }
+
+  @container (max-width: 980px) { .actions { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; } }
+  @container (max-width: 560px) { .actions { grid-template-columns: 1fr; } .row2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-page="admin">
+  <header class="yx-header">
+    <div class="container yx-header-in">
+      <a class="yx-logo" href="index.html" aria-label="YantraX home">YANTRA<span>X</span></a>
+      <nav class="yx-nav" aria-label="Main">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="showcase.html" data-nav="projects">Projects</a>
+        <a href="admin.html" data-nav="admin"><span class="full">Control Centre</span><span class="short">Control</span></a>
+      </nav>
+      <button class="yx-toggle" data-orient-toggle title="Screen orientation (V)" aria-label="Screen orientation options">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M20 8a8 8 0 0 1 0 8M4 16a8 8 0 0 1 0-8"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="top">
+      <div>
+        <div class="eyebrow">// Organizer</div>
+        <h1 class="h1">Control Centre</h1>
+        <p class="lead">Everything for running YantraX at the event.</p>
+      </div>
+      <div class="badges" id="topBadges"></div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="actions">
+      <a class="action primary" href="kiosk.html">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 8.5v5l4-2.5z" fill="currentColor"/></svg></div>
+        <div><b>Start kiosk</b><span>Full-screen tour for the YantraX monitor · <kbd>K</kbd></span></div>
+      </a>
+      <a class="action" href="cards.html">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg></div>
+        <div><b>Print stand cards</b><span>A5 cards with QR codes for each stand</span></div>
+      </a>
+      <a class="action" href="showcase.html">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <div><b>Visitor view</b><span>See the projects as visitors do · <kbd>P</kbd></span></div>
+      </a>
+      <a class="action" href="whats-new.html">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.4L21 9l-5 4.6L17.5 21 12 17.3 6.5 21 8 13.6 3 9l6.6-.6z"/></svg></div>
+        <div><b>What's new</b><span id="latestRel">Release notes and versions</span></div>
+      </a>
+    </div>
+
+    <div class="cols">
+      <!-- Settings -->
+      <section class="card" aria-labelledby="setH">
+        <h2 id="setH">Settings <span class="saved" id="saved">✓ Saved</span></h2>
+
+        <div class="group">
+          <h3>QR codes open</h3>
+          <p class="muted" style="font-size:.88rem;margin-bottom:6px">Used on project pages, the kiosk and the stand cards.</p>
+          <label class="choice"><input type="radio" name="qrTarget" value="this"><span>This site<small id="thisAddr"></small></span></label>
+          <label class="choice"><input type="radio" name="qrTarget" value="live"><span>Live site<small>yantrax.v05.in</small></span></label>
+          <label class="choice"><input type="radio" name="qrTarget" value="custom"><span>Other address<small>For example the laptop Hub on the YantraX Wi-Fi</small></span></label>
+          <div class="field" id="customWrap" style="margin:4px 0 0 28px">
+            <input type="url" id="qrCustom" placeholder="http://192.168.29.10:8080/" autocomplete="off" aria-label="Other address">
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Wi-Fi for stand cards</h3>
+          <p class="muted" style="font-size:.88rem;margin-bottom:10px">When a name is set, each card adds a "join Wi-Fi" code.</p>
+          <div class="row2">
+            <div class="field"><label for="wifiSsid">Network name</label><input type="text" id="wifiSsid" placeholder="YantraX" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label for="wifiPass">Password</label><input type="text" id="wifiPass" placeholder="Leave empty if open" autocomplete="off" spellcheck="false"></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Kiosk</h3>
+          <div class="field">
+            <label for="kioskIdle">Restart the tour after no one touches it for</label>
+            <select id="kioskIdle">
+              <option value="30">30 seconds</option><option value="60">1 minute</option>
+              <option value="120">2 minutes</option><option value="300">5 minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Voice</h3>
+          <div class="voice-row">
+            <div class="field" style="margin:0"><label for="voiceName">Voice</label><select id="voiceName"></select></div>
+            <button class="btn" id="testVoice" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Test
+            </button>
+          </div>
+          <div class="field" style="margin-top:14px">
+            <label for="voiceRate">Speed</label>
+            <div class="rate"><input type="range" id="voiceRate" min="0.7" max="1.3" step="0.02"><output id="rateOut"></output></div>
+          </div>
+          <p class="help muted" style="font-size:.82rem">Voices come from this computer. For the best sound on Windows, use Chrome or Edge.</p>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <span class="muted" style="font-size:.82rem">Settings are saved on this device and apply to every open YantraX tab.</span>
+          <button class="btn sm" id="resetBtn" type="button">Reset to defaults</button>
+        </div>
+      </section>
+
+      <div class="stack">
+        <!-- Status -->
+        <section class="card" aria-labelledby="stH">
+          <h2 id="stH">System status</h2>
+          <dl class="kv" id="status"></dl>
+        </section>
+
+        <!-- Event -->
+        <section class="card" aria-labelledby="evH">
+          <h2 id="evH">Event</h2>
+          <dl class="kv">
+            <dt>Name</dt><dd id="evName">—</dd>
+            <dt>Tagline</dt><dd id="evTag" style="font-family:var(--font);font-size:.9rem;word-break:normal">—</dd>
+          </dl>
+          <p class="muted" style="font-size:.82rem;margin-top:12px">Set in <code class="mono">event.json</code> in the repository. Editing it here will come with the YantraX Hub.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- Project check -->
+    <section class="card" style="margin-top:16px" aria-labelledby="pcH">
+      <h2 id="pcH">Project check <span id="pcSummary"></span></h2>
+      <div class="table-wrap">
+        <table class="table pc">
+          <thead><tr><th>#</th><th>Project</th><th>Photo</th><th>Steps</th><th>Voice text</th><th>Status</th><th></th></tr></thead>
+          <tbody id="pcBody"><tr><td colspan="7" class="muted">Checking projects…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:.82rem;margin-top:10px">Projects live in <code class="mono">projects/&lt;name&gt;/project.json</code> with a <code class="mono">photo.jpg</code>; their order is set in <code class="mono">projects/index.json</code>.</p>
+    </section>
+
+    <!-- Shortcuts -->
+    <section class="card" style="margin-top:16px" aria-labelledby="kbH">
+      <h2 id="kbH">Keyboard shortcuts</h2>
+      <div class="keys">
+        <div><span>Home</span><kbd>H</kbd></div>
+        <div><span>Projects</span><kbd>P</kbd></div>
+        <div><span>Kiosk</span><kbd>K</kbd></div>
+        <div><span>Control Centre</span><kbd>C</kbd></div>
+        <div><span>Open project 1, 2 …</span><kbd>1</kbd></div>
+        <div><span>Explain project</span><kbd>S</kbd></div>
+        <div><span>Previous / next</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+        <div><span>Kiosk pause / resume</span><kbd>Space</kbd></div>
+        <div><span>Kiosk full screen</span><kbd>F</kbd></div>
+        <div><span>Rotate screen</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
+        <div><span>Reset rotation</span><kbd>0</kbd></div>
+        <div><span>Orientation bar</span><kbd>V</kbd></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="yx-footer">
+    <div class="container">
+      <span>© <span data-yx-year>2026</span> YantraX · <span data-yx-version></span></span>
+      <nav aria-label="Footer">
+        <a href="whats-new.html">What's new</a>
+        <a href="index.html">Visitor site</a>
+        <a href="https://github.com/yeshwanthkumardomala/yantrax-v02">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/orient.js?v=0.3.0"></script>
+  <script src="js/core.js?v=0.3.0"></script>
+  <script>
+  (function () {
+    var $ = function (s) { return document.querySelector(s); };
+    var S = YX.settings, esc = YX.esc;
+    var synth = window.speechSynthesis || null;
+
+    /* ---------- Badges ---------- */
+    $('#topBadges').innerHTML =
+      (YX.env === 'test' ? '<span class="badge test">TEST SITE</span>' : '<span class="badge ok"><span class="dot"></span>LIVE SITE</span>') +
+      '<span class="badge">v' + YX.version + '</span>';
+    fetch('changelog.json?v=' + YX.version, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
+      var r = c.releases && c.releases[0];
+      if (r) $('#latestRel').textContent = 'v' + r.version + ' · ' + r.title;
+    }).catch(function () {});
+
+    /* ---------- Settings form ---------- */
+    var flashT;
+    function saved() { var el = $('#saved'); el.classList.add('show'); clearTimeout(flashT); flashT = setTimeout(function () { el.classList.remove('show'); }, 1400); }
+
+    function fill() {
+      var s = S.get();
+      document.querySelectorAll('input[name=qrTarget]').forEach(function (r) { r.checked = r.value === s.qrTarget; });
+      $('#customWrap').hidden = s.qrTarget !== 'custom';
+      $('#qrCustom').value = s.qrCustom;
+      $('#wifiSsid').value = s.wifiSsid; $('#wifiPass').value = s.wifiPass;
+      $('#kioskIdle').value = String(s.kioskIdle);
+      $('#voiceRate').value = s.voiceRate; $('#rateOut').textContent = (+s.voiceRate).toFixed(2) + '×';
+      fillVoices();
+      renderStatus();
+    }
+    $('#thisAddr').textContent = YX.siteBase().replace(/^https?:\/\//, '');
+
+    document.querySelectorAll('input[name=qrTarget]').forEach(function (r) {
+      r.addEventListener('change', function () { S.set('qrTarget', r.value); $('#customWrap').hidden = r.value !== 'custom'; if (r.value === 'custom') $('#qrCustom').focus(); saved(); renderStatus(); });
+    });
+    $('#qrCustom').addEventListener('change', function () {
+      var v = YX.normaliseUrl($('#qrCustom').value); $('#qrCustom').value = v; S.set('qrCustom', v); saved(); renderStatus();
+    });
+    ['wifiSsid', 'wifiPass'].forEach(function (id) {
+      $('#' + id).addEventListener('input', function () { S.set(id, $('#' + id).value.trim()); saved(); });
+    });
+    $('#kioskIdle').addEventListener('change', function () { S.set('kioskIdle', +$('#kioskIdle').value); saved(); });
+    $('#voiceRate').addEventListener('input', function () { $('#rateOut').textContent = (+$('#voiceRate').value).toFixed(2) + '×'; });
+    $('#voiceRate').addEventListener('change', function () { S.set('voiceRate', +$('#voiceRate').value); saved(); });
+    $('#voiceName').addEventListener('change', function () { S.set('voiceName', $('#voiceName').value); saved(); renderStatus(); });
+    $('#resetBtn').addEventListener('click', function () { S.reset(); fill(); YX.toast('Settings reset to defaults'); });
+
+    /* ---------- Voices ---------- */
+    function voices() {
+      var vs = synth ? synth.getVoices() : [];
+      return vs.filter(function (v) { return /^(en|hi|te)/i.test(v.lang); })
+               .sort(function (a, b) { return (a.lang + a.name).localeCompare(b.lang + b.name); });
+    }
+    function fillVoices() {
+      var vs = voices(), want = S.get('voiceName');
+      $('#voiceName').innerHTML = '<option value="">Automatic (best English voice)</option>' + vs.map(function (v) {
+        return '<option value="' + esc(v.name) + '"' + (v.name === want ? ' selected' : '') + '>' + esc(v.name) + ' — ' + esc(v.lang) + '</option>';
+      }).join('');
+      $('#testVoice').disabled = !synth;
+    }
+    if (synth) { synth.getVoices(); synth.addEventListener && synth.addEventListener('voiceschanged', function () { fillVoices(); renderStatus(); }); }
+    $('#testVoice').addEventListener('click', function () {
+      if (!synth) return;
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance("Hello! I'm YantraX, your guide for today's event.");
+      var name = S.get('voiceName'), vs = synth.getVoices();
+      var v = (name && vs.find(function (x) { return x.name === name; })) || vs.find(function (x) { return /en-IN/i.test(x.lang); }) || vs.find(function (x) { return /^en/i.test(x.lang); });
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = +S.get('voiceRate') || 0.98;
+      synth.speak(u);
+    });
+
+    /* ---------- Status ---------- */
+    var projectCount = '…';
+    function renderStatus() {
+      var vs = synth ? synth.getVoices() : [];
+      var en = vs.filter(function (v) { return /^en/i.test(v.lang); }).length;
+      var hi = vs.some(function (v) { return /^hi/i.test(v.lang); });
+      var online = navigator.onLine;
+      $('#status').innerHTML =
+        '<dt>Site</dt><dd>' + (YX.env === 'test' ? '<span class="badge test">TEST</span>' : '<span class="badge ok">LIVE</span>') + esc(YX.siteBase().replace(/^https?:\/\//, '')) + '</dd>' +
+        '<dt>Version</dt><dd>v' + YX.version + '</dd>' +
+        '<dt>QR codes open</dt><dd>' + esc(YX.qrBase().replace(/^https?:\/\//, '')) + '</dd>' +
+        '<dt>Projects</dt><dd>' + projectCount + '</dd>' +
+        '<dt>Voice</dt><dd>' + (synth ? (en ? '<span class="badge ok">' + en + ' English</span>' : '<span class="badge warn">No English voice yet</span>') + (hi ? ' <span class="badge ok">Hindi</span>' : '') : '<span class="badge bad">Not supported</span>') + '</dd>' +
+        '<dt>Network</dt><dd>' + (online ? '<span class="badge ok">Online</span>' : '<span class="badge warn">Offline</span>') + '</dd>' +
+        '<dt>Full screen</dt><dd>' + (document.fullscreenEnabled ? '<span class="badge ok">Available</span>' : '<span class="badge warn">Not available</span>') + '</dd>';
+    }
+    window.addEventListener('online', renderStatus); window.addEventListener('offline', renderStatus);
+
+    /* ---------- Event ---------- */
+    YX.loadEvent().then(function (ev) { $('#evName').textContent = ev.name || '—'; $('#evTag').textContent = ev.tagline || '—'; });
+
+    /* ---------- Project check ---------- */
+    function imgOk(src) {
+      return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i.naturalWidth > 0); }; i.onerror = function () { res(false); }; i.src = src; });
+    }
+    YX.loadProjects().then(function (P) {
+      projectCount = P.length + ' loaded';
+      renderStatus();
+      return Promise.all(P.map(function (p) { return imgOk(p.image); })).then(function (imgs) {
+        var bad = 0, warn = 0;
+        $('#pcBody').innerHTML = P.map(function (p, i) {
+          var issues = [];
+          if (!imgs[i]) issues.push({ t: 'Photo missing', l: 'bad' });
+          if (p.how.length < 3) issues.push({ t: 'Add at least 3 steps', l: 'warn' });
+          if (p.how.length > 6) issues.push({ t: 'More than 6 steps — keep it short', l: 'warn' });
+          if (!p.narration) issues.push({ t: 'No voice text', l: 'bad' });
+          else if (p.narration.split(/\s+/).length > 120) issues.push({ t: 'Voice text is long (over 120 words)', l: 'warn' });
+          if (!p.tagline) issues.push({ t: 'No tagline', l: 'warn' });
+          else if (p.tagline.length > 60) issues.push({ t: 'Tagline over 60 characters', l: 'warn' });
+          if (!/^#[0-9a-f]{6}$/i.test(p.accent || '')) issues.push({ t: 'Colour should look like #4f8cff', l: 'warn' });
+          var lvl = issues.some(function (x) { return x.l === 'bad'; }) ? 'bad' : issues.length ? 'warn' : 'ok';
+          if (lvl === 'bad') bad++; else if (lvl === 'warn') warn++;
+          var words = p.narration ? p.narration.split(/\s+/).length : 0;
+          return '<tr style="--c:' + esc(p.accent) + '"><td>' + (i + 1) + '</td>' +
+            '<td><div class="pname">' + esc(p.name) + '</div><div class="issues">' + (issues.length ? issues.map(function (x) { return esc(x.t); }).join(' · ') : esc(p.tagline)) + '</div></td>' +
+            '<td>' + (imgs[i] ? '<span class="badge ok">OK</span>' : '<span class="badge bad">Missing</span>') + '</td>' +
+            '<td>' + p.how.length + '</td>' +
+            '<td>' + (words ? '~' + Math.round(words / 2.6) + ' s' : '—') + '</td>' +
+            '<td><span class="badge ' + lvl + '">' + (lvl === 'ok' ? 'Ready' : lvl === 'warn' ? 'Check' : 'Fix') + '</span></td>' +
+            '<td><a class="btn sm" href="showcase.html#' + esc(p.slug) + '">Open</a></td></tr>';
+        }).join('');
+        $('#pcSummary').innerHTML = bad ? '<span class="badge bad">' + bad + ' to fix</span>' : warn ? '<span class="badge warn">' + warn + ' to check</span>' : '<span class="badge ok">All ready</span>';
+      });
+    }).catch(function (e) {
+      projectCount = '<span class="badge bad">Failed to load</span>'; renderStatus();
+      $('#pcBody').innerHTML = '<tr><td colspan="7"><div class="notice bad">Couldn\'t load the projects. ' + esc(e.message || '') + '</div></td></tr>';
+    });
+
+    S.onChange(function (k) { if (k === null) fill(); });
+    fill();
+  })();
+  </script>
+</body>
+</html>

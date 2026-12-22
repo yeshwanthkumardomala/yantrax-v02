@@ -1,0 +1,169 @@
+/* YantraX core — shared by every page.
+   - YX.version, YX.env ("test" on testy.v05.in / Vercel links, else "live")
+   - YX.settings: device settings kept in this browser (QR target, Wi-Fi, kiosk, voice)
+   - YX.loadEvent(), YX.loadProjects(): site data from event.json and projects/
+   - YX.siteBase(), YX.qrBase(): addresses used for links and QR codes
+   - Marks the active menu item, fills the version, shows the TEST SITE badge
+   - Global keys: H home, P projects, K kiosk, C Control Centre
+     (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
+(function () {
+  var VERSION = '0.3.0';
+  var LIVE = 'https://yantrax.v05.in/';
+  var host = location.hostname;
+  var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
+
+  /* ---------- Settings (this device only) ---------- */
+  var KEY = 'yantrax-settings';
+  var DEFAULTS = {
+    qrTarget: 'this',      // this | live | custom
+    qrCustom: '',          // e.g. http://192.168.29.10:8080/
+    wifiSsid: '',
+    wifiPass: '',
+    kioskIdle: 60,         // seconds before the kiosk restarts its tour
+    voiceRate: 0.98,
+    voiceName: ''          // '' = best English voice available
+  };
+  var listeners = [];
+  function read() {
+    var s = {};
+    for (var k in DEFAULTS) s[k] = DEFAULTS[k];
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved) {
+        for (var k2 in DEFAULTS) { if (k2 in saved) s[k2] = saved[k2]; }
+      } else {
+        // One-time import from the v0.2 stand-cards page
+        var old = JSON.parse(localStorage.getItem('yantrax-cards') || 'null');
+        if (old) { s.qrTarget = old.target || s.qrTarget; s.qrCustom = old.custom || ''; s.wifiSsid = old.ssid || ''; s.wifiPass = old.pass || ''; }
+      }
+    } catch (e) {}
+    return s;
+  }
+  var current = read();
+  var settings = {
+    get: function (k) { return k ? current[k] : JSON.parse(JSON.stringify(current)); },
+    set: function (k, v) {
+      current[k] = v;
+      try { localStorage.setItem(KEY, JSON.stringify(current)); } catch (e) {}
+      listeners.forEach(function (fn) { fn(k, v); });
+    },
+    reset: function () {
+      current = {}; for (var k in DEFAULTS) current[k] = DEFAULTS[k];
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      listeners.forEach(function (fn) { fn(null); });
+    },
+    onChange: function (fn) { listeners.push(fn); },
+    defaults: DEFAULTS
+  };
+  // Keep other open tabs (e.g. kiosk on the monitor) in sync with Control Centre
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { current = read(); listeners.forEach(function (fn) { fn(null); }); }
+  });
+
+  /* ---------- Addresses ---------- */
+  function siteBase() { return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, ''); }
+  function normalise(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+    return u.replace(/\/?$/, '/');
+  }
+  function qrBase() {
+    var t = current.qrTarget;
+    if (t === 'live') return LIVE;
+    if (t === 'custom' && normalise(current.qrCustom)) return normalise(current.qrCustom);
+    return siteBase();
+  }
+  function projectUrl(slug, base) { return (base || qrBase()) + 'showcase.html' + (slug ? '#' + slug : ''); }
+
+  /* ---------- Data ---------- */
+  function getJSON(url) {
+    return fetch(url + (url.indexOf('?') < 0 ? '?v=' : '&v=') + VERSION, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(url + ' → ' + r.status);
+      return r.json();
+    });
+  }
+  var eventP = null, projectsP = null;
+  function loadEvent() {
+    if (!eventP) eventP = getJSON('event.json').catch(function () { return { name: 'Project Showcase', tagline: '' }; });
+    return eventP;
+  }
+  function loadProjects() {
+    if (!projectsP) {
+      projectsP = getJSON('projects/index.json').then(function (idx) {
+        return Promise.all((idx.order || []).map(function (slug) {
+          return getJSON('projects/' + slug + '/project.json').then(function (p) {
+            p.slug = slug;
+            p.folder = 'projects/' + slug + '/';
+            p.image = p.folder + (p.image || 'photo.jpg');
+            p.how = p.how || []; p.parts = p.parts || [];
+            return p;
+          });
+        }));
+      });
+    }
+    return projectsP;
+  }
+
+  /* ---------- Helpers ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var toastT;
+  function toast(msg) {
+    var t = document.querySelector('.toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+  function loadError(el, err) {
+    var local = location.protocol === 'file:';
+    el.innerHTML = '<div class="state"><p><b>Couldn\'t load the projects.</b></p><p class="muted">' +
+      (local ? 'Open the site through its web address (for example testy.v05.in) — files opened directly from disk can\'t load project data.'
+             : 'Check the connection and reload the page.') + '</p></div>';
+    if (window.console) console.warn('[YantraX]', err);
+  }
+
+  /* ---------- Page chrome ---------- */
+  function chrome() {
+    var page = document.body.getAttribute('data-section') || document.body.getAttribute('data-page');
+    document.querySelectorAll('.yx-nav a[data-nav]').forEach(function (a) {
+      var on = a.getAttribute('data-nav') === page;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page');
+    });
+    document.querySelectorAll('[data-yx-version]').forEach(function (el) { el.textContent = 'v' + VERSION; });
+    document.querySelectorAll('[data-yx-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    if (env === 'test') {
+      var b = document.createElement('div');
+      b.className = 'yx-env'; b.textContent = 'TEST SITE'; b.setAttribute('aria-label', 'This is the test site');
+      document.body.appendChild(b);
+      if (document.title.indexOf('[TEST]') !== 0) document.title = '[TEST] ' + document.title;
+    }
+  }
+
+  /* ---------- Global keys ---------- */
+  var ROUTES = { h: ['home', 'index.html'], p: ['projects', 'showcase.html'], k: ['kiosk', 'kiosk.html'], c: ['admin', 'admin.html'] };
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    var key = e.key.toLowerCase();
+    if (typeof window.YX_KEYS === 'function' && window.YX_KEYS(e, key)) return;
+    if (document.body.getAttribute('data-keys') === 'own') return;
+    var to = ROUTES[key];
+    if (to && document.body.getAttribute('data-page') !== to[0]) { location.href = to[1]; }
+  });
+
+  window.YX = {
+    version: VERSION, env: env, LIVE: LIVE,
+    settings: settings,
+    siteBase: siteBase, qrBase: qrBase, projectUrl: projectUrl, normaliseUrl: normalise,
+    loadEvent: loadEvent, loadProjects: loadProjects,
+    esc: esc, toast: toast, loadError: loadError
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chrome);
+  else chrome();
+})();

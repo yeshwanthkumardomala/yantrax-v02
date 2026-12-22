@@ -1,0 +1,63 @@
+{
+  "releases": [
+    {
+      "version": "0.3.0",
+      "date": "2026-12-22",
+      "title": "Control Centre and kiosk mode",
+      "items": [
+        {
+          "text": "Control Centre: one place to start the kiosk, print stand cards, change settings and check projects",
+          "link": "admin.html"
+        },
+        {
+          "text": "Kiosk mode for the YantraX monitor: animated face, spoken tour with subtitles, auto-restart after 1 minute idle",
+          "link": "kiosk.html"
+        },
+        {
+          "text": "Printable A5 stand cards with project and Wi-Fi QR codes",
+          "link": "cards.html"
+        },
+        {
+          "text": "QR codes follow the chosen address: this site, the live site or the laptop Hub"
+        },
+        {
+          "text": "New home page with the event and today's projects",
+          "link": "index.html"
+        },
+        {
+          "text": "Shared menu on every page, app icon, link previews, 'page not found' page and this What's new page"
+        }
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-19",
+      "title": "Project showcase",
+      "items": [
+        {
+          "text": "Project pages for SAHAYAK and QUREX with a short briefing, steps and key parts",
+          "link": "showcase.html"
+        },
+        {
+          "text": "YantraX reads each project aloud"
+        },
+        {
+          "text": "Orientation controls: auto, portrait, landscape and 90° rotation on every page"
+        },
+        {
+          "text": "Test site at testy.v05.in"
+        }
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-19",
+      "title": "First release",
+      "items": [
+        {
+          "text": "YantraX landing page on GitHub Pages at yantrax.v05.in"
+        }
+      ]
+    }
+  ]
+}

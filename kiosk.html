@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kiosk · YantraX</title>
 <meta name="theme-color" content="#07090d">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.3.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -150,7 +155,7 @@
   @media (prefers-reduced-motion: reduce) { .screen.on { animation: none; } .chip.auto::before { animation: none; } }
 </style>
 </head>
-<body>
+<body data-page="kiosk" data-keys="own">
 <div class="kiosk" id="kiosk">
 
   <!-- Face screen (intro / outro) -->
@@ -221,20 +226,26 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=1"></script>
-<script src="js/env.js?v=2"></script>
-<script src="js/vendor/qrcode.js"></script>
-<script src="js/qr.js?v=1"></script>
-<script src="js/face.js?v=1"></script>
-<script src="js/projects.js?v=3"></script>
+<script src="js/orient.js?v=0.3.0"></script>
+<script src="js/core.js?v=0.3.0"></script>
+<script src="js/vendor/qrcode.js?v=1.4.4"></script>
+<script src="js/qr.js?v=0.3.0"></script>
+<script src="js/face.js?v=0.3.0"></script>
 <script>
-(function () {
-  var P = window.YANTRAX_PROJECTS || [];
+YX.loadEvent().then(function (ev) {
+  return YX.loadProjects().then(function (P) { kiosk(P, ev); });
+}).catch(function (e) {
+  document.getElementById('goBtn').disabled = true;
+  document.getElementById('goBtn').textContent = 'Couldn\'t load projects';
+  if (window.console) console.warn('[YantraX kiosk]', e);
+});
+
+function kiosk(P, ev) {
   var $ = function (s) { return document.querySelector(s); };
   var synth = window.speechSynthesis || null;
-  var IDLE_MS = 60000;
+  function idleMs() { return (+YX.settings.get('kioskIdle') || 60) * 1000; }   // from Control Centre
 
-  var INTRO = "Hello! I'm YantraX, your guide for today's event. Let me show you our projects.";
+  var INTRO = "Hello! I'm YantraX, your guide for " + (ev && ev.name ? ev.name : "today's event") + ". Let me show you our projects.";
   var OUTRO = "That's all our projects for now. Scan a QR code at any stand to read more on your phone. Starting again!";
 
   /* ---------- Faces ---------- */
@@ -265,7 +276,8 @@
   var sayId = 0;
   function voice() {
     var vs = synth ? synth.getVoices() : [];
-    return vs.find(function (v) { return /en-IN/i.test(v.lang); }) ||
+    var want = YX.settings.get('voiceName');
+    return (want && vs.find(function (v) { return v.name === want; })) || vs.find(function (v) { return /en-IN/i.test(v.lang); }) ||
            vs.find(function (v) { return /^en/i.test(v.lang) && /Google|Microsoft|Natural/i.test(v.name); }) ||
            vs.find(function (v) { return /^en/i.test(v.lang); }) || null;
   }
@@ -292,7 +304,7 @@
       var safety = setTimeout(fin, useVoice ? guess * 2.2 + 2500 : guess);
       if (useVoice) {
         var u = new SpeechSynthesisUtterance(s);
-        u.voice = v; u.lang = v.lang; u.rate = 0.98; u.pitch = 1.05;
+        u.voice = v; u.lang = v.lang; u.rate = +YX.settings.get('voiceRate') || 0.98; u.pitch = 1.05;
         u.onboundary = function () { if (id === sayId) activeFace.pulse(); };
         u.onend = u.onerror = fin;
         synth.speak(u);
@@ -414,7 +426,7 @@
   }
 
   function updateChip() {
-    var left = Math.max(0, Math.ceil((IDLE_MS - (Date.now() - lastInput)) / 1000));
+    var left = Math.max(0, Math.ceil((idleMs() - (Date.now() - lastInput)) / 1000));
     var t = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
     var html, cls = 'chip';
     if (mode === 'auto') { html = 'AUTO TOUR'; cls += ' auto'; }
@@ -428,7 +440,7 @@
   // Idle watchdog: after a minute without input, restart the tour from the start
   setInterval(function () {
     if (!started) return;
-    if (mode !== 'auto' && Date.now() - lastInput > IDLE_MS) { mode = 'auto'; pos = 0; runStep(); }
+    if (mode !== 'auto' && Date.now() - lastInput > idleMs()) { mode = 'auto'; pos = 0; runStep(); }
     else if (mode !== 'auto') updateChip();
   }, 1000);
 
@@ -478,6 +490,7 @@
     else if (k === 's' || k === 'enter') { touch(); if (currentProject() >= 0) { if (mode === 'auto') mode = 'manual'; explainCurrent(null); updateChip(); } }
     else if (k === 'f') toggleFull();
     else if (k === 'h' || k === 'q') exitKiosk();
+    else if (k === 'c') { hush(); location.href = 'admin.html'; }
   });
 
   /* ---------- Show controls + cursor on mouse/touch, hide after 3 s ---------- */
@@ -492,7 +505,7 @@
   if (synth) { synth.getVoices(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = function () {}; }
   showFace('intro');
   updateChip();
-})();
+}
 </script>
 </body>
 </html>
