@@ -49,7 +49,7 @@
   .tbtn.primary { background: var(--accent); border-color: var(--accent); color: #1a0d00; }
   .tbtn svg { width: 18px; height: 18px; flex: none; }
   .tbtn small { display: block; font: 600 .66rem var(--mono); color: var(--muted); }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
   .seg button { min-height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font: 600 .86rem var(--font); }
   .seg button.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
   .projlist { display: grid; gap: 8px; }
@@ -151,6 +151,14 @@
           <button type="button" data-page="home">Home</button>
           <button type="button" data-page="projects">Projects</button>
           <button type="button" data-page="kiosk">Kiosk</button>
+          <button type="button" data-page="quiz">Quiz</button>
+        </div>
+
+        <div id="quizBox" hidden>
+          <h2 class="sec">Quiz <span id="quizState" style="text-transform:none;letter-spacing:0;font-family:var(--mono)"></span></h2>
+          <p id="quizQ" style="font-weight:600;margin:0 0 10px"></p>
+          <div class="projlist" id="quizOpts"></div>
+          <div class="row"><button class="tbtn primary" id="quizStart" type="button">Start a new quiz</button></div>
         </div>
 
         <div id="showBox">
@@ -380,6 +388,18 @@
       var d = (s.hw && s.hw.d) || null, cells = document.querySelectorAll('#sonar3 div');
       cells.forEach(function (c, i) { var v = d ? d[i] : null; c.querySelector('b').textContent = v == null ? '—' : v > 0 ? v + ' cm' : v === 0 ? 'clear' : 'missing'; c.classList.toggle('near', v > 0 && v < 40); });
       $('camBtn').textContent = s.cam ? 'Hide camera' : 'Show camera';
+      var qz = s.quiz, inQuiz = s.page === 'quiz' && qz;
+      $('quizBox').hidden = !inQuiz; $('showBox').hidden = !!inQuiz;
+      if (inQuiz) {
+        $('quizState').textContent = qz.view === 'q' ? '· question ' + (qz.n + 1) + ' of ' + qz.total : qz.view === 'end' ? '· score ' + qz.score + '/' + qz.total : '· ready';
+        $('quizQ').textContent = qz.view === 'q' ? qz.q : qz.view === 'end' ? 'Finished — ' + qz.score + ' correct.' : 'Start the quiz on the laptop screen.';
+        var key = qz.view + qz.n + qz.answered;
+        if ($('quizOpts').dataset.key !== key) {
+          $('quizOpts').dataset.key = key;
+          $('quizOpts').innerHTML = (qz.options || []).map(function (o, k) { return '<button class="tbtn' + (qz.answered ? (k === qz.answer ? ' on' : '') : '') + '" type="button" data-qa="' + k + '"' + (qz.answered ? ' disabled' : '') + '><b>' + (k + 1) + '</b>' + YX.esc(o) + '</button>'; }).join('');
+        }
+        $('quizStart').hidden = qz.view === 'q';
+      }
       document.querySelectorAll('#modeChips .tbtn').forEach(function (b) { b.classList.toggle('on', b.dataset.emode === s.eventMode); });
     }
 
@@ -403,6 +423,8 @@
       else if (b.dataset.mood) send({ t: 'mood', v: b.dataset.mood });
       else if (b.dataset.antic) send({ t: 'antic', v: b.dataset.antic });
       else if (b.dataset.emode) send({ t: 'eventMode', v: b.dataset.emode });
+      else if (b.dataset.qa != null) send({ t: 'quiz', v: 'answer', i: +b.dataset.qa });
+      else if (b.id === 'quizStart') send({ t: 'quiz', v: 'start' });
       else if (b.dataset.turn) { if (!send({ t: 'turn', deg: +b.dataset.turn })) note('Not connected'); }
       else return;
       if (navigator.vibrate) navigator.vibrate(10);

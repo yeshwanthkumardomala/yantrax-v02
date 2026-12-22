@@ -536,6 +536,7 @@ class Buddy {
     if (pr !== this._pr) { this.renderer.setPixelRatio(pr); this._pr = pr; }
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    this.el.classList.toggle('yx-tall', w / h < 0.95);   // tall frames show the body's lower edge: fade it out (css)
     const dist = 7.7 / Math.min(1, Math.max(0.6, w / h));
     this.camera.position.set(0, 0.3, dist);
     this.camera.lookAt(0, 0.12, 0);

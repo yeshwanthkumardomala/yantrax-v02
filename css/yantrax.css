@@ -224,3 +224,6 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
   * { scroll-behavior: auto !important; }
   .ptile, .btn { transition: none; }
 }
+
+/* YantraX body: on tall frames fade the lower body into the background instead of showing its edge */
+.yx-tall > canvas { -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 92%); mask-image: linear-gradient(to bottom, #000 70%, transparent 92%); }

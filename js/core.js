@@ -185,7 +185,7 @@
   }
 
   /* ---------- Global keys ---------- */
-  var ROUTES = { h: ['home', 'index.html'], p: ['projects', 'showcase.html'], k: ['kiosk', 'kiosk.html'], c: ['admin', 'admin.html'] };
+  var ROUTES = { h: ['home', 'index.html'], p: ['projects', 'showcase.html'], k: ['kiosk', 'kiosk.html'], c: ['admin', 'admin.html'], q: ['quiz', 'quiz.html'] };
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;

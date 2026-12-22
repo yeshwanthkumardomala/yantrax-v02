@@ -151,6 +151,7 @@
         t: 'state', page: hooks.page || 'home', mood: mood, colour: colour,
         brain: b ? b.state : '', talking: !!live || speaking,
         kiosk: hooks.kioskState ? hooks.kioskState() : null,
+        quiz: hooks.quizState ? hooks.quizState() : null,
         sound: window.YXVoice ? YXVoice.ready() : false,
         hw: hw ? { status: hw.status, presence: hw.presence, d: hw.data && hw.data.d, tilt: hw.data && hw.data.p != null ? [hw.data.p / 10, hw.data.r / 10] : null } : null,
         motors: mo ? { status: mo.status, left: mo.state.left, right: mo.state.right, blocked: mo.state.blocked } : null,
@@ -187,7 +188,7 @@
         case 'nav':
           if (m.v === hooks.page) break;
           send({ t: 'note', text: 'Switching the laptop to ' + m.v + '… tap the laptop screen once if sound stops.' });
-          setTimeout(function () { location.href = { home: 'index.html', projects: 'showcase.html', kiosk: 'kiosk.html' }[m.v] || 'index.html'; }, 250);
+          setTimeout(function () { location.href = { home: 'index.html', projects: 'showcase.html', kiosk: 'kiosk.html', quiz: 'quiz.html' }[m.v] || 'index.html'; }, 250);
           break;
         case 'show':
           if (m.v === 'project' && hooks.project) hooks.project(+m.n);
@@ -232,6 +233,7 @@
           break;
         case 'stop': if (window.YXMotors) YXMotors.stop(); break;
         case 'cam': if (m.on) startCam(); else stopCam(); break;
+        case 'quiz': if (hooks.quiz) { hooks.quiz(m); setTimeout(pushState, 200); } break;
         case 'eventMode': if (S().applyMode(m.v)) { send({ t: 'note', text: S().modes[m.v].label + ' mode is on' }); pushState(); } break;
       }
     }
@@ -316,6 +318,7 @@
 
     open();
     R.close = close;
+    R.push = pushState;
     R.debug = function () { return { state: R.state, phone: ctl ? phoneName : null, live: !!live, peak: live && live.peak ? +live.peak().toFixed(3) : 0, cam: !!camCall, speaking: speaking }; };
     R.attachHead = function () { watchMood(head()); };
     return R;

@@ -584,6 +584,7 @@ function kiosk(P, ev) {
     var k = e.key.toLowerCase();
     if (k === '[' || k === ']' || k === '0' || k === 'v') { if (started) touch(); return; }   // orientation keys (handled by orient.js)
     if (!started) { if (k !== 'escape' && k !== 'tab') { e.preventDefault(); start(); } return; }
+    if (k === 'q') { hush(); location.href = 'quiz.html'; return; }
     if (/^[1-9]$/.test(k) && +k <= P.length) goProject(+k - 1);
     else if (k === 'arrowright') { var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }
     else if (k === 'arrowleft') { var c2 = currentProject(); goProject(c2 < 0 ? P.length - 1 : c2 - 1); }
