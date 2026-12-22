@@ -17,6 +17,7 @@ YantraX is a robot guide for project showcases. The site lets visitors explore e
 | Kiosk | `kiosk.html` | The YantraX monitor: full-screen spoken tour with the animated face |
 | Stand cards | `cards.html` | Printable A5 cards with QR codes |
 | Phone remote | `remote.html` | Organizers: control YantraX from a paired phone |
+| Quiz | `quiz.html` | Visitors: 5 questions about the projects, asked by YantraX |
 | What's new | `whats-new.html` | Release notes from `changelog.json` |
 | Not found | `404.html` | Shown for broken links |
 
@@ -42,6 +43,10 @@ js/remote.js               phone remote: pairing + laptop side of the link (WebR
 js/robotvoice.js           robot voice effects for live voice and typed speech
 js/motors.js               driving commands, watchdog, obstacle stop (simulator until the Mega firmware)
 js/vendor/peerjs.min.js    PeerJS 1.5.4 (MIT)
+js/stats.js                visitor stats (this laptop only)
+js/quiz.js                 quiz questions from project files
+js/zip.js                  zip download for edited projects
+sw.js                      offline copy (file list written by tools/build-sw.py)
 remote.html                the phone remote
 firmware/manifest.json     firmware version the site offers
 firmware/yantrax-sensors/  Uno sketch (.ino) and compiled .hex
@@ -71,6 +76,8 @@ Changing the firmware: edit the `.ino`, bump `FW_VERSION` and `firmware/manifest
 
 ## Add a project
 
+Easiest: **Control Centre → Projects → Add project**. It shows on the laptop straight away; **Download changes (.zip)** gives the files to publish for visitors' phones. Or by hand:
+
 1. Create a folder in `projects/`, e.g. `projects/smart-bin/`.
 2. Add `photo.jpg` (landscape, about 1200 px wide) and `project.json`:
 
@@ -92,6 +99,10 @@ Changing the firmware: edit the `.ino`, bump `FW_VERSION` and `firmware/manifest
 4. Open Control Centre → Project check and make sure it shows **Ready**.
 
 The project then appears on the home page, the projects list, the kiosk tour and the stand cards automatically.
+
+## Offline
+
+After the site has been opened once on the laptop it keeps working without internet (except the phone remote). After adding files run `python3 tools/build-sw.py` so they're kept offline too.
 
 ## Release process
 

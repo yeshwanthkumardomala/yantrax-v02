@@ -128,22 +128,63 @@
     if (!eventP) eventP = getJSON('event.json').catch(function () { return { name: 'Project Showcase', tagline: '' }; });
     return eventP;
   }
+  function loadPublished() {
+    return getJSON('projects/index.json').then(function (idx) {
+      return Promise.all((idx.order || []).map(function (slug) {
+        return getJSON('projects/' + slug + '/project.json').then(function (p) {
+          p.slug = slug;
+          p.folder = 'projects/' + slug + '/';
+          p.image = p.folder + (p.image || 'photo.jpg');
+          p.how = p.how || []; p.parts = p.parts || [];
+          return p;
+        });
+      }));
+    });
+  }
   function loadProjects() {
-    if (!projectsP) {
-      projectsP = getJSON('projects/index.json').then(function (idx) {
-        return Promise.all((idx.order || []).map(function (slug) {
-          return getJSON('projects/' + slug + '/project.json').then(function (p) {
-            p.slug = slug;
-            p.folder = 'projects/' + slug + '/';
-            p.image = p.folder + (p.image || 'photo.jpg');
-            p.how = p.how || []; p.parts = p.parts || [];
-            return p;
-          });
-        }));
-      });
-    }
+    if (!projectsP) projectsP = loadPublished().then(function (list) { return mergeLocal(list); });
     return projectsP;
   }
+
+  /* ---------- Projects edited on this laptop (Control Centre → Projects) ----------
+     Saved in this browser only; visitors' phones see them once they are published. */
+  var LOCAL = 'yantrax-projects-local';
+  function readLocal() { try { var v = JSON.parse(localStorage.getItem(LOCAL) || 'null'); return v && v.items ? v : { order: null, items: {} }; } catch (e) { return { order: null, items: {} }; } }
+  function writeLocal(v) { localStorage.setItem(LOCAL, JSON.stringify(v)); projectsP = null; }
+  function mergeLocal(list) {
+    var L = readLocal(), by = {};
+    list.forEach(function (p) { p.local = false; by[p.slug] = p; });
+    Object.keys(L.items).forEach(function (slug) {
+      var it = L.items[slug];
+      if (it.deleted) { delete by[slug]; return; }
+      var base = by[slug] || { slug: slug, folder: 'projects/' + slug + '/', how: [], parts: [] };
+      var p = {}; for (var k in base) p[k] = base[k];
+      ['name', 'tagline', 'accent', 'about', 'narration', 'how', 'parts', 'quiz'].forEach(function (k) { if (it[k] !== undefined) p[k] = it[k]; });
+      if (it.photo) p.image = it.photo;
+      p.local = by[slug] ? 'edited' : 'new';
+      by[slug] = p;
+    });
+    var order = (L.order || list.map(function (p) { return p.slug; })).filter(function (s) { return by[s]; });
+    Object.keys(by).forEach(function (s) { if (order.indexOf(s) < 0) order.push(s); });
+    return order.map(function (s) { return by[s]; });
+  }
+  var projectsLocal = {
+    read: readLocal,
+    save: function (slug, data) { var L = readLocal(); L.items[slug] = data; writeLocal(L); },
+    remove: function (slug) { var L = readLocal(); L.items[slug] = { deleted: true }; writeLocal(L); },
+    revert: function (slug) { var L = readLocal(); delete L.items[slug]; writeLocal(L); },
+    order: function (slugs) { var L = readLocal(); L.order = slugs; writeLocal(L); },
+    clear: function () { localStorage.removeItem(LOCAL); projectsP = null; },
+    published: loadPublished
+  };
+  // Other open YantraX screens pick up edits: simple pages reload, the kiosk reloads when it is not mid-tour
+  window.addEventListener('storage', function (e) {
+    if (e.key !== LOCAL) return;
+    projectsP = null;
+    var pg = document.body && document.body.getAttribute('data-page');
+    if (pg === 'home' || pg === 'projects' || pg === 'quiz') location.reload();
+    document.dispatchEvent(new Event('yx-projects-changed'));
+  });
 
   /* ---------- Helpers ---------- */
   function esc(s) {
@@ -200,7 +241,7 @@
     version: VERSION, env: env, LIVE: LIVE,
     settings: settings,
     siteBase: siteBase, qrBase: qrBase, projectUrl: projectUrl, normaliseUrl: normalise,
-    loadEvent: loadEvent, loadProjects: loadProjects,
+    loadEvent: loadEvent, loadProjects: loadProjects, projectsLocal: projectsLocal,
     esc: esc, toast: toast, loadError: loadError
   };
 
