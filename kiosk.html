@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.10.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.11.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -107,6 +107,30 @@
   .qrcard .code svg { width: 100%; height: 100%; display: block; }
   .qrcard b { font-size: 2.4cqmin; margin-top: 1cqmin; display: block; }
   .qrcard span { font: 1.6cqmin "JetBrains Mono", monospace; color: #666; }
+
+  /* ---------- PDF slides (presentation mode) ---------- */
+  #s-slides .wrap {
+    position: absolute; inset: 0; display: grid;
+    grid-template-columns: minmax(0, 1fr) 30cqmin; grid-template-rows: 9cqmin minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "slide side" "cap cap";
+  }
+  #s-slides .slide { grid-area: slide; min-height: 0; padding: 1.6cqmin 1.6cqmin 1.6cqmin 3cqmin; display: grid; place-items: center; }
+  #s-slides .slide img { max-width: 100%; max-height: 100%; border-radius: 1.6cqmin; border: 1px solid var(--line); background: #fff; box-shadow: 0 2cqmin 6cqmin rgba(0,0,0,.45); display: block; animation: kin .45s ease; }
+  #s-slides .side { grid-area: side; min-height: 0; padding: 1.6cqmin 3cqmin 1.6cqmin 1cqmin; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 1.6cqmin; align-content: start; }
+  #s-slides .slface { width: 26cqmin; height: 26cqmin; border-radius: 3cqmin !important; }
+  #s-slides h1 { font-size: 4.2cqmin; line-height: 1.05; letter-spacing: .03em; }
+  #s-slides .count { font: 600 1.9cqmin "JetBrains Mono", monospace; color: var(--pa); letter-spacing: .08em; }
+  #s-slides .bar { height: .8cqmin; border-radius: 1cqmin; background: var(--panel); overflow: hidden; margin-top: 1cqmin; }
+  #s-slides .bar i { display: block; height: 100%; width: 0; background: var(--pa); transition: width .4s; }
+  #s-slides .qrcard { padding: 1.4cqmin; align-self: end; max-height: 34cqmin; }
+  #s-slides .qrcard b { font-size: 1.8cqmin; }
+  #s-slides .caption { grid-area: cap; }
+  @container (max-aspect-ratio: 1/1) {
+    #s-slides .wrap { grid-template-columns: 1fr; grid-template-rows: 9cqmin minmax(0, 1fr) auto auto; grid-template-areas: "top" "slide" "side" "cap"; }
+    #s-slides .side { grid-template-columns: 18cqmin 1fr 22cqmin; grid-template-rows: auto; align-items: center; padding: 0 3cqmin 1.6cqmin; }
+    #s-slides .slface { width: 18cqmin; height: 18cqmin; }
+    #s-slides .qrcard { max-height: 26cqmin; }
+  }
 
   /* Portrait monitor */
   @container (max-aspect-ratio: 1/1) {
@@ -205,6 +229,32 @@
     </div>
   </section>
 
+  <!-- PDF slides screen (presentation mode) -->
+  <section class="screen" id="s-slides">
+    <div class="wrap">
+      <div class="topbar" style="grid-area:top;position:relative;left:auto;right:auto;top:auto;padding:2.4cqmin 3cqmin 0">
+        <div class="brand">YANTRA<span>X</span></div>
+        <div class="dots" id="dots3"></div>
+        <div class="chip" id="chip3"></div>
+      </div>
+      <div class="slide"><img id="simg" alt=""></div>
+      <div class="side">
+        <div class="slface moodpanel" id="slface"></div>
+        <div>
+          <div class="count" id="scount"></div>
+          <h1 id="sname"></h1>
+          <div class="bar"><i id="sbar"></i></div>
+        </div>
+        <div></div>
+        <div class="qrcard">
+          <div class="code" id="sqr"></div>
+          <div><b>Scan for details</b></div>
+        </div>
+      </div>
+      <div class="caption" id="cap3"></div>
+    </div>
+  </section>
+
   <!-- Controls -->
   <div class="ctrl" id="ctrl" role="toolbar" aria-label="Kiosk controls">
     <button id="cPrev" aria-label="Previous project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -221,7 +271,7 @@
       <p>YantraX will explain each project in turn and keep looping.</p>
       <button class="go" id="goBtn">Tap or press any key to start</button>
       <div class="keys">
-        <kbd>←</kbd> <kbd>→</kbd> switch · <kbd>1</kbd>–<kbd>9</kbd> pick project · <kbd>Space</kbd> pause ·
+        <kbd>←</kbd> <kbd>→</kbd> slide / project · <kbd>1</kbd>–<kbd>9</kbd> pick project · <kbd>Space</kbd> pause ·
         <kbd>S</kbd> explain again · <kbd>F</kbd> full screen · <kbd>H</kbd> exit ·
         <kbd>[</kbd> <kbd>]</kbd> rotate · <kbd>V</kbd> orientation bar
       </div>
@@ -229,33 +279,41 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.10.1"></script>
-<script src="js/core.js?v=0.10.1"></script>
+<script src="js/orient.js?v=0.11.0"></script>
+<script src="js/core.js?v=0.11.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.10.1"></script>
-<script src="js/presence.js?v=0.10.1"></script>
-<script src="js/hardware.js?v=0.10.1"></script>
-<script src="js/brain.js?v=0.10.1"></script>
+<script src="js/qr.js?v=0.11.0"></script>
+<script src="js/presence.js?v=0.11.0"></script>
+<script src="js/hardware.js?v=0.11.0"></script>
+<script src="js/brain.js?v=0.11.0"></script>
 <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-<script src="js/robotvoice.js?v=0.10.1"></script>
-<script src="js/motors.js?v=0.10.1"></script>
-<script src="js/remote.js?v=0.10.1"></script>
-<script src="js/stats.js?v=0.10.1"></script>
-<script src="js/facekeys.js?v=0.10.1"></script>
-<script src="js/schedule.js?v=0.10.1"></script>
-<script src="js/ticker.js?v=0.10.1"></script>
-<script src="js/listen.js?v=0.10.1"></script>
-<script src="js/lock.js?v=0.10.1"></script>
+<script src="js/robotvoice.js?v=0.11.0"></script>
+<script src="js/motors.js?v=0.11.0"></script>
+<script src="js/remote.js?v=0.11.0"></script>
+<script src="js/stats.js?v=0.11.0"></script>
+<script src="js/facekeys.js?v=0.11.0"></script>
+<script src="js/schedule.js?v=0.11.0"></script>
+<script src="js/ticker.js?v=0.11.0"></script>
+<script src="js/listen.js?v=0.11.0"></script>
+<script src="js/lock.js?v=0.11.0"></script>
+<script src="js/slides.js?v=0.11.0"></script>
 <script>
 YX.loadEvent().then(function (ev) {
-  return YX.loadProjects().then(function (P) { kiosk(P, ev); });
+  return YX.loadProjects().then(function (P) {
+    // PDF slides for projects shown as a presentation (made on this laptop or published with the site)
+    return Promise.all(P.map(function (p) { return p.slides && p.kioskMode !== 'card' ? YXSlides.deck(p) : null; }))
+      .then(function (decks) { kiosk(P, ev, decks); });
+  });
 }).catch(function (e) {
   document.getElementById('goBtn').disabled = true;
   document.getElementById('goBtn').textContent = 'Couldn\'t load projects';
   if (window.console) console.warn('[YantraX kiosk]', e);
 });
 
-function kiosk(P, ev) {
+function kiosk(P, ev, DECKS) {
+  DECKS = DECKS || [];
+  DECKS.forEach(function (d) { (d || []).forEach(function (s) { var im = new Image(); im.src = s.src; }); });   // preload slide pictures
+  function hasDeck(i) { return !!(DECKS[i] && DECKS[i].length); }
   var $ = function (s) { return document.querySelector(s); };
   var synth = window.speechSynthesis || null;
   function idleMs() { return (+YX.settings.get('kioskIdle') || 60) * 1000; }   // from Control Centre
@@ -278,9 +336,9 @@ function kiosk(P, ev) {
       pulse: function () {}
     };
   }
-  var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface'));
+  var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface')), slideFace = faceFor($('#slface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.10.1').then(function (m) {
+  import('./js/buddy.js?v=0.11.0').then(function (m) {
     window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
     return m.createBuddy($('#startface'));
   }).then(function (h) {
@@ -302,7 +360,7 @@ function kiosk(P, ev) {
     S.onChange(function (k) { if (k === 'listenClaps' || k === 'listenWake' || k === null) YXListen.start(lst); });
   });
   YX.shortcuts([
-    ['Kiosk', [['Any key', 'Start the tour'], ['1…9', 'Open project'], ['← →', 'Previous / next project'], ['Space', 'Pause / resume tour'], ['S or Enter', 'Explain this project again'], ['F', 'Full screen'], ['H or Q', 'Leave kiosk'], ['C', 'Control Centre']]],
+    ['Kiosk', [['Any key', 'Start the tour'], ['1…9', 'Open project'], ['← →', 'Previous / next slide or project'], ['Space', 'Pause / resume tour'], ['S or Enter', 'Explain this project again'], ['F', 'Full screen'], ['H or Q', 'Leave kiosk'], ['C', 'Control Centre']]],
     ['YantraX face', YXFaceKeys.LIST]
   ]);
 
@@ -317,8 +375,8 @@ function kiosk(P, ev) {
     page: 'kiosk', head: function () { return H; }, brain: function () { return brain; },
     projects: function () { return Promise.resolve(P); },
     project: remoteGo(function (i) { goProject(i); }),
-    next: remoteGo(function () { var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }),
-    prev: remoteGo(function () { var c = currentProject(); goProject(c < 0 ? P.length - 1 : c - 1); }),
+    next: remoteGo(function () { if (slideStep(1)) return; var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }),
+    prev: remoteGo(function () { if (slideStep(-1)) return; var c = currentProject(); goProject(c < 0 ? P.length - 1 : c - 1); }),
     pause: function () { if (!started) start(); else togglePause(); },
     explain: remoteGo(function () { if (currentProject() < 0) goProject(0); else { touch(); mode = 'manual'; explainCurrent(null); updateChip(); } }),
     kioskState: function () { return { started: started, mode: mode, project: currentProject() }; },
@@ -363,7 +421,7 @@ function kiosk(P, ev) {
   var dotsHTML = '<i data-i="intro" style="--c:var(--accent)">★</i>' + P.map(function (p, i) {
     return '<i data-i="' + i + '" style="--c:' + p.accent + '">' + (i + 1) + '</i>';
   }).join('');
-  $('#dots1').innerHTML = dotsHTML; $('#dots2').innerHTML = dotsHTML;
+  $('#dots1').innerHTML = dotsHTML; $('#dots2').innerHTML = dotsHTML; $('#dots3').innerHTML = dotsHTML;
   $('#foot').innerHTML = '<span>Projects:</span>' + P.map(function (p, i) {
     return '<span class="p" style="--c:' + p.accent + '"><b>' + (i + 1) + '</b>' + p.name + '</span>';
   }).join('') + '<span>· Scan a QR code at any stand</span>';
@@ -420,8 +478,8 @@ function kiosk(P, ev) {
   function hush() {
     sayId++;
     if (synth) synth.cancel();
-    bigFace.talk(false); miniFace.talk(false);
-    $('#cap1').textContent = ''; $('#cap2').textContent = '';
+    bigFace.talk(false); miniFace.talk(false); slideFace.talk(false);
+    $('#cap1').textContent = ''; $('#cap2').textContent = ''; $('#cap3').textContent = '';
   }
 
   /* ---------- Rendering ---------- */
@@ -437,16 +495,36 @@ function kiosk(P, ev) {
   if (bc) bc.onmessage = function (e) { if (e.data === 'hello') bc.postMessage(castState); };
   function showFace(step) {
     cast({ kind: 'face', step: step, i: -1, lit: -1, caption: '' });
-    $('#s-proj').classList.remove('on'); $('#s-face').classList.add('on');
+    $('#s-proj').classList.remove('on'); $('#s-slides').classList.remove('on'); $('#s-face').classList.add('on');
     activeFace = bigFace; activeCap = $('#cap1');
     document.documentElement.style.setProperty('--pa', '#ff7a1a');
     bigFace.mood('idle');
     setDots(step);
   }
+  var curSlide = 0;
+  function showSlide(i, k) {
+    var d = DECKS[i], p = P[i]; curSlide = Math.max(0, Math.min(k, d.length - 1));
+    $('#simg').src = d[curSlide].src; $('#simg').alt = p.name + ' — slide ' + (curSlide + 1);
+    var im = $('#simg'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = '';
+    $('#scount').textContent = 'PROJECT ' + (i + 1) + ' · SLIDE ' + (curSlide + 1) + ' OF ' + d.length;
+    $('#sbar').style.width = ((curSlide + 1) / d.length * 100) + '%';
+    cast({ slide: curSlide });
+  }
   function showProject(i) {
-    cast({ kind: 'project', i: i, slug: P[i].slug, lit: -1, caption: '' });
+    cast({ kind: 'project', i: i, slug: P[i].slug, lit: -1, caption: '', slide: hasDeck(i) ? 0 : -1 });
     var p = P[i];
-    $('#s-face').classList.remove('on'); $('#s-proj').classList.add('on');
+    if (hasDeck(i)) {
+      $('#s-face').classList.remove('on'); $('#s-proj').classList.remove('on'); $('#s-slides').classList.add('on');
+      activeFace = slideFace; activeCap = $('#cap3');
+      document.documentElement.style.setProperty('--pa', p.accent);
+      $('#sname').textContent = p.name;
+      var u = YXQR.projectUrl(p.slug); $('#sqr').innerHTML = YXQR.svg(u, { label: 'QR code for ' + p.name });
+      showSlide(i, 0);
+      slideFace.mood('idle');
+      setDots(i);
+      return;
+    }
+    $('#s-face').classList.remove('on'); $('#s-slides').classList.remove('on'); $('#s-proj').classList.add('on');
     activeFace = miniFace; activeCap = $('#cap2');
     document.documentElement.style.setProperty('--pa', p.accent);
     $('#pimg').src = p.image; $('#pimg').alt = p.name + ' project model';
@@ -493,9 +571,39 @@ function kiosk(P, ev) {
     updateChip();
   }
 
+  // Presentation: show each slide and say its text, then move on
+  function playSlides(i, from, done) {
+    var d = DECKS[i];
+    YXStats.track('explain', { slug: P[i].slug });
+    function step(k) {
+      if (k >= d.length) { slideFace.mood('happy'); if (H && !H.busy()) H.react('thankYou'); if (done) done(); return; }
+      showSlide(i, k);
+      var txt = (d[k].text || '').trim();
+      if (!txt) { wait(4500, function () { step(k + 1); }); return; }
+      say(txt, function () { wait(900, function () { step(k + 1); }); });
+    }
+    hush(); clearWaits(); slideFace.mood('thinking');
+    wait(500, function () { step(from || 0); });
+  }
+  // Manual: say one slide only (arrow keys / phone)
+  function sayOneSlide(i, k) {
+    hush(); clearWaits(); showSlide(i, k);
+    var txt = (DECKS[i][curSlide].text || '').trim();
+    if (txt) wait(250, function () { say(txt, function () { slideFace.mood('happy'); }); });
+  }
+  function slideStep(dir) {
+    var c = currentProject();
+    if (c < 0 || !hasDeck(c)) return false;
+    var k = curSlide + dir;
+    if (k < 0 || k >= DECKS[c].length) return false;     // past the ends: move to the next / previous project
+    leaveWaiting(); mode = 'manual'; touch(); sayOneSlide(c, k); updateChip();
+    return true;
+  }
+
   function explainCurrent(done) {
     var step = seq[pos];
     if (typeof step !== 'number') { if (done) done(); return; }
+    if (hasDeck(step)) { playSlides(step, 0, done); return; }
     hush(); clearWaits();
     miniFace.mood('thinking');
     wait(700, function () {
@@ -556,7 +664,7 @@ function kiosk(P, ev) {
     if (mode === 'waiting') { html = 'WAITING FOR VISITORS'; }
     else if (mode === 'auto') { html = 'AUTO TOUR'; cls += ' auto'; }
     else html = (mode === 'paused' ? 'PAUSED' : 'MANUAL') + ' · tour restarts in <b>' + t + '</b>';
-    ['#chip1', '#chip2'].forEach(function (s) { var c = $(s); c.className = cls; c.innerHTML = html; });
+    ['#chip1', '#chip2', '#chip3'].forEach(function (s) { var c = $(s); c.className = cls; c.innerHTML = html; });
     $('#cPlayIcon').innerHTML = mode === 'auto'
       ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
       : '<path d="M8 5v14l11-7z"/>';
@@ -599,8 +707,8 @@ function kiosk(P, ev) {
     } catch (e) {}
   }
 
-  $('#cPrev').addEventListener('click', function (e) { e.stopPropagation(); var c = currentProject(); goProject(c < 0 ? P.length - 1 : c - 1); });
-  $('#cNext').addEventListener('click', function (e) { e.stopPropagation(); var c = currentProject(); goProject(c < 0 ? 0 : c + 1); });
+  $('#cPrev').addEventListener('click', function (e) { e.stopPropagation(); if (slideStep(-1)) return; var c = currentProject(); goProject(c < 0 ? P.length - 1 : c - 1); });
+  $('#cNext').addEventListener('click', function (e) { e.stopPropagation(); if (slideStep(1)) return; var c = currentProject(); goProject(c < 0 ? 0 : c + 1); });
   $('#cPlay').addEventListener('click', function (e) { e.stopPropagation(); togglePause(); });
   $('#cExit').addEventListener('click', function (e) { e.stopPropagation(); YXLock.guard(exitKiosk); });
 
@@ -610,8 +718,8 @@ function kiosk(P, ev) {
     if (k === '[' || k === ']' || k === '0' || k === 'v') { if (started) touch(); return; }   // orientation keys (handled by orient.js)
     if (!started) { if (k !== 'escape' && k !== 'tab') { e.preventDefault(); start(); } return; }
     if (/^[1-9]$/.test(k) && +k <= P.length) goProject(+k - 1);
-    else if (k === 'arrowright') { var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }
-    else if (k === 'arrowleft') { var c2 = currentProject(); goProject(c2 < 0 ? P.length - 1 : c2 - 1); }
+    else if (k === 'arrowright' || k === 'pagedown') { if (slideStep(1)) return; var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }
+    else if (k === 'arrowleft' || k === 'pageup') { if (slideStep(-1)) return; var c2 = currentProject(); goProject(c2 < 0 ? P.length - 1 : c2 - 1); }
     else if (k === ' ' || k === 'spacebar') { e.preventDefault(); togglePause(); }
     else if (k === 's' || k === 'enter') { touch(); if (currentProject() >= 0) { if (mode === 'auto') mode = 'manual'; explainCurrent(null); updateChip(); } }
     else if (k === 'f') toggleFull();

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.10.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.11.0">
 <style>
   html, body { height: 100%; }
   body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -261,7 +261,7 @@
   </div>
   <div class="note" id="note" role="status"></div>
 
-  <script src="js/core.js?v=0.10.1"></script>
+  <script src="js/core.js?v=0.11.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
   <script>
   (function () {
@@ -383,13 +383,38 @@
     /* ---------- screen wake lock while connected ---------- */
     var lock = null;
     function wake() { if (navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {}); }
+    /* ---------- phone slept / woke up ---------- */
+    // After the phone sleeps, its line to the link service is often half-dead, so a long sleep gets a brand-new connection
+    var hiddenAt = 0;
+    function freshStart() {
+      if (!code || stopping) return;
+      clearTimeout(reconnectT); clearTimeout(openT);
+      connected = false; dropVoice();
+      if (conn) { var old = conn; conn = null; try { old.close(); } catch (e) {} }
+      if (peer) { var op = peer; peer = null; try { op.destroy(); } catch (e) {} }
+      tries = 0;
+      pill('warn', 'Waking up — reconnecting…');
+      start();
+    }
+    function backAwake(why) {
+      if (!code || stopping || $('appView').hidden) return;
+      var slept = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+      var sockOk = peer && !peer.destroyed && !peer.disconnected && peer.socket && peer.socket._socket && peer.socket._socket.readyState === 1;
+      if (connected && Date.now() - lastPong < 6000 && sockOk) { wake(); return; }     // link survived the nap
+      if (slept > 15000 || !sockOk || why === 'online' || why === 'restored') freshStart();
+      else { tries = 0; reconnectNow(); }
+    }
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') {
-        if (connected && Date.now() - lastPong < 6000) wake();
-        else if (code && !stopping) reconnectNow();      // back from the lock screen: reconnect at once
-      }
-      else { joyEnd(); pttEnd(); }
+      if (document.visibilityState === 'visible') backAwake('visible');
+      else { hiddenAt = Date.now(); joyEnd(); pttEnd(); }
     });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) backAwake('restored'); });        // page restored from the back/forward cache
+    document.addEventListener('resume', function () { backAwake('resume'); });                          // Android: tab un-frozen
+    window.addEventListener('online', function () { setTimeout(function () { backAwake('online'); }, 600); });
+    window.addEventListener('offline', function () { if (!stopping) pill('bad', 'No internet on this phone'); });
+    // Timers stop while the phone sleeps: a big gap between ticks means we just woke up
+    var tickAt = Date.now();
+    setInterval(function () { var now = Date.now(), gap = now - tickAt; tickAt = now; if (gap > 15000 && document.visibilityState === 'visible') { hiddenAt = now - gap; backAwake('gap'); } }, 3000);
 
     /* ---------- UI: welcome + state ---------- */
     var LABELS = {};

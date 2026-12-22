@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.10.1';
+  var VERSION = '0.11.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -166,7 +166,7 @@
       if (it.deleted) { delete by[slug]; return; }
       var base = by[slug] || { slug: slug, folder: 'projects/' + slug + '/', how: [], parts: [] };
       var p = {}; for (var k in base) p[k] = base[k];
-      ['name', 'tagline', 'accent', 'about', 'narration', 'how', 'parts', 'quiz'].forEach(function (k) { if (it[k] !== undefined) p[k] = it[k]; });
+      ['name', 'tagline', 'accent', 'about', 'narration', 'how', 'parts', 'quiz', 'slides', 'kioskMode'].forEach(function (k) { if (it[k] !== undefined) p[k] = it[k]; });
       if (it.photo) p.image = it.photo;
       p.local = by[slug] ? 'edited' : 'new';
       by[slug] = p;

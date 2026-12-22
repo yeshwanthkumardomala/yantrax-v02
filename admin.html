@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.10.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.11.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -111,6 +111,17 @@
   .ord button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer; }
   .ord button:disabled { opacity: .3; cursor: default; }
   @container (max-width: 860px) { .pe-grid { grid-template-columns: 1fr; } }
+  .pe-slides { margin-top: 14px; border-top: 1px solid var(--line-2); padding-top: 14px; }
+  .pe-slides-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pe-slides select { background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: .88rem; }
+  .pe-slide-list { display: grid; gap: 10px; margin-top: 12px; max-height: 460px; overflow: auto; padding-right: 4px; }
+  .pe-slide { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: start; }
+  .pe-slide figure { margin: 0; position: relative; }
+  .pe-slide img { width: 150px; border-radius: 8px; border: 1px solid var(--line-2); display: block; background: #fff; }
+  .pe-slide figcaption { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.7); color: #fff; font-size: .72rem; padding: 1px 6px; border-radius: 6px; }
+  .pe-slide textarea { min-height: 84px; font-size: .88rem !important; }
+  .pdf-found { font-size: .84rem; margin: -4px 0 12px; }
+  .pdf-found b.ok { color: var(--ok, #22c55e); } .pdf-found b.no { color: var(--warn, #f59e0b); }
   /* Announcements */
   .an-row { display: grid; grid-template-columns: 110px 1fr 160px auto auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); }
   .an-row input[type=text], .an-row input[type=time], .an-row select, .an-txt { background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; font: inherit; width: 100%; }
@@ -546,13 +557,16 @@
     </section>
 
     <!-- Project check -->
-    <section class="card" style="margin-top:16px" aria-labelledby="pcH">
+    <section class="card" style="margin-top:16px" aria-labelledby="pcH" id="projects">
       <h2 id="pcH">Projects <span id="pcSummary"></span></h2>
       <div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px">
         <button class="btn primary" id="peAdd" type="button">+ Add project</button>
+        <button class="btn primary" id="pdfAdd" type="button">+ Add from PDF</button>
+        <input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden>
         <button class="btn" id="peZip" type="button" hidden>Download changes (.zip)</button>
         <span class="muted" id="peLocalNote" style="font-size:.84rem;align-self:center" hidden></span>
       </div>
+      <p class="muted" id="pdfProg" style="font-size:.86rem;margin:-6px 0 12px" hidden></p>
       <div class="table-wrap">
         <table class="table pc">
           <thead><tr><th>#</th><th>Project</th><th>Photo</th><th>Steps</th><th>Voice text</th><th>Status</th><th>Order</th><th></th></tr></thead>
@@ -563,6 +577,7 @@
 
       <div class="pe" id="pe" hidden>
         <h3 id="peTitle">Add project</h3>
+        <p class="pdf-found" id="pdfFound" hidden></p>
         <div class="pe-grid">
           <div>
             <div class="field"><label for="peName">Name</label><input id="peName" maxlength="40" placeholder="e.g. AGRIBOT"></div>
@@ -579,6 +594,17 @@
             <div class="field"><label for="peParts">Parts — one per line</label><textarea id="peParts" rows="4"></textarea></div>
             <div class="field"><label for="peVoice">What YantraX says <button class="linkish" id="peWrite" type="button">write it for me</button></label><textarea id="peVoice" rows="4"></textarea><small class="muted" id="peVoiceLen"></small></div>
           </div>
+        </div>
+        <div class="pe-slides" id="peSlidesBox">
+          <div class="pe-slides-head">
+            <b>PDF slides</b> <span class="muted" id="peSlidesInfo">None — the kiosk shows the project card.</span>
+            <span style="flex:1"></span>
+            <label class="muted" for="peKiosk" id="peKioskL" hidden>Kiosk shows</label>
+            <select id="peKiosk" hidden><option value="slides">PDF slides (presentation)</option><option value="card">Project card</option></select>
+            <button class="btn sm" id="peAttach" type="button">Attach PDF</button>
+            <button class="btn sm" id="peNoSlides" type="button" hidden>Remove slides</button>
+          </div>
+          <div class="pe-slide-list" id="peSlides"></div>
         </div>
         <p class="note bad" id="peErr" style="color:var(--bad);min-height:1.2em"></p>
         <div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -646,23 +672,25 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.10.1"></script>
-  <script src="js/core.js?v=0.10.1"></script>
-  <script src="js/lock.js?v=0.10.1"></script>
+  <script src="js/orient.js?v=0.11.0"></script>
+  <script src="js/core.js?v=0.11.0"></script>
+  <script src="js/lock.js?v=0.11.0"></script>
   <script>YXLock.protectPage();</script>
-  <script src="js/presence.js?v=0.10.1"></script>
+  <script src="js/presence.js?v=0.11.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.10.1"></script>
+  <script src="js/qr.js?v=0.11.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.10.1"></script>
-  <script src="js/remote.js?v=0.10.1"></script>
-  <script src="js/stats.js?v=0.10.1"></script>
-  <script src="js/zip.js?v=0.10.1"></script>
-  <script src="js/facekeys.js?v=0.10.1"></script>
-  <script src="js/schedule.js?v=0.10.1"></script>
-  <script src="js/stk500.js?v=0.10.1"></script>
-  <script src="js/hardware.js?v=0.10.1"></script>
-  <script src="js/brain.js?v=0.10.1"></script>
+  <script src="js/robotvoice.js?v=0.11.0"></script>
+  <script src="js/remote.js?v=0.11.0"></script>
+  <script src="js/stats.js?v=0.11.0"></script>
+  <script src="js/zip.js?v=0.11.0"></script>
+  <script src="js/slides.js?v=0.11.0"></script>
+  <script src="js/pdfimport.js?v=0.11.0"></script>
+  <script src="js/facekeys.js?v=0.11.0"></script>
+  <script src="js/schedule.js?v=0.11.0"></script>
+  <script src="js/stk500.js?v=0.11.0"></script>
+  <script src="js/hardware.js?v=0.11.0"></script>
+  <script src="js/brain.js?v=0.11.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -789,6 +817,7 @@
       return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i.naturalWidth > 0); }; i.onerror = function () { res(false); }; i.src = src; });
     }
     var PL = YX.projectsLocal, CUR = [], editing = null, photo = null;
+    var deck = null, deckKind = 'none', deckDirty = false, deckRemoved = false;   // PDF slides in the editor
     function words(t) { return t ? t.trim().split(/\s+/).length : 0; }
     function lines(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
     function slugify(n) { return String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30); }
@@ -812,7 +841,8 @@
             var lvl = issues.some(function (x) { return x.l === 'bad'; }) ? 'bad' : issues.length ? 'warn' : 'ok';
             if (lvl === 'bad') bad++; else if (lvl === 'warn') warn++;
             var w = words(p.narration);
-            var tag = p.local === 'new' ? ' <span class="badge warn">New · this laptop</span>' : p.local === 'edited' ? ' <span class="badge warn">Edited · this laptop</span>' : '';
+            var sl = p.slides ? ' <span class="badge ok">' + (Array.isArray(p.slides) ? p.slides.length + ' ' : '') + 'PDF slides' + (p.kioskMode === 'card' ? ' · card in kiosk' : '') + '</span>' : '';
+            var tag = sl + (p.local === 'new' ? ' <span class="badge warn">New · this laptop</span>' : p.local === 'edited' ? ' <span class="badge warn">Edited · this laptop</span>' : '');
             return '<tr style="--c:' + esc(p.accent) + '"><td>' + (i + 1) + '</td>' +
               '<td><div class="pname">' + esc(p.name) + tag + '</div><div class="issues">' + (issues.length ? issues.map(function (x) { return esc(x.t); }).join(' · ') : esc(p.tagline)) + '</div></td>' +
               '<td>' + (imgs[i] ? '<span class="badge ok">OK</span>' : '<span class="badge bad">Missing</span>') + '</td>' +
@@ -834,7 +864,7 @@
     }
     loadAll();
 
-    function openEditor(p) {
+    function openEditor(p, pre) {
       editing = p ? p.slug : null; photo = null;
       $('#pe').hidden = false;
       $('#peTitle').textContent = p ? 'Edit ' + p.name : 'Add project';
@@ -845,14 +875,79 @@
       $('#pePhoto').value = '';
       $('#pePreview').hidden = !p; if (p) $('#pePreview').src = p.image;
       $('#peRevert').hidden = !(p && p.local === 'edited'); $('#peDelete').hidden = !p;
-      $('#peErr').textContent = ''; voiceLen();
+      $('#peErr').textContent = ''; $('#pdfFound').hidden = true;
+      clearDeck(); deckKind = 'none'; deckDirty = false; deckRemoved = false;
+      if (p && p.slides === 'local') {
+        deckKind = 'local';
+        YXSlides.get(p.slug).then(function (pages) { if (editing !== p.slug || !pages) return; setDeck(pages); }).catch(function () {});
+      } else if (p && Array.isArray(p.slides)) deckKind = 'published';
+      $('#peKiosk').value = p && p.kioskMode === 'card' ? 'card' : 'slides';
+      if (pre) fillFromPdf(pre);
+      renderSlides(); voiceLen();
       $('#pe').scrollIntoView({ behavior: 'smooth', block: 'start' });
       $('#peName').focus();
     }
     function voiceLen() { var w = words($('#peVoice').value); $('#peVoiceLen').textContent = w ? w + ' words · about ' + Math.round(w / 2.6) + ' seconds' + (w > 120 ? ' — try to keep it under 120 words' : '') : ''; }
     $('#peVoice').addEventListener('input', voiceLen);
     $('#peAdd').addEventListener('click', function () { openEditor(null); });
-    $('#peCancel').addEventListener('click', function () { $('#pe').hidden = true; });
+    $('#peCancel').addEventListener('click', function () { $('#pe').hidden = true; clearDeck(); });
+
+    /* ---------- PDF → project ---------- */
+    function clearDeck() { if (deck) deck.forEach(function (s) { if (s.url) URL.revokeObjectURL(s.url); }); deck = null; }
+    function setDeck(pages) { clearDeck(); deck = pages.map(function (s) { return { img: s.img, text: s.text || '', url: URL.createObjectURL(s.img) }; }); renderSlides(); }
+    function renderSlides() {
+      var has = !!deck || (deckKind === 'published' && !deckRemoved);
+      var pub = CUR.find(function (x) { return x.slug === editing; });
+      $('#peSlidesInfo').textContent = deck ? deck.length + ' slides · YantraX explains each one. Edit what it says below.'
+        : deckKind === 'published' && !deckRemoved ? 'Published with the site (' + (pub && Array.isArray(pub.slides) ? pub.slides.length : 0) + ' slides).'
+        : deckKind === 'local' && !deckRemoved ? 'Loading…' : 'None — the kiosk shows the project card.';
+      $('#peKiosk').hidden = $('#peKioskL').hidden = !has; $('#peNoSlides').hidden = !has;
+      $('#peAttach').textContent = has ? 'Replace PDF' : 'Attach PDF';
+      $('#peSlides').innerHTML = deck ? deck.map(function (s, i) {
+        return '<div class="pe-slide"><figure><img src="' + s.url + '" alt="Slide ' + (i + 1) + '"><figcaption>' + (i + 1) + '</figcaption></figure>' +
+          '<textarea data-slide="' + i + '" aria-label="What YantraX says on slide ' + (i + 1) + '" placeholder="Leave empty to show this slide without speaking">' + esc(s.text) + '</textarea></div>';
+      }).join('') : '';
+    }
+    $('#peSlides').addEventListener('input', function (e) { var i = e.target.dataset.slide; if (i != null && deck) { deck[+i].text = e.target.value; deckDirty = true; } });
+    $('#peNoSlides').addEventListener('click', function () { clearDeck(); deckRemoved = true; deckDirty = false; renderSlides(); });
+    function fillFromPdf(g) {
+      var r = g.result, gu = g.guess;
+      if (!editing || !$('#peName').value) $('#peName').value = gu.name;
+      if (!editing || !$('#peTag').value) $('#peTag').value = gu.tagline;
+      if (!editing || !$('#peAbout').value) $('#peAbout').value = gu.about;
+      if (!editing || !$('#peHow').value) $('#peHow').value = gu.how.join('\n');
+      if (!editing || !$('#peParts').value) $('#peParts').value = gu.parts.join('\n');
+      if (!editing || !$('#peVoice').value) $('#peVoice').value = gu.narration;
+      if (!editing && r.accent) $('#peAccent').value = r.accent;
+      if (!editing && r.photo) { photo = r.photo; $('#pePreview').src = photo; $('#pePreview').hidden = false; }
+      setDeck(r.pages.map(function (p, i) { return { img: p.img, text: gu.slides[i] || '' }; }));
+      deckDirty = true; deckRemoved = false; $('#peKiosk').value = 'slides';
+      var f = gu.found, mark = function (ok, label) { return '<b class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓' : '!') + ' ' + label + '</b>'; };
+      $('#pdfFound').innerHTML = 'From the PDF: ' + [mark(f.name, 'name'), mark(f.about, 'about'), mark(f.how, 'how it works'), mark(f.parts, 'parts')].join(' · ') +
+        ' — <span class="muted">check everything before saving' + (f.how && f.parts ? '' : '; fill in anything marked !') +
+        (r.truncated ? '. Only the first ' + YXPdf.MAX_PAGES + ' of ' + r.total + ' pages were used' : '') + '.</span>';
+      $('#pdfFound').hidden = false;
+      voiceLen();
+    }
+    var pdfFor = 'new';
+    function pickPdf(target) { pdfFor = target; $('#pdfFile').value = ''; $('#pdfFile').click(); }
+    $('#pdfAdd').addEventListener('click', function () { pickPdf('new'); });
+    $('#peAttach').addEventListener('click', function () { pickPdf('editor'); });
+    $('#pdfFile').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return YX.toast('Choose a PDF file');
+      if (f.size > 80 * 1024 * 1024) return YX.toast('That PDF is over 80 MB — try a smaller one');
+      var prog = $('#pdfProg'); prog.hidden = false; prog.textContent = 'Opening ' + f.name + '…';
+      $('#pdfAdd').disabled = $('#peAttach').disabled = true;
+      YXPdf.read(f, function (i, n) { prog.textContent = 'Reading ' + f.name + ' — page ' + i + ' of ' + n + '…'; }).then(function (r) {
+        if (!r.pages.length) throw new Error('No pages found');
+        var g = { result: r, guess: YXPdf.guess(r) };
+        if (pdfFor === 'editor' && !$('#pe').hidden) fillFromPdf(g); else openEditor(null, g);
+        prog.textContent = 'Read ' + r.pages.length + ' pages from ' + f.name + '.'; setTimeout(function () { prog.hidden = true; }, 5000);
+      }).catch(function (e) {
+        prog.textContent = 'Couldn\'t read that PDF: ' + (e && e.name === 'PasswordException' ? 'it is password-protected' : (e && e.message ? e.message : 'unknown problem'));
+      }).then(function () { $('#pdfAdd').disabled = $('#peAttach').disabled = false; });
+    });
     $('#pcBody').addEventListener('click', function (e) {
       var ed = e.target.closest('[data-edit]'), up = e.target.closest('[data-up]'), dn = e.target.closest('[data-down]');
       if (ed) openEditor(CUR.find(function (p) { return p.slug === ed.dataset.edit; }));
@@ -897,15 +992,30 @@
       var data = { name: name, tagline: $('#peTag').value.trim(), accent: $('#peAccent').value, about: $('#peAbout').value.trim(),
         how: how, parts: lines($('#peParts').value), narration: $('#peVoice').value.trim() };
       if (photo) data.photo = photo; else if (prev.photo) data.photo = prev.photo;
-      try { PL.save(slug, data); } catch (e) { $('#peErr').textContent = 'Not enough space on this laptop for the photo. Try a smaller photo.'; return; }
-      if (!editing) { var order = CUR.map(function (p) { return p.slug; }); order.push(slug); PL.order(order); }
-      $('#pe').hidden = true; YX.toast('Saved on this laptop — open screens update automatically'); loadAll();
+      var job = Promise.resolve();
+      if (deck && (deckDirty || deckKind !== 'local')) {
+        job = YXSlides.put(slug, deck.map(function (s) { return { img: s.img, text: s.text.trim() }; }));
+        data.slides = 'local';
+      } else if (deckRemoved) {
+        if (deckKind === 'local') job = YXSlides.remove(slug);
+        data.slides = false;
+      } else if (prev.slides !== undefined) data.slides = prev.slides;
+      if (deck || (deckKind !== 'none' && !deckRemoved)) data.kioskMode = $('#peKiosk').value;
+      var btn = $('#peSave'); btn.disabled = true;
+      job.then(function () {
+        try { PL.save(slug, data); } catch (e) { $('#peErr').textContent = 'Not enough space on this laptop for the photo. Try a smaller photo.'; return; }
+        if (!editing) { var order = CUR.map(function (p) { return p.slug; }); order.push(slug); PL.order(order); }
+        $('#pe').hidden = true; clearDeck(); YX.toast('Saved on this laptop — open screens update automatically'); loadAll();
+      }).catch(function () {
+        $('#peErr').textContent = 'Couldn\'t save the slides on this laptop (storage full or blocked). Try a shorter PDF.';
+      }).then(function () { btn.disabled = false; });
     });
-    $('#peRevert').addEventListener('click', function () { if (!editing) return; PL.revert(editing); $('#pe').hidden = true; YX.toast('Back to the published version'); loadAll(); });
+    $('#peRevert').addEventListener('click', function () { if (!editing) return; if ((PL.read().items[editing] || {}).slides === 'local') YXSlides.remove(editing).catch(function () {}); PL.revert(editing); $('#pe').hidden = true; YX.toast('Back to the published version'); loadAll(); });
     $('#peDelete').addEventListener('click', function () {
       var b = this; if (!editing) return;
       if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Click again to remove'; setTimeout(function () { delete b.dataset.armed; b.textContent = 'Remove project'; }, 4000); return; }
       var p = CUR.find(function (x) { return x.slug === editing; });
+      if ((PL.read().items[editing] || {}).slides === 'local') YXSlides.remove(editing).catch(function () {});
       if (p && p.local === 'new') PL.revert(editing); else PL.remove(editing);
       delete b.dataset.armed; b.textContent = 'Remove project';
       $('#pe').hidden = true; YX.toast('Removed from this laptop\'s screens'); loadAll();
@@ -921,7 +1031,21 @@
         var json = { name: p.name, tagline: p.tagline || '', accent: p.accent || '#4f8cff', image: 'photo.jpg', about: p.about || '', how: p.how || [], parts: p.parts || [], narration: p.narration || '' };
         if (p.quiz) json.quiz = p.quiz;
         if (p.circuit) json.circuit = p.circuit;
-        files.push({ name: 'projects/' + p.slug + '/project.json', data: JSON.stringify(json, null, 1) + '\n' });
+        if (p.kioskMode) json.kioskMode = p.kioskMode;
+        if (Array.isArray(p.slides)) json.slides = p.slides;
+        var pj = { name: 'projects/' + p.slug + '/project.json', data: '' }; files.push(pj);
+        (function (json, pj, p) {
+          var fin = function () { pj.data = JSON.stringify(json, null, 1) + '\n'; };
+          if (p.slides !== 'local') return fin();
+          jobs.push(YXSlides.get(p.slug).then(function (pages) {
+            pages = pages || [];
+            json.slides = pages.map(function (s, i) { return { img: 'slides/' + (i + 1) + '.jpg', text: s.text || '' }; });
+            fin();
+            return Promise.all(pages.map(function (s, i) {
+              return s.img.arrayBuffer().then(function (b) { files.push({ name: 'projects/' + p.slug + '/slides/' + (i + 1) + '.jpg', data: new Uint8Array(b) }); });
+            }));
+          }));
+        })(json, pj, p);
         jobs.push(bytesOf(p.image).then(function (u) { files.push({ name: 'projects/' + p.slug + '/photo.jpg', data: u }); }));
       });
       var removed = Object.keys(L.items).filter(function (k) { return L.items[k].deleted; });
@@ -943,7 +1067,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.10.1').then(function (m) {
+    import('./js/buddy.js?v=0.11.0').then(function (m) {
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {

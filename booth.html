@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.10.1">
+<link rel="stylesheet" href="css/yantrax.css?v=0.11.0">
 <style>
   html, body { height: 100%; } body { overflow: hidden; background: #07090d; color: #fff; }
   .booth { position: absolute; inset: 0; container-type: size; display: grid; grid-template-columns: 1fr minmax(260px, 30cqw); }
@@ -72,13 +72,13 @@
       <p class="privacy muted">Photos go straight from this laptop to your phone. Nothing is uploaded or kept: the photo is deleted after 2 minutes. Needs internet on both.</p>
     </aside>
   </div>
-  <script src="js/orient.js?v=0.10.1"></script>
-  <script src="js/core.js?v=0.10.1"></script>
+  <script src="js/orient.js?v=0.11.0"></script>
+  <script src="js/core.js?v=0.11.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.10.1"></script>
+  <script src="js/qr.js?v=0.11.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.10.1"></script>
-  <script src="js/remote.js?v=0.10.1"></script>
+  <script src="js/robotvoice.js?v=0.11.0"></script>
+  <script src="js/remote.js?v=0.11.0"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
@@ -94,7 +94,7 @@
     }
 
     /* YantraX */
-    import('./js/buddy.js?v=0.10.1').then(function (m) {
+    import('./js/buddy.js?v=0.11.0').then(function (m) {
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       return m.createBuddy($('headBox'));
     }).then(function (h) {

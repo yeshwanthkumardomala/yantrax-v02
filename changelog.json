@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "0.11.0",
+      "date": "2026-12-23",
+      "title": "Make a project from a PDF",
+      "items": [
+        {
+          "text": "Control Centre → Projects → Add from PDF: drop in a project report, poster or slides and YantraX fills in the name, tagline, about, how it works and parts from its headings — check them, then save",
+          "link": "admin.html#projects"
+        },
+        {
+          "text": "The PDF pages become slides: the kiosk shows them full screen as a presentation and YantraX explains each one. Edit what it says on every slide, or switch a project back to the normal card"
+        },
+        {
+          "text": "Presentation control: ← → (or Page Up / Page Down) and the phone's next / previous buttons move slide by slide, then on to the next project"
+        },
+        {
+          "text": "PDFs are read in this browser and never uploaded. Slides are kept on this laptop; Download changes (.zip) includes them so they can be published to the site"
+        },
+        {
+          "text": "Phone remote reconnects by itself after the phone sleeps and wakes up, or loses and regains internet, and keeps the phone screen awake while connected"
+        }
+      ]
+    },
+    {
       "version": "0.10.1",
       "date": "2026-12-23",
       "title": "Phone stays connected on every page",
