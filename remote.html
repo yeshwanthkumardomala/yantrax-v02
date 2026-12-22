@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Remote · YantraX</title>
+<meta name="description" content="Control YantraX from your phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.8.0">
+<style>
+  html, body { height: 100%; }
+  body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  .app { max-width: 560px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+  .rhead { position: sticky; top: 0; z-index: 10; background: rgba(7,9,13,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); padding: max(10px, env(safe-area-inset-top)) 16px 10px; display: flex; align-items: center; gap: 10px; }
+  .rhead .yx-logo { font-size: 1rem; }
+  .rhead .sub { font: 600 .7rem var(--mono); color: var(--muted); letter-spacing: .1em; }
+  .pill { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font: 600 .74rem var(--mono); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .pill.ok { color: var(--ok); border-color: rgba(34,197,94,.45); } .pill.ok i { background: var(--ok); box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+  .pill.warn { color: var(--warn); border-color: rgba(245,158,11,.45); } .pill.warn i { background: var(--warn); }
+  .pill.bad { color: var(--bad); border-color: rgba(239,68,68,.45); } .pill.bad i { background: var(--bad); }
+
+  .moodbar { margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; display: flex; align-items: center; gap: 12px;
+    background: color-mix(in srgb, var(--mood, #f4a184) 22%, var(--panel)); border: 1px solid color-mix(in srgb, var(--mood, #f4a184) 45%, var(--line)); transition: background .4s, border-color .4s; }
+  .moodbar .dot { width: 34px; height: 34px; border-radius: 50%; background: var(--mood, #f4a184); flex: none; box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); position: relative; }
+  .moodbar .dot.talk::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--mood, #f4a184); animation: ping 1s infinite; }
+  @keyframes ping { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+  .moodbar b { display: block; font-size: 1rem; }
+  .moodbar small { color: var(--muted); font: .74rem var(--mono); }
+
+  main { flex: 1; padding: 6px 16px calc(96px + env(safe-area-inset-bottom)); }
+  .tab { display: none; } .tab.on { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  h2.sec { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; margin: 20px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .grid.two { grid-template-columns: 1fr 1fr; }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .tbtn { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text);
+    font: 600 .86rem var(--font); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; line-height: 1.15; touch-action: manipulation; }
+  .tbtn:active { transform: scale(.97); background: var(--panel-2); }
+  .tbtn.on { border-color: var(--accent); color: var(--accent); background: rgba(255,122,26,.08); }
+  .tbtn.primary { background: var(--accent); border-color: var(--accent); color: #1a0d00; }
+  .tbtn svg { width: 18px; height: 18px; flex: none; }
+  .tbtn small { display: block; font: 600 .66rem var(--mono); color: var(--muted); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .seg button { min-height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font: 600 .86rem var(--font); }
+  .seg button.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .projlist { display: grid; gap: 8px; }
+  .projlist .tbtn { justify-content: flex-start; text-align: left; }
+  .projlist .tbtn b { width: 26px; height: 26px; border-radius: 8px; background: var(--panel-2); display: grid; place-items: center; font: 700 .8rem var(--mono); flex: none; }
+  .projlist .tbtn.on b { background: var(--accent); color: #1a0d00; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips .tbtn { min-height: 38px; padding: 6px 12px; font-size: .8rem; border-radius: 999px; }
+
+  /* Speak */
+  .ptt { width: 168px; height: 168px; border-radius: 50%; margin: 18px auto 8px; display: grid; place-items: center; text-align: center; border: 0;
+    background: radial-gradient(circle at 35% 30%, #ffb36b, var(--accent) 60%, #c2530a); color: #1a0d00; font: 700 1rem var(--font);
+    box-shadow: 0 12px 30px rgba(255,122,26,.3), inset 0 -6px 0 rgba(0,0,0,.15); touch-action: none; user-select: none; -webkit-user-select: none; position: relative; }
+  .ptt svg { width: 38px; height: 38px; display: block; margin: 0 auto 6px; }
+  .ptt.on { transform: scale(.96); box-shadow: 0 0 0 calc(6px + var(--lvl, 0) * 26px) rgba(255,122,26,.25), inset 0 -6px 0 rgba(0,0,0,.15); }
+  .ptthint { text-align: center; color: var(--muted); font-size: .84rem; }
+  textarea.say { width: 100%; min-height: 84px; resize: vertical; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text); padding: 12px; font: 1rem var(--font); }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .row .tbtn { flex: 1; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .phr { display: grid; gap: 6px; }
+  .phr .item { display: flex; gap: 6px; }
+  .phr .item .tbtn:first-child { flex: 1; justify-content: flex-start; text-align: left; }
+  .phr .item .tbtn:last-child { width: 46px; flex: none; color: var(--muted); }
+
+  /* Drive */
+  .drivewrap { display: grid; place-items: center; margin-top: 8px; }
+  .joy { width: min(78vw, 280px); aspect-ratio: 1; border-radius: 50%; position: relative; touch-action: none; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(circle, var(--panel-2) 0 34%, var(--panel) 35% 100%); border: 1px solid var(--line-2); }
+  .joy::before, .joy::after { content: ''; position: absolute; background: var(--line); }
+  .joy::before { left: 50%; top: 10%; bottom: 10%; width: 1px; } .joy::after { top: 50%; left: 10%; right: 10%; height: 1px; }
+  .knob { position: absolute; left: 50%; top: 50%; width: 32%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); z-index: 1;
+    background: radial-gradient(circle at 35% 30%, #ffb36b, var(--accent) 65%); box-shadow: 0 8px 20px rgba(0,0,0,.4); transition: transform .12s; }
+  .joy.active .knob { transition: none; }
+  .stop { width: 100%; min-height: 64px; margin-top: 16px; border-radius: 16px; border: 0; background: var(--bad); color: #fff; font: 700 1.2rem var(--font); letter-spacing: .06em; }
+  .stop:active { transform: scale(.98); }
+  .wheels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .meter { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font: .78rem var(--mono); color: var(--muted); }
+  .meter b { color: var(--text); font-size: 1rem; }
+  .sonar3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .sonar3 div { text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px; font: .74rem var(--mono); color: var(--muted); }
+  .sonar3 div b { display: block; color: var(--text); font-size: .95rem; }
+  .sonar3 div.near { border-color: var(--bad); } .sonar3 div.near b { color: var(--bad); }
+
+  /* Camera */
+  .camv { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; border: 1px solid var(--line); object-fit: cover; }
+
+  /* Bottom tabs */
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(7,9,13,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); padding: 6px 8px max(8px, env(safe-area-inset-bottom)); }
+  .tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font: 600 .72rem var(--font); padding: 6px 4px; border-radius: 10px; display: grid; justify-items: center; gap: 3px; }
+  .tabs button svg { width: 22px; height: 22px; }
+  .tabs button.on { color: var(--accent); background: rgba(255,122,26,.08); }
+
+  /* Pairing */
+  .pair { padding: 32px 20px; max-width: 420px; margin: 0 auto; text-align: center; }
+  .pair h1 { font-size: 1.6rem; margin: 18px 0 8px; }
+  .pair p { color: var(--muted); }
+  .pair input { width: 100%; text-align: center; font: 700 1.5rem var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 14px; border-radius: 14px;
+    border: 1px solid var(--line-2); background: var(--panel); color: var(--text); margin: 18px 0 10px; }
+  .pair .err { color: var(--bad); min-height: 1.4em; font-size: .9rem; }
+  .note { position: fixed; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 20; max-width: min(92vw, 520px);
+    background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 14px; font-size: .86rem; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+  .note.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body data-page="remote" data-keys="own">
+  <!-- Pairing -->
+  <section class="pair" id="pairView" hidden>
+    <a class="yx-logo" href="index.html" style="font-size:1.2rem">YANTRA<span>X</span></a>
+    <h1>Phone remote</h1>
+    <p>Scan the QR code in <b>Control Centre → Phone remote</b> on the YantraX laptop, or type the code shown there.</p>
+    <input id="codeIn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123-4567" maxlength="11" aria-label="Pairing code">
+    <div class="err" id="pairErr"></div>
+    <button class="tbtn primary" id="pairBtn" type="button" style="width:100%;min-height:52px;font-size:1rem">Connect</button>
+  </section>
+
+  <!-- Remote -->
+  <div class="app" id="appView" hidden>
+    <header class="rhead">
+      <a class="yx-logo" href="index.html" aria-label="YantraX">YANTRA<span>X</span></a>
+      <span class="sub">REMOTE</span>
+      <span class="pill warn" id="pill"><i></i><span>Connecting…</span></span>
+    </header>
+    <div class="moodbar" id="moodbar">
+      <span class="dot" id="moodDot"></span>
+      <div><b id="moodName">—</b><small id="moodSub">Waiting for YantraX…</small></div>
+      <button class="tbtn" id="hushBtn" type="button" style="margin-left:auto;min-height:38px;padding:6px 12px" title="Stop speaking">Hush</button>
+    </div>
+
+    <main>
+      <!-- Control -->
+      <section class="tab on" id="t-control">
+        <h2 class="sec">Laptop screen</h2>
+        <div class="seg" id="pageSeg">
+          <button type="button" data-page="home">Home</button>
+          <button type="button" data-page="projects">Projects</button>
+          <button type="button" data-page="kiosk">Kiosk</button>
+        </div>
+
+        <div id="showBox">
+          <h2 class="sec">Show <span id="kState" style="text-transform:none;letter-spacing:0;font-family:var(--mono)"></span></h2>
+          <div class="grid four">
+            <button class="tbtn" data-show="prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="tbtn" data-show="pause" type="button" aria-label="Play or pause" id="playBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="tbtn" data-show="next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button class="tbtn" data-show="explain" type="button">Explain</button>
+          </div>
+          <div class="projlist" id="projList" style="margin-top:8px"></div>
+        </div>
+
+        <h2 class="sec">Mode</h2>
+        <div class="grid four">
+          <button class="tbtn" data-mode="explain" type="button">Explain</button>
+          <button class="tbtn" data-mode="idle" type="button">Idle</button>
+          <button class="tbtn" data-mode="naughty" type="button">Naughty</button>
+          <button class="tbtn" data-mode="sleep" type="button">Sleep</button>
+        </div>
+        <h2 class="sec">Expressions</h2>
+        <div class="chips" id="moodChips"></div>
+        <h2 class="sec">Antics</h2>
+        <div class="chips" id="anticChips"></div>
+        <p class="muted" id="noFace" style="font-size:.86rem" hidden>The Projects screen has no face. Switch to Home or Kiosk to control expressions.</p>
+      </section>
+
+      <!-- Speak -->
+      <section class="tab" id="t-speak">
+        <h2 class="sec">Voice</h2>
+        <div class="chips" id="styleChips"></div>
+        <div style="margin-top:12px"><label class="muted" for="amount" style="font-size:.84rem">Robot effect <b id="amountOut"></b></label><input type="range" id="amount" min="0" max="1" step="0.05"></div>
+
+        <button class="ptt" id="ptt" type="button" aria-label="Hold to talk through YantraX">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Hold to talk</span>
+        </button>
+        <p class="ptthint" id="pttHint">Hold the button and speak — YantraX says it in a robot voice.</p>
+
+        <h2 class="sec">Type or dictate</h2>
+        <textarea class="say" id="sayText" placeholder="Type what YantraX should say…" maxlength="400"></textarea>
+        <div class="row">
+          <button class="tbtn" id="dictBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg>Dictate</button>
+          <button class="tbtn primary" id="sayBtn" type="button">Say it</button>
+        </div>
+
+        <h2 class="sec">Quick phrases</h2>
+        <div class="phr" id="phrases"></div>
+        <div class="row"><button class="tbtn" id="addPhrase" type="button">+ Add the text above as a phrase</button></div>
+      </section>
+
+      <!-- Drive -->
+      <section class="tab" id="t-drive">
+        <p class="muted" id="motorNote" style="font-size:.86rem;margin-top:14px"></p>
+        <div class="drivewrap"><div class="joy" id="joy"><div class="knob" id="knob"></div></div></div>
+        <div style="margin-top:14px"><label class="muted" for="speed" style="font-size:.84rem">Speed <b id="speedOut"></b></label><input type="range" id="speed" min="10" max="100" step="5" value="50"></div>
+        <div class="grid four" style="margin-top:10px">
+          <button class="tbtn" data-turn="-90" type="button">⟲ 90°</button>
+          <button class="tbtn" data-turn="-45" type="button">⟲ 45°</button>
+          <button class="tbtn" data-turn="45" type="button">45° ⟳</button>
+          <button class="tbtn" data-turn="90" type="button">90° ⟳</button>
+        </div>
+        <button class="stop" id="stopBtn" type="button">STOP</button>
+        <div class="wheels">
+          <div class="meter">Left wheel<br><b id="wl">0%</b></div>
+          <div class="meter">Right wheel<br><b id="wr">0%</b></div>
+        </div>
+        <h2 class="sec">Obstacles</h2>
+        <div class="sonar3" id="sonar3"><div><small>Left</small><b>—</b></div><div><small>Front</small><b>—</b></div><div><small>Right</small><b>—</b></div></div>
+      </section>
+
+      <!-- Camera -->
+      <section class="tab" id="t-cam">
+        <h2 class="sec">YantraX's camera</h2>
+        <video class="camv" id="camv" playsinline autoplay muted></video>
+        <div class="row"><button class="tbtn primary" id="camBtn" type="button">Show camera</button></div>
+        <p class="muted" style="font-size:.84rem;margin-top:10px">Live view from the laptop's webcam. Nothing is recorded.</p>
+      </section>
+    </main>
+
+    <nav class="tabs" aria-label="Remote sections"><div class="in">
+      <button class="on" data-tab="control" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Control</button>
+      <button data-tab="speak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speak</button>
+      <button data-tab="drive" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>Drive</button>
+      <button data-tab="cam" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Camera</button>
+    </div></nav>
+  </div>
+  <div class="note" id="note" role="status"></div>
+
+  <script src="js/core.js?v=0.8.0"></script>
+  <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
+  <script>
+  (function () {
+    var $ = function (s) { return document.getElementById(s); };
+    var PREFIX = 'yantrax-v02-';
+    var STYLES = [['robot', 'Robot'], ['deep', 'Deep robot'], ['tiny', 'Tiny bot'], ['radio', 'Radio'], ['normal', 'Normal']];
+    var store = { get: function (k, d) { try { var v = localStorage.getItem('yxr-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                  set: function (k, v) { try { localStorage.setItem('yxr-' + k, JSON.stringify(v)); } catch (e) {} } };
+
+    var code = null, peer = null, conn = null, connected = false, stopping = false, reconnectT = null, lastPong = 0;
+    var state = {}, welcome = null, style = store.get('style', 'robot'), amount = store.get('amount', 0.8);
+
+    function note(t, ms) { var n = $('note'); n.textContent = t; n.classList.add('show'); clearTimeout(note.t); note.t = setTimeout(function () { n.classList.remove('show'); }, ms || 3200); }
+    function pill(cls, txt) { var p = $('pill'); p.className = 'pill ' + cls; p.querySelector('span').textContent = txt; }
+    function parseCode(s) {
+      var m = /^\s*([A-Za-z2-9]{6})[-\s]?(\d{4})\s*$/.exec(String(s || ''));
+      return m ? { id: m[1].toUpperCase(), key: m[2] } : null;
+    }
+    function deviceName() {
+      var u = navigator.userAgent;
+      return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android phone' : 'Browser';
+    }
+
+    /* ---------- pairing ---------- */
+    function showPair(err) {
+      $('appView').hidden = true; $('pairView').hidden = false;
+      $('pairErr').textContent = err || '';
+      if (code) $('codeIn').value = code.id + '-' + code.key;
+    }
+    function showApp() { $('pairView').hidden = true; $('appView').hidden = false; }
+    $('pairBtn').addEventListener('click', function () {
+      var c = parseCode($('codeIn').value);
+      if (!c) { $('pairErr').textContent = 'The code looks like ABC123-4567'; return; }
+      code = c; store.set('code', c);
+      history.replaceState(null, '', '#' + c.id + '-' + c.key);
+      start();
+    });
+    $('codeIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pairBtn').click(); });
+
+    /* ---------- link ---------- */
+    function start() {
+      showApp();
+      stopping = false;
+      pill('warn', 'Connecting…');
+      if (peer && !peer.destroyed) { connect(); return; }
+      var o = { debug: 0 }, x = window.YX_PEER_OPTS; if (x) for (var k in x) o[k] = x[k];
+      peer = new Peer(o);
+      peer.on('open', connect);
+      peer.on('call', onCamCall);
+      peer.on('disconnected', function () { if (!stopping) setTimeout(function () { try { peer.reconnect(); } catch (e) {} }, 1500); });
+      peer.on('error', function (e) {
+        if (e.type === 'peer-unavailable') { pill('warn', 'Laptop not ready'); $('moodSub').textContent = 'Open Home, Projects or Kiosk on the YantraX laptop'; later(4000); }
+        else if (/network|server-error|socket-error|socket-closed/.test(e.type)) { pill('bad', 'No internet'); later(4000); }
+        else if (e.type === 'browser-incompatible') { showPair('This browser can\'t make the connection. Use Chrome or Safari.'); }
+      });
+    }
+    function later(ms) { clearTimeout(reconnectT); reconnectT = setTimeout(function () { if (!stopping) { if (peer && peer.disconnected) { try { peer.reconnect(); } catch (e) {} } connect(); } }, ms); }
+    function connect() {
+      if (!peer || peer.disconnected || stopping) return;
+      if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+      var c = peer.connect(PREFIX + code.id.toLowerCase(), { reliable: true });
+      conn = c;
+      c.on('open', function () { c.send({ t: 'hello', key: code.key, name: deviceName() }); });
+      c.on('data', function (m) { if (c === conn) onMsg(m); });
+      c.on('close', function () {
+        if (c !== conn) return;
+        connected = false; conn = null; dropVoice();
+        if (!stopping) { pill('warn', 'Reconnecting…'); later(2000); }
+      });
+      c.on('error', function () {});
+    }
+    function send(m) { if (conn && conn.open && connected) { try { conn.send(m); } catch (e) {} return true; } return false; }
+
+    function onMsg(m) {
+      if (!m || typeof m !== 'object') return;
+      if (m.t === 'denied') { stopping = true; connected = false; showPair(m.why || 'Wrong code'); return; }
+      if (m.t === 'bye') { connected = false; note(m.why || 'Disconnected', 5000); if (/took control|code changed/i.test(m.why || '')) { stopping = true; showPair(m.why); } return; }
+      if (m.t === 'welcome') { connected = true; welcome = m; lastPong = Date.now(); pill('ok', 'Connected'); buildWelcome(); wake(); return; }
+      if (m.t === 'state') { state = m; render(); return; }
+      if (m.t === 'pong') { lastPong = Date.now(); var ms = Date.now() - m.at; pill('ok', 'Connected · ' + ms + ' ms'); return; }
+      if (m.t === 'note') { note(m.text, 5000); return; }
+      if (m.t === 'said') { return; }
+    }
+    setInterval(function () {
+      if (!connected) return;
+      send({ t: 'ping', at: Date.now() });
+      if (Date.now() - lastPong > 7000) { pill('warn', 'Weak connection…'); }
+    }, 2000);
+
+    /* ---------- screen wake lock while connected ---------- */
+    var lock = null;
+    function wake() { if (navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {}); }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { if (connected) wake(); else if (code && !stopping) later(200); }
+      else { joyEnd(); pttEnd(); }
+    });
+
+    /* ---------- UI: welcome + state ---------- */
+    var LABELS = {};
+    function buildWelcome() {
+      var w = welcome || {};
+      LABELS = {}; (w.moods || []).forEach(function (x) { LABELS[x[0]] = x[1]; });
+      $('moodChips').innerHTML = (w.moods || []).map(function (x) { return '<button class="tbtn" type="button" data-mood="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
+      $('anticChips').innerHTML = (w.antics || []).map(function (x) { return '<button class="tbtn" type="button" data-antic="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
+      $('projList').innerHTML = (w.projects || []).map(function (n, i) { return '<button class="tbtn" type="button" data-proj="' + i + '"><b>' + (i + 1) + '</b>' + YX.esc(n) + '</button>'; }).join('');
+      if (w.style && !store.get('styleSet', false)) { style = w.style; amount = w.amount != null ? w.amount : amount; }
+      buildStyles();
+      render();
+    }
+    function render() {
+      var s = state || {};
+      document.querySelectorAll('#pageSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.page === s.page); });
+      var hasFace = s.page !== 'projects';
+      $('noFace').hidden = hasFace; $('moodChips').parentElement && ($('moodChips').hidden = !hasFace); $('anticChips').hidden = !hasFace;
+      if (s.colour) document.documentElement.style.setProperty('--mood', s.colour);
+      $('moodName').textContent = hasFace ? (LABELS[s.mood] || s.mood || '—') : 'Projects screen';
+      var bits = [];
+      if (s.brain) bits.push(s.brain);
+      if (s.page) bits.push('on ' + s.page);
+      if (s.sound === false) bits.push('sound blocked — tap the laptop');
+      $('moodSub').textContent = bits.join(' · ') || 'Connected';
+      $('moodDot').classList.toggle('talk', !!s.talking);
+      var k = s.kiosk || {};
+      document.querySelectorAll('#projList .tbtn').forEach(function (b) { b.classList.toggle('on', +b.dataset.proj === k.project); });
+      $('kState').textContent = s.page === 'kiosk' ? (k.started === false ? '· tap a project to start' : '· ' + (k.mode || '')) : '';
+      $('playBtn').innerHTML = k.mode === 'auto' ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      $('playBtn').disabled = s.page === 'home';
+      // drive
+      var mo = s.motors || {};
+      $('motorNote').textContent = mo.status === 'connected' ? 'Motors connected. Hold the joystick to drive; let go to stop.'
+        : mo.status === 'simulated' ? 'Motor simulator (no real motors). Driving shows on the wheel meters.'
+        : 'Motors aren\'t connected yet. Turn on the motor simulator in Control Centre to try it.';
+      $('wl').textContent = (mo.left || 0) + '%'; $('wr').textContent = (mo.right || 0) + '%';
+      if (mo.blocked) $('motorNote').textContent = 'Obstacle ahead — forward driving is blocked.';
+      var d = (s.hw && s.hw.d) || null, cells = document.querySelectorAll('#sonar3 div');
+      cells.forEach(function (c, i) { var v = d ? d[i] : null; c.querySelector('b').textContent = v == null ? '—' : v > 0 ? v + ' cm' : v === 0 ? 'clear' : 'missing'; c.classList.toggle('near', v > 0 && v < 40); });
+      $('camBtn').textContent = s.cam ? 'Hide camera' : 'Show camera';
+    }
+
+    /* ---------- tabs ---------- */
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.id === 't-' + b.dataset.tab); });
+        if (b.dataset.tab !== 'drive') joyEnd();
+        window.scrollTo(0, 0);
+      });
+    });
+
+    /* ---------- control ---------- */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.page && b.closest('#pageSeg')) send({ t: 'nav', v: b.dataset.page });
+      else if (b.dataset.show) send({ t: 'show', v: b.dataset.show });
+      else if (b.dataset.proj != null) send({ t: 'show', v: 'project', n: +b.dataset.proj });
+      else if (b.dataset.mode) send({ t: 'mode', v: b.dataset.mode });
+      else if (b.dataset.mood) send({ t: 'mood', v: b.dataset.mood });
+      else if (b.dataset.antic) send({ t: 'antic', v: b.dataset.antic });
+      else if (b.dataset.turn) { if (!send({ t: 'turn', deg: +b.dataset.turn })) note('Not connected'); }
+      else return;
+      if (navigator.vibrate) navigator.vibrate(10);
+    });
+    $('hushBtn').addEventListener('click', function () { send({ t: 'hush' }); });
+
+    /* ---------- speak: styles ---------- */
+    function buildStyles() {
+      $('styleChips').innerHTML = STYLES.map(function (x) { return '<button class="tbtn' + (x[0] === style ? ' on' : '') + '" type="button" data-style="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+      $('amount').value = amount; $('amountOut').textContent = Math.round(amount * 100) + '%';
+    }
+    $('styleChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-style]'); if (!b) return;
+      style = b.dataset.style; store.set('style', style); store.set('styleSet', true);
+      buildStyles(); send({ t: 'style', style: style });
+    });
+    $('amount').addEventListener('input', function () {
+      amount = +this.value; store.set('amount', amount); store.set('styleSet', true);
+      $('amountOut').textContent = Math.round(amount * 100) + '%';
+      send({ t: 'style', amount: amount });
+    });
+
+    /* ---------- speak: typed / dictated ---------- */
+    function sayText(t) {
+      t = String(t || '').trim(); if (!t) return;
+      if (!send({ t: 'say', text: t, style: style })) note('Not connected to YantraX');
+      else note('YantraX: “' + t.slice(0, 60) + (t.length > 60 ? '…' : '') + '”', 2200);
+    }
+    $('sayBtn').addEventListener('click', function () { sayText($('sayText').value); });
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+    if (!Rec) $('dictBtn').hidden = true;
+    $('dictBtn').addEventListener('click', function () {
+      if (rec) { rec.stop(); return; }
+      rec = new Rec(); rec.lang = 'en-IN'; rec.interimResults = true; rec.continuous = false;
+      var base = $('sayText').value ? $('sayText').value.trim() + ' ' : '';
+      rec.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; $('sayText').value = base + t; };
+      rec.onend = function () { rec = null; $('dictBtn').classList.remove('on'); };
+      rec.onerror = function (ev) { if (ev.error === 'not-allowed') note('Microphone blocked — allow it for this site'); };
+      $('dictBtn').classList.add('on'); rec.start();
+    });
+
+    var DEFAULT_PHRASES = ['Welcome to our project showcase!', 'Please come closer, I don\'t bite!', 'Scan the QR code to read more on your phone.', 'Thank you for visiting!', 'Can I show you our projects?'];
+    function phrases() { return store.get('phrases', DEFAULT_PHRASES); }
+    function renderPhrases() {
+      $('phrases').innerHTML = phrases().map(function (p, i) { return '<div class="item"><button class="tbtn" type="button" data-say="' + i + '">' + YX.esc(p) + '</button><button class="tbtn" type="button" data-del="' + i + '" aria-label="Remove">✕</button></div>'; }).join('');
+    }
+    $('phrases').addEventListener('click', function (e) {
+      var s = e.target.closest('[data-say]'), d = e.target.closest('[data-del]');
+      if (s) sayText(phrases()[+s.dataset.say]);
+      if (d) { var l = phrases().slice(); l.splice(+d.dataset.del, 1); store.set('phrases', l); renderPhrases(); }
+    });
+    $('addPhrase').addEventListener('click', function () {
+      var t = $('sayText').value.trim(); if (!t) { note('Type a phrase first'); return; }
+      var l = phrases().slice(); l.push(t.slice(0, 200)); store.set('phrases', l); renderPhrases(); $('sayText').value = '';
+    });
+    renderPhrases();
+
+    /* ---------- speak: live push-to-talk ---------- */
+    var mic = null, voiceCall = null, holding = false, meterRaf = 0;
+    function getMic() {
+      if (mic) return Promise.resolve(mic);
+      return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
+        mic = s; s.getAudioTracks().forEach(function (t) { t.enabled = false; });
+        startMeter(s);
+        return s;
+      });
+    }
+    function ensureCall() {
+      if (voiceCall && voiceCall.open !== false && !voiceCall._closed) return;
+      voiceCall = peer.call(PREFIX + code.id.toLowerCase(), mic, { metadata: { kind: 'voice', key: code.key } });
+      voiceCall.on('close', function () { if (voiceCall) voiceCall._closed = true; });
+      voiceCall.on('error', function () { if (voiceCall) voiceCall._closed = true; });
+    }
+    function dropVoice() { if (voiceCall) { try { voiceCall.close(); } catch (e) {} voiceCall = null; } }
+    function pttStart(e) {
+      if (e) e.preventDefault();
+      if (!connected) { note('Not connected to YantraX'); return; }
+      holding = true; $('ptt').classList.add('on'); $('pttHint').textContent = 'Talking… let go to stop';
+      if (navigator.vibrate) navigator.vibrate(15);
+      getMic().then(function (s) {
+        if (!holding) return;
+        ensureCall();
+        s.getAudioTracks().forEach(function (t) { t.enabled = true; });
+        send({ t: 'ptt', on: true });
+      }).catch(function (err) {
+        holding = false; $('ptt').classList.remove('on');
+        $('pttHint').textContent = err && err.name === 'NotAllowedError' ? 'Microphone blocked — allow it in your browser settings for this site.' : 'Couldn\'t open the microphone.';
+      });
+    }
+    function pttEnd() {
+      if (!holding) return;
+      holding = false; $('ptt').classList.remove('on'); $('pttHint').textContent = 'Hold the button and speak — YantraX says it in a robot voice.';
+      if (mic) mic.getAudioTracks().forEach(function (t) { t.enabled = false; });
+      send({ t: 'ptt', on: false });
+    }
+    function startMeter(s) {
+      try {
+        var C = window.AudioContext || window.webkitAudioContext, ac = new C(), an = ac.createAnalyser(); an.fftSize = 256;
+        ac.createMediaStreamSource(s).connect(an);
+        var buf = new Uint8Array(an.fftSize);
+        (function loop() {
+          an.getByteTimeDomainData(buf); var m = 0;
+          for (var i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i] - 128));
+          $('ptt').style.setProperty('--lvl', holding ? Math.min(1, m / 60).toFixed(2) : 0);
+          meterRaf = requestAnimationFrame(loop);
+        })();
+      } catch (e) {}
+    }
+    var P = $('ptt');
+    P.addEventListener('pointerdown', function (e) { P.setPointerCapture && P.setPointerCapture(e.pointerId); pttStart(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { P.addEventListener(ev, pttEnd); });
+    P.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    /* ---------- drive ---------- */
+    var joy = $('joy'), knob = $('knob'), jv = { x: 0, y: 0 }, joyOn = false, driveT = null;
+    function speed() { return +$('speed').value / 100; }
+    $('speed').value = store.get('speed', 50); $('speedOut').textContent = $('speed').value + '%';
+    $('speed').addEventListener('input', function () { $('speedOut').textContent = this.value + '%'; store.set('speed', +this.value); });
+    function joyMove(e) {
+      var r = joy.getBoundingClientRect(), R = r.width / 2;
+      var dx = (e.clientX - r.left - R) / (R * 0.68), dy = (e.clientY - r.top - R) / (R * 0.68);
+      var len = Math.hypot(dx, dy); if (len > 1) { dx /= len; dy /= len; }
+      jv.x = Math.abs(dx) < 0.08 ? 0 : dx; jv.y = Math.abs(dy) < 0.08 ? 0 : -dy;
+      knob.style.transform = 'translate(calc(-50% + ' + (dx * R * 0.68) + 'px), calc(-50% + ' + (dy * R * 0.68) + 'px))';
+    }
+    function joyStart(e) {
+      if (!connected) { note('Not connected to YantraX'); return; }
+      e.preventDefault(); joyOn = true; joy.classList.add('active');
+      joy.setPointerCapture && joy.setPointerCapture(e.pointerId);
+      joyMove(e);
+      clearInterval(driveT);
+      driveT = setInterval(function () { send({ t: 'drive', x: +jv.x.toFixed(2), y: +jv.y.toFixed(2), s: speed() }); }, 100);   // heartbeat: stops on the laptop if this goes quiet
+    }
+    function joyEnd() {
+      if (!joyOn) return;
+      joyOn = false; joy.classList.remove('active'); clearInterval(driveT);
+      jv.x = jv.y = 0; knob.style.transform = 'translate(-50%, -50%)';
+      send({ t: 'stop' });
+    }
+    joy.addEventListener('pointerdown', joyStart);
+    joy.addEventListener('pointermove', function (e) { if (joyOn) joyMove(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { joy.addEventListener(ev, joyEnd); });
+    $('stopBtn').addEventListener('click', function () { joyEnd(); send({ t: 'stop' }); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); });
+    window.addEventListener('pagehide', function () { joyEnd(); send({ t: 'stop' }); });
+
+    /* ---------- camera ---------- */
+    function onCamCall(call) {
+      if ((call.metadata || {}).kind !== 'cam') { call.close(); return; }
+      call.answer();
+      call.on('stream', function (s) { $('camv').srcObject = s; $('camv').play().catch(function () {}); });
+      call.on('close', function () { $('camv').srcObject = null; });
+    }
+    $('camBtn').addEventListener('click', function () { send({ t: 'cam', on: !(state && state.cam) }); });
+
+    /* ---------- go ---------- */
+    code = parseCode(location.hash.slice(1)) || store.get('code', null);
+    if (code) { store.set('code', code); start(); } else showPair();
+  })();
+  </script>
+</body>
+</html>

@@ -12,6 +12,7 @@
    brain.set({ naughtyAfter, sleepAfter })
    brain.tilt(x, y, moved)   phone gyroscope: look at x,y (-1..1); moved=true counts as someone playing
    brain.nap() / wake()      fall asleep now (phone laid flat) / wake up
+   brain.naughty()           start the naughty antics now
    Body sensors (js/hardware.js, if loaded): ultrasonics count as people when no camera face is seen,
    bumps -> 'ouch', tipped over -> 'whoa'.
    brain.destroy() */
@@ -81,6 +82,7 @@
     };
     b.nap = function () { lastInput = lastSeen = now() - cfg.sleepAfter - 1; };
     b.wake = function () { input(); };
+    b.naughty = function () { lastInput = lastSeen = now() - cfg.naughtyAfter - 0.1; };
 
     b.poke = function () {
       input();

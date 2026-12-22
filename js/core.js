@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.7.0';
+  var VERSION = '0.8.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -30,7 +30,15 @@
     hwPresence: true,      // ultrasonics count as "someone is here" (works with or without camera)
     hwReact: true,         // bumps and tilts of the body make YantraX react
     hwRange: 120,          // cm: closer than this counts as a visitor
-    gyro: 'on'             // phones: tilt the phone to move YantraX
+    gyro: 'on',            // phones: tilt the phone to move YantraX
+    remote: 'on',          // let a paired phone control YantraX from this laptop
+    remoteId: '',          // pairing code (made on first use), e.g. K7Q2MX
+    remoteKey: '',         // pairing PIN, e.g. 4821
+    voiceStyle: 'robot',   // robot | deep | tiny | radio | normal
+    voiceAmount: 0.8,      // robot effect strength 0..1
+    driveMax: 60,          // % top speed for driving
+    driveStopCm: 25,       // stop driving forward when something is closer than this
+    motorSim: false        // drive a simulated robot until the Mega motor firmware is ready
   };
   var listeners = [];
   function read() {

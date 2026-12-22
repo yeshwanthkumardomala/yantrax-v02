@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.7.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.8.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -97,6 +97,16 @@
   .raw b { color: var(--text); font-weight: 600; }
   .bumpflash { animation: bump .7s ease; }
   @keyframes bump { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px rgba(239,68,68,.5); } }
+  /* Phone remote */
+  .rm { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .rm .qrbox { background: #fff; border-radius: 14px; padding: 12px; width: 220px; }
+  .rm .qrbox svg { display: block; width: 100%; height: auto; }
+  .rm .codebig { font: 700 1.35rem var(--mono); letter-spacing: .08em; text-align: center; margin-top: 10px; }
+  .rm h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin: 18px 0 10px; }
+  .rm h3:first-child { margin-top: 0; }
+  .rm .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rm .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @container (max-width: 860px) { .rm { grid-template-columns: 1fr; } .rm .row2 { grid-template-columns: 1fr; } }
   .linkish { background: none; border: 0; padding: 0; font: inherit; font-size: .84rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .hwlog { font: .76rem var(--mono); color: var(--muted); max-height: 120px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 10px; white-space: pre-wrap; }
   .wiring { width: 100%; font-size: .84rem; border-collapse: collapse; margin-top: 8px; }
@@ -278,6 +288,46 @@
       </div>
     </section>
 
+    <!-- Phone remote -->
+    <section class="card" style="margin-top:16px" aria-labelledby="rmH" id="remote">
+      <h2 id="rmH">Phone remote <span id="rmBadge"><span class="badge">—</span></span></h2>
+      <p class="muted" style="margin:-4px 0 16px;font-size:.9rem">Control YantraX from your phone: expressions, the tour, speaking through it in a robot voice, driving and the camera. Needs internet on the laptop and the phone.</p>
+      <div class="rm">
+        <div>
+          <div class="qrbox" id="rmQr"></div>
+          <div class="codebig" id="rmCode">—</div>
+          <p class="muted" style="font-size:.8rem;text-align:center;margin-top:6px">Scan with your phone camera, or open <b id="rmShort"></b> and type the code.</p>
+          <div class="btnrow" style="margin-top:10px;justify-content:center">
+            <button class="btn sm" id="rmNew" type="button">New code</button>
+            <a class="btn sm" id="rmOpen" href="remote.html" target="_blank" rel="noopener">Open remote here</a>
+          </div>
+        </div>
+        <div>
+          <h3>Status</h3>
+          <dl class="kv" id="rmInfo"></dl>
+          <div class="btnrow" style="margin-top:12px"><button class="btn" id="rmKick" type="button" disabled>Disconnect phone</button></div>
+          <p class="muted" style="font-size:.84rem;margin-top:10px">Tip: on the event laptop open <b>Kiosk</b> and tap <b>Start</b> once. The phone then runs the whole show without anyone touching the laptop. Browsers block sound until the laptop screen has been tapped once.</p>
+
+          <h3>Settings</h3>
+          <label class="choice"><input type="checkbox" id="rmOn"><span>Allow a phone to control YantraX<small>Only a phone with this code can connect. A new code disconnects the current phone.</small></span></label>
+          <div class="row2" style="margin-top:10px">
+            <div class="field"><label for="rmStyle">Robot voice</label>
+              <select id="rmStyle"><option value="robot">Robot</option><option value="deep">Deep robot</option><option value="tiny">Tiny bot</option><option value="radio">Radio</option><option value="normal">Normal (no effect)</option></select></div>
+            <div class="field"><label for="rmAmount">Effect strength <b id="rmAmountOut"></b></label><input type="range" id="rmAmount" min="0" max="1" step="0.05"></div>
+          </div>
+          <div class="btnrow" style="margin-top:8px"><button class="btn sm" id="rmTestVoice" type="button">Test robot voice here</button></div>
+
+          <h3>Driving</h3>
+          <div class="row2">
+            <div class="field"><label for="rmMax">Top speed <b id="rmMaxOut"></b></label><input type="range" id="rmMax" min="20" max="100" step="5"></div>
+            <div class="field"><label for="rmStop">Stop when something is closer than</label>
+              <select id="rmStop"><option value="15">15 cm</option><option value="25">25 cm</option><option value="40">40 cm</option><option value="60">60 cm</option></select></div>
+          </div>
+          <label class="choice" style="margin-top:10px"><input type="checkbox" id="rmSim"><span>Motor simulator<small>Try driving from the phone before the Mega and motors are connected. Nothing moves; the phone shows the wheel speeds.</small></span></label>
+        </div>
+      </div>
+    </section>
+
     <!-- Body sensors (Arduino) -->
     <section class="card" style="margin-top:16px" aria-labelledby="hwH" id="hardware">
       <h2 id="hwH">Body sensors <span class="badge" id="hwBadge">—</span></h2>
@@ -405,12 +455,16 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.7.0"></script>
-  <script src="js/core.js?v=0.7.0"></script>
-  <script src="js/presence.js?v=0.7.0"></script>
-  <script src="js/stk500.js?v=0.7.0"></script>
-  <script src="js/hardware.js?v=0.7.0"></script>
-  <script src="js/brain.js?v=0.7.0"></script>
+  <script src="js/orient.js?v=0.8.0"></script>
+  <script src="js/core.js?v=0.8.0"></script>
+  <script src="js/presence.js?v=0.8.0"></script>
+  <script src="js/vendor/qrcode.js?v=1.4.4"></script>
+  <script src="js/qr.js?v=0.8.0"></script>
+  <script src="js/robotvoice.js?v=0.8.0"></script>
+  <script src="js/remote.js?v=0.8.0"></script>
+  <script src="js/stk500.js?v=0.8.0"></script>
+  <script src="js/hardware.js?v=0.8.0"></script>
+  <script src="js/brain.js?v=0.8.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -553,7 +607,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.7.0').then(function (m) {
+    import('./js/buddy.js?v=0.8.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
         return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k][0] + '"><i></i>' + LABEL[k] + '</button>';
@@ -810,6 +864,59 @@
 
     render();
     if (H.supported && S.get('hwAuto') !== false) H.start();
+  })();
+  </script>
+  <script>
+  /* ---------- Phone remote ---------- */
+  (function () {
+    var $ = function (s) { return document.getElementById(s); };
+    var S = YX.settings, esc = YX.esc;
+    var PAGE = { home: 'Home', projects: 'Projects', kiosk: 'Kiosk' };
+    function drawCode() {
+      var c = YXRemote.code(), url = YXRemote.url();
+      $('rmQr').innerHTML = YXQR.svg(url, { label: 'QR code to pair a phone with YantraX', margin: 1 });
+      $('rmCode').textContent = c.text;
+      $('rmShort').textContent = YXQR.shortUrl(YX.siteBase()) + '/remote.html';
+      $('rmOpen').href = url;
+    }
+    function renderStatus(st) {
+      var on = S.get('remote') !== 'off';
+      var b;
+      if (!on) b = '<span class="badge">Off</span>';
+      else if (st.phone) b = '<span class="badge ok">Phone connected</span>';
+      else if (st.host === 'ready') b = '<span class="badge ok">Ready</span>';
+      else if (st.host === 'offline') b = '<span class="badge bad">No internet</span>';
+      else b = '<span class="badge warn">Open YantraX screen</span>';
+      $('rmBadge').innerHTML = b;
+      var host = !on ? 'Remote is off'
+        : st.host === 'ready' ? '<span class="badge ok">Ready</span> on ' + (PAGE[st.page] || st.page)
+        : st.host === 'busy' ? '<span class="badge warn">Two YantraX tabs open</span> close one of them'
+        : st.host === 'offline' ? '<span class="badge bad">Can\'t reach the link service</span> check the internet'
+        : '<span class="badge warn">Not open</span> open Home or Kiosk on this laptop';
+      var since = st.since ? new Date(st.since).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      $('rmInfo').innerHTML = '<dt>YantraX screen</dt><dd>' + host + '</dd>' +
+        '<dt>Phone</dt><dd>' + (st.phone ? '<span class="badge ok">' + esc(st.phone) + '</span> since ' + since : 'Not connected') + '</dd>';
+      $('rmKick').disabled = !st.phone;
+    }
+    drawCode();
+    YXRemote.onStatus(renderStatus);
+    S.onChange(function (k) { if (k === 'remoteId' || k === 'remoteKey' || k === null) drawCode(); if (k === 'remote' || k === null) renderStatus(YXRemote.status()); });
+    $('rmNew').addEventListener('click', function () { YXRemote.newCode(); drawCode(); YX.toast('New code — the old phone is disconnected'); });
+    $('rmKick').addEventListener('click', function () { YXRemote.kick(); YX.toast('Phone disconnected'); });
+
+    $('rmOn').checked = S.get('remote') !== 'off';
+    $('rmOn').addEventListener('change', function () { S.set('remote', this.checked ? 'on' : 'off'); });
+    $('rmStyle').value = S.get('voiceStyle') || 'robot';
+    $('rmStyle').addEventListener('change', function () { S.set('voiceStyle', this.value); });
+    $('rmAmount').value = S.get('voiceAmount'); $('rmAmountOut').textContent = Math.round(S.get('voiceAmount') * 100) + '%';
+    $('rmAmount').addEventListener('input', function () { S.set('voiceAmount', +this.value); $('rmAmountOut').textContent = Math.round(this.value * 100) + '%'; });
+    $('rmTestVoice').addEventListener('click', function () { YXVoice.say('Hello! I am YantraX. This is my robot voice.', { style: S.get('voiceStyle') }); });
+    $('rmMax').value = S.get('driveMax'); $('rmMaxOut').textContent = S.get('driveMax') + '%';
+    $('rmMax').addEventListener('input', function () { S.set('driveMax', +this.value); $('rmMaxOut').textContent = this.value + '%'; });
+    $('rmStop').value = String(S.get('driveStopCm'));
+    $('rmStop').addEventListener('change', function () { S.set('driveStopCm', +this.value); });
+    $('rmSim').checked = !!S.get('motorSim');
+    $('rmSim').addEventListener('change', function () { S.set('motorSim', this.checked); });
   })();
   </script>
 </body>

@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "0.8.0",
+      "date": "2026-12-22",
+      "title": "Phone remote",
+      "items": [
+        {
+          "text": "Pair a phone from Control Centre → Phone remote (QR + code) and control YantraX from it",
+          "link": "admin.html#remote"
+        },
+        {
+          "text": "Control: laptop screen (Home / Projects / Kiosk), the kiosk tour, any project, expressions, antics and modes"
+        },
+        {
+          "text": "Speak: type, dictate or hold-to-talk — your voice comes out of YantraX as a robot voice (Robot, Deep robot, Tiny bot, Radio) and its mouth moves with it; quick phrases"
+        },
+        {
+          "text": "Drive: joystick, speed, turn 45°/90°, STOP; motors stop if the phone goes quiet for 0.4 s or an obstacle is ahead; motor simulator until the Mega is connected"
+        },
+        {
+          "text": "Camera: watch YantraX's webcam live on the phone"
+        }
+      ]
+    },
+    {
       "version": "0.7.0",
       "date": "2026-12-22",
       "title": "Body sensors and phone tilt",

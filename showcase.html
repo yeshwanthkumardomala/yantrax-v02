@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.7.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.8.0">
 <style>
   .view { display: none; }
   .view.on { display: block; animation: fade .3s ease; }
@@ -132,10 +132,14 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.7.0"></script>
-  <script src="js/core.js?v=0.7.0"></script>
+  <script src="js/orient.js?v=0.8.0"></script>
+  <script src="js/core.js?v=0.8.0"></script>
+  <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
+  <script src="js/robotvoice.js?v=0.8.0"></script>
+  <script src="js/motors.js?v=0.8.0"></script>
+  <script src="js/remote.js?v=0.8.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.7.0"></script>
+  <script src="js/qr.js?v=0.8.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -261,6 +265,16 @@
       renderList();
       window.addEventListener('hashchange', route);
       route();
+      /* Phone remote: the projects screen can be controlled too */
+      YXMotors.simulate(!!YX.settings.get('motorSim'));
+      window.yxRemote = YXRemote.host({
+        page: 'projects', projects: function () { return Promise.resolve(P); },
+        project: function (i) { open(i + 1); }, next: function () { go(1); }, prev: function () { go(-1); },
+        pause: function () { if (cur >= 0) toggleSpeak(); }, explain: function () { if (cur < 0) open(1); setTimeout(function () { if (!speaking) speak(); }, cur < 0 ? 400 : 0); },
+        list: function () { location.hash = ''; },
+        kioskState: function () { return { project: cur, mode: speaking ? 'auto' : 'manual' }; },
+        beforeSpeak: function () { stopSpeech(); setSpeaking(false); }, hush: function () { stopSpeech(); setSpeaking(false); }
+      });
     }).catch(function (e) {
       $('#v-list').classList.add('on');
       YX.loadError($('#plist'), e);

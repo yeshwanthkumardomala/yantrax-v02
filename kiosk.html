@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.7.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.8.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -227,13 +227,17 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.7.0"></script>
-<script src="js/core.js?v=0.7.0"></script>
+<script src="js/orient.js?v=0.8.0"></script>
+<script src="js/core.js?v=0.8.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.7.0"></script>
-<script src="js/presence.js?v=0.7.0"></script>
-<script src="js/hardware.js?v=0.7.0"></script>
-<script src="js/brain.js?v=0.7.0"></script>
+<script src="js/qr.js?v=0.8.0"></script>
+<script src="js/presence.js?v=0.8.0"></script>
+<script src="js/hardware.js?v=0.8.0"></script>
+<script src="js/brain.js?v=0.8.0"></script>
+<script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
+<script src="js/robotvoice.js?v=0.8.0"></script>
+<script src="js/motors.js?v=0.8.0"></script>
+<script src="js/remote.js?v=0.8.0"></script>
 <script>
 YX.loadEvent().then(function (ev) {
   return YX.loadProjects().then(function (P) { kiosk(P, ev); });
@@ -268,7 +272,10 @@ function kiosk(P, ev) {
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.7.0').then(function (m) { return m.createBuddy($('#startface')); }).then(function (h) {
+  import('./js/buddy.js?v=0.8.0').then(function (m) {
+    window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
+    return m.createBuddy($('#startface'));
+  }).then(function (h) {
     H = h;
     H.mood('sleepy');
     H.onMood(function (n, c) { document.querySelectorAll('.moodpanel').forEach(function (p) { p.style.setProperty('--mood', c); }); });
@@ -279,6 +286,24 @@ function kiosk(P, ev) {
     brain.pause(true);                         // the tour chooses moods; the brain keeps YantraX looking at people
     if (S.get('camera') === 'on') YXPresence.start({ deviceId: S.get('cameraId') });
     if (YXHW.supported && S.get('hwAuto') !== false) YXHW.start();
+    if (window.yxRemote) window.yxRemote.attachHead();
+  });
+
+  /* Phone remote: drives the tour from a paired phone (Control Centre → Phone remote) */
+  YXMotors.simulate(!!S.get('motorSim'));
+  S.onChange(function (k) { if (k === 'motorSim' || k === null) YXMotors.simulate(!!S.get('motorSim')); });
+  function remoteGo(fn) { return function () { if (!started) start(); fn.apply(null, arguments); }; }
+  window.yxRemote = YXRemote.host({
+    page: 'kiosk', head: function () { return H; }, brain: function () { return brain; },
+    projects: function () { return Promise.resolve(P); },
+    project: remoteGo(function (i) { goProject(i); }),
+    next: remoteGo(function () { var c = currentProject(); goProject(c < 0 ? 0 : c + 1); }),
+    prev: remoteGo(function () { var c = currentProject(); goProject(c < 0 ? P.length - 1 : c - 1); }),
+    pause: function () { if (!started) start(); else togglePause(); },
+    explain: remoteGo(function () { if (currentProject() < 0) goProject(0); else { touch(); mode = 'manual'; explainCurrent(null); updateChip(); } }),
+    kioskState: function () { return { started: started, mode: mode, project: currentProject() }; },
+    beforeSpeak: function () { if (started && mode === 'auto') { mode = 'manual'; } touch(); clearWaits(); hush(); updateChip(); },
+    hush: function () { hush(); }
   });
 
   /* Camera: pause the tour when nobody has been in front for 30 s, greet the next visitor */

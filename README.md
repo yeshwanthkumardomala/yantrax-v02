@@ -16,6 +16,7 @@ YantraX is a robot guide for project showcases. The site lets visitors explore e
 | Control Centre | `admin.html` | Organizers: start kiosk, print cards, settings, project check, status |
 | Kiosk | `kiosk.html` | The YantraX monitor: full-screen spoken tour with the animated face |
 | Stand cards | `cards.html` | Printable A5 cards with QR codes |
+| Phone remote | `remote.html` | Organizers: control YantraX from a paired phone |
 | What's new | `whats-new.html` | Release notes from `changelog.json` |
 | Not found | `404.html` | Shown for broken links |
 
@@ -37,6 +38,11 @@ js/qr.js + js/vendor/qrcode.js   QR codes (generated in the browser)
 js/gyro.js                 phone tilt / shake / lay-flat controls
 js/hardware.js             Arduino body sensors over USB (Web Serial): auto-connect, self-test, simulator
 js/stk500.js               browser firmware flasher for the Uno bootloader
+js/remote.js               phone remote: pairing + laptop side of the link (WebRTC via PeerJS)
+js/robotvoice.js           robot voice effects for live voice and typed speech
+js/motors.js               driving commands, watchdog, obstacle stop (simulator until the Mega firmware)
+js/vendor/peerjs.min.js    PeerJS 1.5.4 (MIT)
+remote.html                the phone remote
 firmware/manifest.json     firmware version the site offers
 firmware/yantrax-sensors/  Uno sketch (.ino) and compiled .hex
 firmware/build.sh          rebuilds the .hex without the Arduino IDE
@@ -44,6 +50,14 @@ assets/                    icons and link-preview image
 ```
 
 No build step: every file is served as it is.
+
+## Phone remote
+
+1. On the YantraX laptop open **Kiosk** (or Home) and tap the screen once (browsers block sound until then).
+2. Open **Control Centre → Phone remote** and scan the QR code with your phone (or open `/remote.html` and type the code).
+3. Control the show, speak through YantraX, drive and watch the camera. **New code** disconnects the phone.
+
+Needs internet on both devices (the link uses the free PeerJS service; voice and video go directly between the devices when possible).
 
 ## Body sensors (Arduino Uno)
 
