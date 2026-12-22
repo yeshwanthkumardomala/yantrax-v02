@@ -24,9 +24,12 @@
     if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
     return ctx;
   }
+  // After the first tap/key the page may play sound. Build the audio engine just after the event,
+  // not inside it, so the key press itself stays fast.
+  var unlockT = 0;
   function unlock() {
-    var c = getCtx();
-    if (c && c.state === 'suspended') c.resume().catch(function () {});
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(function () {}); return; }
+    if (!unlockT) unlockT = setTimeout(function () { unlockT = 0; var c = getCtx(); if (c && c.state === 'suspended') c.resume().catch(function () {}); }, 300);
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, unlock, { passive: true }); });
   function ready() { return !!ctx && ctx.state === 'running'; }
@@ -41,7 +44,7 @@
     opts = opts || {};
     var c = getCtx();
     if (!c) return { setStyle: function () {}, stop: function () {} };
-    unlock();
+    if (c.state === 'suspended') c.resume().catch(function () {});
     // Chrome only lets Web Audio read a WebRTC stream if it is also attached to a (muted) element
     var tap = document.createElement('audio');
     tap.muted = true; tap.srcObject = stream; tap.play().catch(function () {});

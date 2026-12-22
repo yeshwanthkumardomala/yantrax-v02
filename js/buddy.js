@@ -179,6 +179,8 @@ function drawMouth(c, type, s) {
   }
 }
 
+const ANIM_EYES = { star: 1, heart: 1, spiral: 1 }, ANIM_MOUTH = { big: 1, snore: 1, wavy: 1, wobble: 1 };
+function faceAnimated(mood) { const f = FACE[mood] || FACE.neutral; return !!(ANIM_EYES[f.eyes] || ANIM_MOUTH[f.mouth] || f.tears); }
 function drawFace(c, mood, s, alpha) {
   const f = FACE[mood] || FACE.neutral;
   c.save(); c.globalAlpha = alpha;
@@ -377,7 +379,7 @@ class Buddy {
       antic: null, mode: 'idle', gesture: 0, gestureT: 0, pose: 'neutral', pop: 0
     };
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.prScale = 1;   // lowered automatically when frames get slow (see loop)
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     r.setClearColor(0, 0);
@@ -529,6 +531,9 @@ class Buddy {
   }
   resize() {
     const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
+    // sharp but affordable: at most 1.5x, at most ~2.4 million pixels, scaled down if the device struggles
+    const pr = Math.max(0.5, Math.min((window.devicePixelRatio || 1), 1.5, Math.sqrt(2.4e6 / (w * h))) * this.prScale);
+    if (pr !== this._pr) { this.renderer.setPixelRatio(pr); this._pr = pr; }
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     const dist = 7.7 / Math.min(1, Math.max(0.6, w / h));
@@ -632,9 +637,26 @@ class Buddy {
     for (const h of ['open', 'fist', 'point']) arm.hands[h].visible = h === d.h;
   }
 
-  loop() {
+  // Lower the 3D resolution when frames take too long; raise it again when there is room
+  watchSpeed(now) {
+    if (!now) return;
+    if (this._last) {
+      const f = now - this._last;
+      this._ema = this._ema ? this._ema * 0.92 + f * 0.08 : f;
+      this._checkT = (this._checkT || 0) + f;
+      if (this._checkT > 2000) {
+        this._checkT = 0;
+        if (this._ema > 24 && this.prScale > 0.55) { this.prScale = Math.max(0.55, this.prScale * 0.85); this.resize(); }
+        else if (this._ema < 15 && this.prScale < 1) { this._good = (this._good || 0) + 1; if (this._good >= 3) { this._good = 0; this.prScale = Math.min(1, this.prScale * 1.12); this.resize(); } }
+        else this._good = 0;
+      }
+    }
+    this._last = now;
+  }
+  loop(now) {
     this.raf = requestAnimationFrame(this._loop);
-    if (document.hidden || !this.visible) return;
+    if (document.hidden || !this.visible) { this._last = 0; return; }
+    this.watchSpeed(now);
     const dt = Math.min(this.clock.getDelta(), 0.05), t = this.clock.elapsedTime, s = this.s;
 
     // antic sequencer
@@ -709,12 +731,19 @@ class Buddy {
     s.mouth = damp(s.mouth, want, 18, dt);
 
     // face
-    const c = this.fctx; c.clearRect(0, 0, FW, FH);
-    const share = { t, lx: s.lx, ly: s.ly, blink: s.blink, talking: s.talking, mouth: s.mouth };
+    // Redraw the face only when it changes (at most 30 times a second): it is the costliest part of a frame
     const k = ease(s.blend);
-    if (k < 1) drawFace(c, s.prev, share, 1 - k);
-    drawFace(c, s.mood, share, k);
-    this.faceTex.needsUpdate = true;
+    this._faceT = (this._faceT == null ? 1 : this._faceT) + dt;
+    const sig = s.mood + s.prev + (k < 1 ? k.toFixed(2) : 1) + s.blink.toFixed(2) + Math.round(s.lx) + ',' + Math.round(s.ly) + (s.talking ? 'T' : '') + s.mouth.toFixed(2);
+    const anim = faceAnimated(s.mood) || (k < 1 && faceAnimated(s.prev)) || (s.talking && s.mood !== 'sleepy');
+    if ((sig !== this._faceSig || anim) && this._faceT >= 1 / 30) {
+      const c = this.fctx; c.clearRect(0, 0, FW, FH);
+      const share = { t, lx: s.lx, ly: s.ly, blink: s.blink, talking: s.talking, mouth: s.mouth };
+      if (k < 1) drawFace(c, s.prev, share, 1 - k);
+      drawFace(c, s.mood, share, k);
+      this.faceTex.needsUpdate = true;
+      this._faceSig = sig; this._faceT = 0;
+    }
     this.visorMat.emissiveIntensity = s.mood === 'sleepy' ? 0.8 + Math.sin(t * 1.4) * 0.1 : 1.0;
 
     this.updateFx(dt, t, pose);

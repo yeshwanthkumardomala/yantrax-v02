@@ -14,7 +14,10 @@
 (function () {
   var MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   var MODEL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
-  var FPS = 12;
+  var FPS = 10;
+  // Face detection runs between frames and never right after a key press or tap, so the page stays responsive
+  var lastInputAt = 0;
+  ['keydown', 'pointerdown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, function () { lastInputAt = performance.now(); }, { passive: true, capture: true }); });
 
   var listeners = [], faces = [], detector = null, stream = null, video = null, timer = null, sim = null, lastTs = -1;
   var api = { status: 'off', video: null };
@@ -38,6 +41,7 @@
 
   function tick() {
     if (!video || video.readyState < 2 || !detector) return;
+    if (performance.now() - lastInputAt < 160) return;
     var ts = performance.now();
     if (ts <= lastTs) ts = lastTs + 1;
     lastTs = ts;
@@ -64,7 +68,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setStatus('unavailable'); return Promise.resolve('unavailable'); }
     if (!window.isSecureContext) { setStatus('unavailable'); return Promise.resolve('unavailable'); }
     setStatus('starting');
-    var constraints = { audio: false, video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' } };
+    var constraints = { audio: false, video: { width: { ideal: 480 }, height: { ideal: 360 }, facingMode: 'user' } };
     if (opts.deviceId) constraints.video.deviceId = { exact: opts.deviceId };
     return navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
       stream = s;
@@ -74,7 +78,7 @@
       return video.play().catch(function () {}).then(loadDetector);
     }).then(function () {
       clearInterval(timer);
-      timer = setInterval(tick, 1000 / FPS);
+      timer = setInterval(function () { if (window.requestIdleCallback) requestIdleCallback(tick, { timeout: 120 }); else tick(); }, 1000 / FPS);
       setStatus('on');
       return 'on';
     }).catch(function (e) {
