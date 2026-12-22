@@ -62,6 +62,14 @@
   }
   .steps li::before { content: counter(s); width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font: 700 1rem var(--mono); color: #0b0f15; background: var(--pa); }
   .steps li.lit { border-color: var(--pa); }
+  #circuit canvas { display: block; width: 100%; height: auto; background: #17181d; border: 1px solid var(--line); border-radius: 18px; cursor: grab; touch-action: pan-y; }
+  .cx-intro { color: var(--muted); margin-bottom: 10px; }
+  .cx-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .cx-bar [aria-pressed="true"] { border-color: var(--pa); color: var(--pa); }
+  .cx-list { list-style: none; display: grid; gap: 6px; margin-top: 14px; }
+  .cx-list li { display: grid; grid-template-columns: 12px minmax(120px, 210px) 1fr; gap: 10px; align-items: baseline; font-size: .9rem; }
+  .cx-list i { width: 12px; height: 12px; border-radius: 3px; }
+  .cx-list span { color: var(--muted); }
   .parts { display: flex; flex-wrap: wrap; gap: 8px; }
   .parts span { padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: .9rem; }
   .note { margin-top: 18px; padding: 10px 14px; border-left: 3px solid var(--warn); background: rgba(245,158,11,.08); border-radius: 0 10px 10px 0; color: #e9d7b8; font-size: .92rem; }
@@ -142,6 +150,7 @@
   <script src="js/schedule.js?v=0.10.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
   <script src="js/qr.js?v=0.10.0"></script>
+  <script src="js/circuit.js?v=0.10.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -174,6 +183,7 @@
           '<h3>How it works</h3><ol class="steps" id="steps">' +
             p.how.map(function (s) { return '<li><span>' + esc(s) + '</span></li>'; }).join('') + '</ol>' +
           (p.parts.length ? '<h3>Key parts</h3><div class="parts">' + p.parts.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
+          (p.circuit ? '<div id="circuit"></div>' : '') +
           (p.note ? '<p class="note">' + esc(p.note) + '</p>' : '') +
         '</div>' +
         '<aside>' +
@@ -186,6 +196,11 @@
           '<a class="btn" href="#">All projects</a>' +
         '</aside></div>' +
         '<p class="hint"><kbd>S</kbd> explain · <kbd>←</kbd> <kbd>→</kbd> switch · <kbd>1</kbd> <kbd>2</kbd> jump · <kbd>P</kbd> all projects · <kbd>K</kbd> kiosk</p>';
+      if (p.circuit) {
+        var box = $('#circuit');
+        YX.getJSON(p.folder + p.circuit).then(function (c) { if (box.isConnected) YXCircuit.mount(box, c); })
+          .catch(function () { if (box.isConnected) box.innerHTML = '<h3>Circuit</h3><p class="cx-intro">The circuit drawing couldn\'t load.</p>'; });
+      }
       $('#speakBtn').addEventListener('click', toggleSpeak);
       $('#prevBtn').addEventListener('click', function () { go(-1); });
       $('#nextBtn').addEventListener('click', function () { go(1); });

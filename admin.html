@@ -919,6 +919,7 @@
       CUR.filter(function (p) { return p.local; }).forEach(function (p) {
         var json = { name: p.name, tagline: p.tagline || '', accent: p.accent || '#4f8cff', image: 'photo.jpg', about: p.about || '', how: p.how || [], parts: p.parts || [], narration: p.narration || '' };
         if (p.quiz) json.quiz = p.quiz;
+        if (p.circuit) json.circuit = p.circuit;
         files.push({ name: 'projects/' + p.slug + '/project.json', data: JSON.stringify(json, null, 1) + '\n' });
         jobs.push(bytesOf(p.image).then(function (u) { files.push({ name: 'projects/' + p.slug + '/photo.jpg', data: u }); }));
       });

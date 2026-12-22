@@ -4,7 +4,7 @@
 import glob, json, os, re
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(root)
-pats = ['*.html', 'css/*.css', 'js/*.js', 'js/vendor/*.js', 'assets/*.png', 'projects/index.json', 'projects/*/project.json',
+pats = ['*.html', 'css/*.css', 'js/*.js', 'js/vendor/*.js', 'assets/*.png', 'projects/index.json', 'projects/*/project.json', 'projects/*/circuit.json',
         'projects/*/*.jpg', 'projects/*/*.png', 'event.json', 'changelog.json', 'manifest.webmanifest',
         'firmware/manifest.json', 'firmware/*/*.hex', 'firmware/*/*.ino', './']
 files = []

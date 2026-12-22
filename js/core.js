@@ -272,7 +272,7 @@
     version: VERSION, env: env, LIVE: LIVE,
     settings: settings,
     siteBase: siteBase, qrBase: qrBase, projectUrl: projectUrl, normaliseUrl: normalise,
-    loadEvent: loadEvent, loadProjects: loadProjects, projectsLocal: projectsLocal,
+    getJSON: getJSON, loadEvent: loadEvent, loadProjects: loadProjects, projectsLocal: projectsLocal,
     esc: esc, toast: toast, loadError: loadError, shortcuts: shortcuts, showShortcuts: toggleHelp
   };
 
