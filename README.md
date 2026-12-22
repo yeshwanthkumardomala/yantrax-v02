@@ -34,10 +34,26 @@ js/buddy.js                3D YantraX buddy (three.js, bundled in js/vendor) —
 js/brain.js                personality: follow faces/mouse, greet, naughty mode, sleep
 js/presence.js             camera face tracking (MediaPipe, runs in the browser, nothing recorded)
 js/qr.js + js/vendor/qrcode.js   QR codes (generated in the browser)
+js/gyro.js                 phone tilt / shake / lay-flat controls
+js/hardware.js             Arduino body sensors over USB (Web Serial): auto-connect, self-test, simulator
+js/stk500.js               browser firmware flasher for the Uno bootloader
+firmware/manifest.json     firmware version the site offers
+firmware/yantrax-sensors/  Uno sketch (.ino) and compiled .hex
+firmware/build.sh          rebuilds the .hex without the Arduino IDE
 assets/                    icons and link-preview image
 ```
 
 No build step: every file is served as it is.
+
+## Body sensors (Arduino Uno)
+
+Wiring: MPU-6050 SDA→A4, SCL→A5, 5V, GND · ultrasonic left TRIG D4 / ECHO D5 · centre D6 / D7 · right D8 / D9.
+
+1. Open the Control Centre in **Chrome or Edge** on the YantraX laptop → Body sensors → **Connect board** (once per board).
+2. **Update firmware** puts the YantraX code on the Uno (or upload `firmware/yantrax-sensors/yantrax-sensors.ino` with the Arduino IDE).
+3. **Run self-test** checks every sensor. After that the home page and kiosk connect by themselves whenever the board is plugged in.
+
+Changing the firmware: edit the `.ino`, bump `FW_VERSION` and `firmware/manifest.json`, then run `CORE=/path/to/ArduinoCore-avr firmware/build.sh` (or Arduino IDE → Export Compiled Binary and copy the `.hex`).
 
 ## Add a project
 

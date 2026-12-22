@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.6.0';
+  var VERSION = '0.7.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -25,7 +25,12 @@
     camera: 'off',         // 'on' = YantraX watches the person in front on this device
     cameraId: '',          // '' = default camera
     naughtyAfter: 10,      // seconds alone before the naughty antics start
-    sleepAfter: 120        // seconds alone before YantraX falls asleep
+    sleepAfter: 120,       // seconds alone before YantraX falls asleep
+    hwAuto: true,          // connect the body-sensor board automatically when plugged in
+    hwPresence: true,      // ultrasonics count as "someone is here" (works with or without camera)
+    hwReact: true,         // bumps and tilts of the body make YantraX react
+    hwRange: 120,          // cm: closer than this counts as a visitor
+    gyro: 'on'             // phones: tilt the phone to move YantraX
   };
   var listeners = [];
   function read() {

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.6.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.7.0">
 <style>
   /* Full-screen buddy: the page is only YantraX and its mood colour */
   html, body { height: 100%; }
@@ -68,8 +68,12 @@
   .mood-chip.glass { background: rgba(7,9,13,.55); border-color: rgba(255,255,255,.14); }
 
   /* Always visible: camera notice and the first-visit hint */
-  .camtag { position: absolute; top: 16px; right: 16px; z-index: 6; display: none; align-items: center; gap: 8px; font: 600 .74rem var(--mono); padding: 6px 10px; border-radius: 999px; }
-  .camtag.on { display: inline-flex; }
+  .tags { position: absolute; top: 16px; right: 16px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; transition: opacity .35s; pointer-events: none; }
+  .fullstage:not(.ui-off) .tags { opacity: 0; }
+  .camtag, .hwtag { display: none; align-items: center; gap: 8px; font: 600 .74rem var(--mono); padding: 6px 10px; border-radius: 999px; }
+  .camtag.on, .hwtag.on { display: inline-flex; }
+  .hwtag { align-items: center; gap: 8px; font: 600 .74rem var(--mono); padding: 6px 10px; border-radius: 999px; }
+  .hwtag .dot { width: 8px; height: 8px; border-radius: 50%; background: #38b6ff; box-shadow: 0 0 0 3px rgba(56,182,255,.25); }
   .camtag .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
   .hint { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 4; font: 600 .78rem var(--mono); letter-spacing: .04em;
     padding: 7px 14px; border-radius: 999px; transition: opacity .6s; pointer-events: none; white-space: nowrap; }
@@ -120,26 +124,36 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
             <span id="camLbl">Let YantraX see you</span>
           </button>
+          <button class="btn glass" id="tiltBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2" transform="rotate(-15 12 12)"/></svg>
+            <span>Tilt to play</span>
+          </button>
           <a class="btn primary lg" href="showcase.html">View projects <span class="kbd">P</span></a>
         </div>
       </div>
     </div>
 
-    <span class="camtag glass" id="camTag" title="The camera is only used to look at you. Nothing is recorded or sent."><span class="rec"></span>Camera on · nothing recorded</span>
+    <div class="tags">
+      <span class="camtag glass" id="camTag" title="The camera is only used to look at you. Nothing is recorded or sent."><span class="rec"></span>Camera on · nothing recorded</span>
+      <span class="hwtag glass" id="hwTag" title="The Arduino in YantraX's body is connected"><span class="dot"></span>Body sensors on</span>
+    </div>
     <div class="hint glass" id="hint">Move or tap to show the menu · P for projects</div>
   </main>
 
-  <script src="js/orient.js?v=0.6.0"></script>
-  <script src="js/core.js?v=0.6.0"></script>
-  <script src="js/presence.js?v=0.6.0"></script>
-  <script src="js/brain.js?v=0.6.0"></script>
+  <script src="js/orient.js?v=0.7.0"></script>
+  <script src="js/core.js?v=0.7.0"></script>
+  <script src="js/presence.js?v=0.7.0"></script>
+  <script src="js/hardware.js?v=0.7.0"></script>
+  <script src="js/gyro.js?v=0.7.0"></script>
+  <script src="js/brain.js?v=0.7.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.getElementById(s); };
-    var S = YX.settings, panel = $('panel'), LABEL = {};
+    var S = YX.settings, panel = $('panel'), LABEL = {}, shownTilt = false;
+    YXHW.on(function (type, st) { if (type === 'status') $('hwTag').classList.toggle('on', st === 'connected' || st === 'simulated'); });
 
     /* ---- Buddy + personality ---- */
-    import('./js/buddy.js?v=0.6.0').then(function (m) {
+    import('./js/buddy.js?v=0.7.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       return m.createBuddy($('headBox'));
     }).then(function (head) {
@@ -155,6 +169,18 @@
       window.yxBrain = YXBrain.create(head, { el: $('headBox'), naughtyAfter: S.get('naughtyAfter'), sleepAfter: S.get('sleepAfter') });
       window.yxHead = head;
       if (S.get('camera') === 'on') startCam();
+
+      /* Phone: tilt to move YantraX */
+      if (YXGyro.isPhone() && S.get('gyro') !== 'off') {
+        window.yxGyro = YXGyro.start(window.yxBrain, head, { onStatus: function (st) {
+          $('tiltBtn').hidden = st !== 'needs-permission';
+          if (st === 'on' && !shownTilt) { shownTilt = true; $('hint').textContent = 'Tilt your phone · shake it · P for projects'; $('hint').classList.remove('gone'); setTimeout(function () { $('hint').classList.add('gone'); }, 5000); }
+          if (st === 'denied') YX.toast('Motion blocked — allow Motion & Orientation for this site to tilt YantraX');
+        } });
+        $('tiltBtn').addEventListener('click', function () { window.yxGyro.allow(); });
+      }
+      /* Laptop: the Arduino in YantraX's body */
+      if (YXHW.supported && S.get('hwAuto') !== false) YXHW.start();
     }).catch(function (e) { $('loading').textContent = 'YantraX is resting'; console.warn(e); });
 
     /* ---- Menu appears on movement / tap, hides after 3 s ---- */

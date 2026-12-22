@@ -1,6 +1,30 @@
 {
   "releases": [
     {
+      "version": "0.7.0",
+      "date": "2026-12-22",
+      "title": "Body sensors and phone tilt",
+      "items": [
+        {
+          "text": "Phones: tilt the phone and YantraX looks that way; shake it for a dizzy spin; lay it flat and it naps",
+          "link": "index.html"
+        },
+        {
+          "text": "Arduino Uno body sensors (MPU-6050 gyroscope + 3 ultrasonics) connect over USB in Chrome or Edge, and reconnect by themselves when plugged in"
+        },
+        {
+          "text": "Control Centre → Body sensors: connection status, self-test for every sensor, live distances and tilt, simulator, wiring guide",
+          "link": "admin.html#hardware"
+        },
+        {
+          "text": "Update firmware button pushes the YantraX sensor code onto the Uno from the browser and checks every byte"
+        },
+        {
+          "text": "Ultrasonics count as visitors (greet, look left/right, very close), bumps make YantraX say ouch, tipping it over makes it go whoa; the kiosk waits for visitors using the sensors too"
+        }
+      ]
+    },
+    {
       "version": "0.6.0",
       "date": "2026-12-22",
       "title": "Full-screen YantraX on the home page",

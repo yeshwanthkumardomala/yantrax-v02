@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.6.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.7.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -227,12 +227,13 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.6.0"></script>
-<script src="js/core.js?v=0.6.0"></script>
+<script src="js/orient.js?v=0.7.0"></script>
+<script src="js/core.js?v=0.7.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.6.0"></script>
-<script src="js/presence.js?v=0.6.0"></script>
-<script src="js/brain.js?v=0.6.0"></script>
+<script src="js/qr.js?v=0.7.0"></script>
+<script src="js/presence.js?v=0.7.0"></script>
+<script src="js/hardware.js?v=0.7.0"></script>
+<script src="js/brain.js?v=0.7.0"></script>
 <script>
 YX.loadEvent().then(function (ev) {
   return YX.loadProjects().then(function (P) { kiosk(P, ev); });
@@ -267,7 +268,7 @@ function kiosk(P, ev) {
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.6.0').then(function (m) { return m.createBuddy($('#startface')); }).then(function (h) {
+  import('./js/buddy.js?v=0.7.0').then(function (m) { return m.createBuddy($('#startface')); }).then(function (h) {
     H = h;
     H.mood('sleepy');
     H.onMood(function (n, c) { document.querySelectorAll('.moodpanel').forEach(function (p) { p.style.setProperty('--mood', c); }); });
@@ -277,11 +278,15 @@ function kiosk(P, ev) {
     });
     brain.pause(true);                         // the tour chooses moods; the brain keeps YantraX looking at people
     if (S.get('camera') === 'on') YXPresence.start({ deviceId: S.get('cameraId') });
+    if (YXHW.supported && S.get('hwAuto') !== false) YXHW.start();
   });
 
   /* Camera: pause the tour when nobody has been in front for 30 s, greet the next visitor */
   var WAIT_AFTER = 30000, waiting = false, lastFace = Date.now();
   if (window.YXPresence) YXPresence.on(function (f) { if (f && f.length) lastFace = Date.now(); });
+  // the ultrasonics in YantraX's body also count as "someone is here"
+  var hwWatching = function () { return YXHW.status === 'connected' && S.get('hwPresence') !== false; };
+  YXHW.on(function (t, p) { if (t === 'presence' && p.someone && S.get('hwPresence') !== false) lastFace = Date.now(); });
   function enterWaiting() {
     waiting = true; mode = 'waiting';
     clearWaits(); hush();
@@ -303,7 +308,9 @@ function kiosk(P, ev) {
     setTimeout(runStep, 900);
   }
   setInterval(function () {
-    if (!started || waiting || !window.YXPresence || YXPresence.status !== 'on') return;
+    var cam = window.YXPresence && YXPresence.status === 'on';
+    if (!started || waiting || !(cam || hwWatching())) return;
+    if (YXHW.presence.someone && S.get('hwPresence') !== false) lastFace = Date.now();
     if (mode === 'auto' && Date.now() - lastFace > WAIT_AFTER) enterWaiting();
   }, 1000);
 

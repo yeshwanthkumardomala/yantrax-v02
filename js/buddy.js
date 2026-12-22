@@ -43,7 +43,7 @@ export const ANTIC_LABELS = {
   greet: 'Wave hello', thankYou: 'Thank you', idea: 'Idea', starEyes: 'Star eyes', laughFit: 'Laughing fit', dance: 'Dance',
   peekaboo: 'Peekaboo', lookAround: 'Look around', rollEyes: 'Roll eyes', yawn: 'Yawn', sneeze: 'Sneeze', fakeCry: 'Fake cry',
   pout: 'Pout', angel: 'Angel', dizzy: 'Dizzy spin', fakeSleep: 'Fake sleep', wink: 'Wink', shrug: 'Shrug', love: 'Love',
-  waveNobody: 'Wave at nobody', think: 'Think', nod: 'Nod', shake: 'Head shake', wakeUp: 'Wake up'
+  waveNobody: 'Wave at nobody', think: 'Think', nod: 'Nod', shake: 'Head shake', wakeUp: 'Wake up', ouch: 'Ouch (bumped)', whoa: 'Whoa (tilted)'
 };
 export const ANTIC_LIST = Object.keys(ANTIC_LABELS);
 
@@ -344,7 +344,9 @@ const ANTICS = {
   waveNobody: { len: 3.4, seq: [[0.6, 'happy', 'wave'], [1, 'bored', 'shrug']], look: (p) => p < 0.6 ? [0.9, 0.1] : [0, 0] },
   think:      { len: 2.6, seq: [[1, 'thinking', 'thinking']] },
   nod:        { len: 1.4, seq: [[1, 'happy', 'happy']], nod: true },
-  shake:      { len: 1.4, seq: [[1, 'bored', 'bored']], shake: true }
+  shake:      { len: 1.4, seq: [[1, 'bored', 'bored']], shake: true },
+  ouch:       { len: 2.6, seq: [[0.3, 'surprised', 'surprised'], [0.85, 'dizzy', 'dizzy'], [1, 'happy', 'happy']], spin: true },
+  whoa:       { len: 2.2, seq: [[0.5, 'surprised', 'surprised'], [1, 'thinking', 'thinking']], shake: true }
 };
 
 /* ------------------------------------------------------------------ */

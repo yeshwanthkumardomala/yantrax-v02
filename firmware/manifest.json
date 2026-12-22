@@ -1,0 +1,7 @@
+{
+  "name": "yantrax-sensors",
+  "version": "1.0.0",
+  "board": "uno",
+  "hex": "firmware/yantrax-sensors/yantrax-sensors.uno.hex",
+  "source": "firmware/yantrax-sensors/yantrax-sensors.ino"
+}

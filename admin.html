@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.6.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.7.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -71,6 +71,38 @@
   .camwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .camwrap .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: .85rem; text-align: center; padding: 16px; }
   .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  /* Body sensors */
+  .hw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: start; }
+  .hw h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin: 18px 0 10px; }
+  .hw h3:first-child { margin-top: 0; }
+  .hw .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hw .note { font-size: .84rem; color: var(--muted); margin-top: 10px; }
+  .hw .note.bad { color: var(--bad); }
+  .prog { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 10px; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+  .tests { display: grid; gap: 6px; margin-top: 10px; }
+  .tests div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: .88rem; }
+  .sonars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sonar { border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+  .sonar b { display: block; font: 700 1.25rem var(--mono); margin: 4px 0; }
+  .sonar small { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; }
+  .sonar .bar { height: 70px; border-radius: 8px; background: rgba(255,255,255,.05); position: relative; overflow: hidden; margin-top: 6px; }
+  .sonar .bar i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(to top, #38b6ff, #9fd2ff); transition: height .12s; }
+  .sonar.hit .bar i { background: linear-gradient(to top, var(--accent), #ffb36b); }
+  .seen { margin: 12px 0 0; font-size: .9rem; display: flex; align-items: center; gap: 8px; }
+  .tiltwrap { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; margin-top: 6px; }
+  .tiltbox { width: 120px; height: 120px; perspective: 320px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; }
+  .tiltbox i { width: 54px; height: 70px; border-radius: 10px; background: linear-gradient(160deg, #fff, #d8d2cc); box-shadow: inset 0 -10px 0 #ff8a1e, 0 10px 20px rgba(0,0,0,.35); transition: transform .08s linear; }
+  .raw { font: .8rem var(--mono); color: var(--muted); line-height: 1.7; }
+  .raw b { color: var(--text); font-weight: 600; }
+  .bumpflash { animation: bump .7s ease; }
+  @keyframes bump { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px rgba(239,68,68,.5); } }
+  .linkish { background: none; border: 0; padding: 0; font: inherit; font-size: .84rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .hwlog { font: .76rem var(--mono); color: var(--muted); max-height: 120px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 10px; white-space: pre-wrap; }
+  .wiring { width: 100%; font-size: .84rem; border-collapse: collapse; margin-top: 8px; }
+  .wiring td { padding: 6px 8px; border-top: 1px solid var(--line); }
+  .wiring td:first-child { color: var(--muted); }
+  @container (max-width: 860px) { .hw { grid-template-columns: 1fr; } }
   @container (max-width: 860px) { .lab { grid-template-columns: 1fr; } .lab .moodpanel { max-width: 300px; } .row3 { grid-template-columns: 1fr; } }
 
   @container (max-width: 980px) { .actions { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; } }
@@ -246,6 +278,90 @@
       </div>
     </section>
 
+    <!-- Body sensors (Arduino) -->
+    <section class="card" style="margin-top:16px" aria-labelledby="hwH" id="hardware">
+      <h2 id="hwH">Body sensors <span class="badge" id="hwBadge">—</span></h2>
+      <p class="muted" style="margin:-4px 0 16px;font-size:.9rem">Arduino Uno in YantraX's body with an MPU-6050 gyroscope and 3 ultrasonic sensors, plugged into this laptop by USB.</p>
+      <div class="hw">
+        <div>
+          <h3>Connection</h3>
+          <dl class="kv" id="hwInfo"></dl>
+          <div class="btnrow" style="margin-top:14px">
+            <button class="btn primary" id="hwConnect" type="button">Connect board</button>
+            <button class="btn" id="hwDisc" type="button" hidden>Disconnect</button>
+            <button class="btn" id="hwSim" type="button">Use simulator</button>
+          </div>
+          <button class="linkish" id="hwAll" type="button" style="margin-top:10px">My board isn't in the list</button>
+          <p class="note" id="hwNote"></p>
+
+          <h3>Firmware</h3>
+          <dl class="kv"><dt>On this site</dt><dd id="fwBundled">—</dd><dt>On the board</dt><dd id="fwBoard">—</dd></dl>
+          <div class="btnrow" style="margin-top:12px">
+            <button class="btn" id="hwFlash" type="button" disabled>Update firmware</button>
+            <a class="btn sm" id="fwHex" href="firmware/yantrax-sensors/yantrax-sensors.uno.hex" download>Download .hex</a>
+            <a class="btn sm" href="firmware/yantrax-sensors/yantrax-sensors.ino" target="_blank" rel="noopener">View code</a>
+          </div>
+          <div class="prog" id="fwProg" hidden><i></i></div>
+          <p class="note" id="fwNote">Pushes the YantraX sensor code onto the Uno, checks every byte, then restarts it. Takes about 10 seconds. Close the Arduino IDE first.</p>
+
+          <h3>Settings</h3>
+          <label class="choice"><input type="checkbox" id="hwAuto"><span>Connect automatically<small>When the board is plugged in, YantraX connects by itself (after you've allowed it once in this browser).</small></span></label>
+          <label class="choice"><input type="checkbox" id="hwPresence"><span>Ultrasonics detect visitors<small>YantraX greets and looks at people the sensors see. Works with or without the camera.</small></span></label>
+          <label class="choice"><input type="checkbox" id="hwReact"><span>React to bumps and tilts<small>Bump the body → "ouch". Tip it over → "whoa".</small></span></label>
+          <div class="field" style="margin-top:10px;max-width:260px"><label for="hwRange">A visitor is closer than</label>
+            <select id="hwRange"><option value="60">60 cm</option><option value="90">90 cm</option><option value="120">1.2 m</option><option value="160">1.6 m</option><option value="200">2 m</option></select></div>
+
+          <details style="margin-top:16px"><summary class="muted" style="cursor:pointer;font-size:.88rem">Wiring</summary>
+            <table class="wiring">
+              <tr><td>MPU-6050</td><td>VCC → 5V · GND → GND · SDA → A4 · SCL → A5</td></tr>
+              <tr><td>Ultrasonic left</td><td>TRIG → D4 · ECHO → D5</td></tr>
+              <tr><td>Ultrasonic centre</td><td>TRIG → D6 · ECHO → D7</td></tr>
+              <tr><td>Ultrasonic right</td><td>TRIG → D8 · ECHO → D9</td></tr>
+              <tr><td>Ultrasonics power</td><td>VCC → 5V · GND → GND</td></tr>
+            </table>
+          </details>
+        </div>
+
+        <div>
+          <h3>Test mode</h3>
+          <div class="btnrow">
+            <button class="btn" id="hwTest" type="button" disabled>Run self-test</button>
+            <button class="btn" id="hwZero" type="button" disabled>Re-zero gyroscope</button>
+          </div>
+          <div class="tests" id="hwTests"></div>
+
+          <h3>Live — ultrasonics</h3>
+          <div class="sonars" id="sonars">
+            <div class="sonar" data-i="0"><small>Left</small><b>—</b><div class="bar"><i></i></div></div>
+            <div class="sonar" data-i="1"><small>Centre</small><b>—</b><div class="bar"><i></i></div></div>
+            <div class="sonar" data-i="2"><small>Right</small><b>—</b><div class="bar"><i></i></div></div>
+          </div>
+          <p class="seen" id="hwSeen"><span class="badge">Nobody in range</span></p>
+
+          <h3>Live — gyroscope</h3>
+          <div class="tiltwrap" id="tiltWrap">
+            <div class="tiltbox"><i id="tiltBody"></i></div>
+            <div class="raw" id="hwRaw">No data yet</div>
+          </div>
+
+          <div id="simCtl" hidden>
+            <h3>Simulator</h3>
+            <div class="btnrow">
+              <button class="btn sm" data-sim="left,70" type="button">Visitor left</button>
+              <button class="btn sm" data-sim="centre,80" type="button">Visitor centre</button>
+              <button class="btn sm" data-sim="right,70" type="button">Visitor right</button>
+              <button class="btn sm" data-sim="centre,25" type="button">Very close</button>
+              <button class="btn sm" data-sim="" type="button">Nobody</button>
+              <button class="btn sm" data-tilt="40" type="button">Tip over</button>
+              <button class="btn sm" data-tilt="0" type="button">Stand up</button>
+              <button class="btn sm" id="simBump" type="button">Bump</button>
+            </div>
+          </div>
+          <div class="hwlog" id="hwLog">Waiting…</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Project check -->
     <section class="card" style="margin-top:16px" aria-labelledby="pcH">
       <h2 id="pcH">Project check <span id="pcSummary"></span></h2>
@@ -289,10 +405,12 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.6.0"></script>
-  <script src="js/core.js?v=0.6.0"></script>
-  <script src="js/presence.js?v=0.6.0"></script>
-  <script src="js/brain.js?v=0.6.0"></script>
+  <script src="js/orient.js?v=0.7.0"></script>
+  <script src="js/core.js?v=0.7.0"></script>
+  <script src="js/presence.js?v=0.7.0"></script>
+  <script src="js/stk500.js?v=0.7.0"></script>
+  <script src="js/hardware.js?v=0.7.0"></script>
+  <script src="js/brain.js?v=0.7.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -379,6 +497,7 @@
         '<dt>Projects</dt><dd>' + projectCount + '</dd>' +
         '<dt>Voice</dt><dd>' + (synth ? (en ? '<span class="badge ok">' + en + ' English</span>' : '<span class="badge warn">No English voice yet</span>') + (hi ? ' <span class="badge ok">Hindi</span>' : '') : '<span class="badge bad">Not supported</span>') + '</dd>' +
         '<dt>Network</dt><dd>' + (online ? '<span class="badge ok">Online</span>' : '<span class="badge warn">Offline</span>') + '</dd>' +
+        '<dt>Body sensors</dt><dd>' + (window.hwStatusBadge ? window.hwStatusBadge() : '<span id="hwStatusRow"></span>') + ' <a href="#hardware">open</a></dd>' +
         '<dt>Full screen</dt><dd>' + (document.fullscreenEnabled ? '<span class="badge ok">Available</span>' : '<span class="badge warn">Not available</span>') + '</dd>';
     }
     window.addEventListener('online', renderStatus); window.addEventListener('offline', renderStatus);
@@ -434,7 +553,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.6.0').then(function (m) {
+    import('./js/buddy.js?v=0.7.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
         return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k][0] + '"><i></i>' + LABEL[k] + '</button>';
@@ -538,6 +657,159 @@
     $('simTwo').addEventListener('click', function () { sim([{ x: -0.7, y: 0.1, size: 0.32, score: 1 }, { x: 0.7, y: 0.15, size: 0.28, score: 1 }]); });
     $('simClose').addEventListener('click', function () { sim([{ x: 0, y: 0, size: 0.75, score: 1 }]); });
     $('simOff').addEventListener('click', function () { sim([]); setTimeout(function () { YXPresence.simulate(null); }, 300); });
+  })();
+  </script>
+  <script>
+  /* ---------- Body sensors (Arduino) ---------- */
+  (function () {
+    var $ = function (s) { return document.querySelector(s); };
+    var S = YX.settings, H = window.YXHW, esc = YX.esc;
+    var LABEL = {
+      unsupported: ['bad', 'Needs Chrome / Edge'], idle: ['', 'Not started'], waiting: ['warn', 'Not connected'],
+      connecting: ['warn', 'Connecting…'], connected: ['ok', 'Connected'], unknown: ['warn', 'Wrong firmware'],
+      busy: ['bad', 'Port busy'], flashing: ['warn', 'Updating…'], simulated: ['ok', 'Simulator'], error: ['bad', 'Error']
+    };
+    function badge(st) { var l = LABEL[st] || ['', st]; return '<span class="badge ' + l[0] + '">' + l[1] + '</span>'; }
+    window.hwStatusBadge = function () { return '<span id="hwStatusRow">' + badge(H.status) + '</span>'; };
+
+    var bundled = null;
+    fetch('firmware/manifest.json?v=' + YX.version, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) {
+      bundled = m; H.bundledFw = m.version;
+      $('#fwBundled').textContent = 'v' + m.version + ' · Arduino Uno';
+      render();
+    }).catch(function () { $('#fwBundled').textContent = 'missing'; });
+
+    var logLines = [];
+    function log(m) {
+      var t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      logLines.push(t + '  ' + m); if (logLines.length > 40) logLines.shift();
+      var el = $('#hwLog'); el.textContent = logLines.join('\n'); el.scrollTop = el.scrollHeight;
+    }
+
+    function render() {
+      var st = H.status, i = H.info || {}, live = st === 'connected' || st === 'simulated';
+      $('#hwBadge').outerHTML = '<span id="hwBadge">' + badge(st) + '</span>';
+      var row = document.getElementById('hwStatusRow'); if (row) row.innerHTML = badge(st);
+      $('#hwInfo').innerHTML =
+        '<dt>Status</dt><dd>' + badge(st) + '</dd>' +
+        '<dt>Port</dt><dd>' + esc(i.port || (H.status === 'simulated' ? 'simulator' : '—')) + '</dd>' +
+        '<dt>MPU-6050</dt><dd>' + (live ? (i.mpu ? '<span class="badge ok">Found (id ' + i.mpu + ')</span>' : '<span class="badge bad">Not found</span>') : '—') + '</dd>';
+      var fw = i.fw ? 'v' + i.fw : (st === 'unknown' ? 'not YantraX code' : '—');
+      var upd = bundled && live && i.fw && i.fw !== bundled.version;
+      $('#fwBoard').innerHTML = esc(fw) + (upd ? ' <span class="badge warn">Update available</span>' : (live && bundled && i.fw === bundled.version ? ' <span class="badge ok">Up to date</span>' : '')) + (st === 'unknown' ? ' <span class="badge warn">Update needed</span>' : '');
+      $('#hwConnect').hidden = live || st === 'connecting' || st === 'flashing' || st === 'unknown';
+      $('#hwDisc').hidden = !(live || st === 'unknown' || st === 'connecting') || st === 'simulated';
+      $('#hwSim').textContent = st === 'simulated' ? 'Stop simulator' : 'Use simulator';
+      $('#hwSim').disabled = st === 'flashing' || st === 'connected' || st === 'unknown';
+      $('#hwAll').hidden = !H.supported || live;
+      $('#hwFlash').disabled = !(st === 'connected' || st === 'unknown') || !bundled;
+      $('#hwTest').disabled = $('#hwZero').disabled = !live;
+      $('#simCtl').hidden = st !== 'simulated';
+      var note = $('#hwNote');
+      note.className = 'note' + (H.error ? ' bad' : '');
+      note.textContent = H.error || (st === 'unsupported' ? 'This browser can\'t talk to USB boards. Open the Control Centre in Chrome or Edge on the YantraX laptop.'
+        : st === 'waiting' ? 'Plug the Uno into this laptop, then press Connect board and pick it from the list. You only need to do this once per board.'
+        : st === 'connected' ? 'Plugging it out and back in reconnects by itself.' : '');
+      if (!live) { clearLive(); }
+    }
+
+    function clearLive() {
+      document.querySelectorAll('.sonar').forEach(function (el) { el.querySelector('b').textContent = '—'; el.querySelector('i').style.height = '0'; el.classList.remove('hit'); });
+      $('#hwRaw').textContent = 'No data yet';
+      $('#tiltBody').style.transform = '';
+      $('#hwSeen').innerHTML = '<span class="badge">Nobody in range</span>';
+    }
+
+    var lastDraw = 0;
+    H.on(function (type, p) {
+      if (type === 'status') { render(); if (p === 'connected') log('Connected to ' + ((H.info && H.info.port) || 'board')); }
+      else if (type === 'log') log(p);
+      else if (type === 'data') {
+        var t = performance.now(); if (t - lastDraw < 66) return; lastDraw = t;
+        var range = +S.get('hwRange') || 120;
+        document.querySelectorAll('.sonar').forEach(function (el, i) {
+          var v = p.d[i];
+          el.querySelector('b').textContent = v > 0 ? v + ' cm' : v === 0 ? 'clear' : 'missing';
+          el.querySelector('i').style.height = v > 0 ? Math.max(4, 100 - Math.min(400, v) / 4) + '%' : '0';
+          el.classList.toggle('hit', v > 0 && v <= range);
+        });
+        if (p.a) {
+          var pitch = (p.p || 0) / 10, roll = (p.r || 0) / 10;
+          $('#tiltBody').style.transform = 'rotateX(' + (-pitch).toFixed(1) + 'deg) rotateZ(' + roll.toFixed(1) + 'deg)';
+          $('#hwRaw').innerHTML = 'Tilt  <b>' + pitch.toFixed(1) + '°</b> forward · <b>' + roll.toFixed(1) + '°</b> side<br>' +
+            'Accel <b>' + p.a.join(' / ') + '</b> mg<br>Gyro  <b>' + p.g.map(function (g) { return (g / 10).toFixed(1); }).join(' / ') + '</b> °/s';
+        } else {
+          $('#hwRaw').innerHTML = '<span class="badge bad">MPU-6050 not answering</span><br>Check SDA → A4, SCL → A5 and 5V.';
+        }
+      } else if (type === 'presence') {
+        var side = p.dir < -0.33 ? 'left' : p.dir > 0.33 ? 'right' : 'in the centre';
+        $('#hwSeen').innerHTML = p.someone ? '<span class="badge ok">Visitor ' + side + ' · ' + p.dist + ' cm</span>' + (p.close ? ' <span class="badge warn">Very close</span>' : '') : '<span class="badge">Nobody in range</span>';
+      } else if (type === 'bump') {
+        var w = $('#tiltWrap'); w.classList.remove('bumpflash'); void w.offsetWidth; w.classList.add('bumpflash');
+        log('Bump detected (' + Math.round(p.g) + ' mg)');
+      } else if (type === 'tilt') {
+        log(p.tilted ? 'Body tipped over (' + Math.round(p.deg) + '°)' : 'Body standing again');
+      }
+    });
+
+    /* buttons */
+    function fail(e) { if (e && e.name === 'NotFoundError') return; YX.toast(e.message || String(e)); log('Error: ' + (e.message || e)); }
+    $('#hwConnect').addEventListener('click', function () { H.request(false).catch(fail); });
+    $('#hwAll').addEventListener('click', function () { H.request(true).catch(fail); });
+    $('#hwDisc').addEventListener('click', function () { H.disconnect(); });
+    $('#hwSim').addEventListener('click', function () { H.simulate(H.status !== 'simulated'); });
+    $('#hwZero').addEventListener('click', function () { H.zero(); YX.toast('Keep YantraX still — re-zeroing'); });
+    document.querySelectorAll('[data-sim]').forEach(function (b) {
+      b.addEventListener('click', function () { var v = b.getAttribute('data-sim').split(','); H.simPerson(v[0] || null, +v[1]); });
+    });
+    document.querySelectorAll('[data-tilt]').forEach(function (b) { b.addEventListener('click', function () { H.simTilt(+b.getAttribute('data-tilt')); }); });
+    $('#simBump').addEventListener('click', function () { H.simBump(); });
+
+    var TXT = { ok: ['ok', 'Working'], clear: ['ok', 'Working · nothing in front'], missing: ['bad', 'Not detected'] };
+    $('#hwTest').addEventListener('click', function () {
+      var btn = this; btn.disabled = true; btn.textContent = 'Testing…';
+      $('#hwTests').innerHTML = '';
+      H.test().then(function (r) {
+        var rows = [['Gyroscope (MPU-6050)', r.mpu === 'ok' ? ['ok', 'Working · id ' + r.mpuId] : ['bad', 'Not detected — check SDA/SCL wires']]];
+        ['Left', 'Centre', 'Right'].forEach(function (n, i) {
+          var t = TXT[r.us[i]] || ['warn', r.us[i]];
+          rows.push(['Ultrasonic ' + n.toLowerCase(), [t[0], t[1] + (r.cm[i] > 0 ? ' · ' + r.cm[i] + ' cm' : '') + (r.us[i] === 'missing' ? ' — check TRIG/ECHO pins' : '')]]);
+        });
+        $('#hwTests').innerHTML = rows.map(function (x) { return '<div><span>' + x[0] + '</span><span class="badge ' + x[1][0] + '">' + esc(x[1][1]) + '</span></div>'; }).join('');
+        var bad = rows.filter(function (x) { return x[1][0] === 'bad'; }).length;
+        log('Self-test: ' + (bad ? bad + ' problem(s)' : 'all sensors working'));
+      }).catch(fail).then(function () { btn.disabled = !(H.status === 'connected' || H.status === 'simulated'); btn.textContent = 'Run self-test'; });
+    });
+
+    $('#hwFlash').addEventListener('click', function () {
+      if (!bundled) return;
+      var btn = this, bar = $('#fwProg'), note = $('#fwNote');
+      btn.disabled = true; bar.hidden = false; bar.firstElementChild.style.width = '0';
+      note.className = 'note'; note.textContent = 'Getting firmware…';
+      fetch(bundled.hex + '?v=' + bundled.version, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('Firmware file missing'); return r.text(); })
+        .then(function (hex) {
+          log('Updating firmware to v' + bundled.version + '…');
+          return H.flash(hex, function (pr) {
+            var pct = pr.stage === 'sync' ? 2 : pr.stage === 'write' ? 2 + 58 * pr.done / pr.total : pr.stage === 'verify' ? 60 + 40 * pr.done / pr.total : 100;
+            bar.firstElementChild.style.width = pct.toFixed(0) + '%';
+            note.textContent = { sync: 'Restarting the Uno into upload mode…', write: 'Writing… ' + pr.done + ' / ' + pr.total, verify: 'Checking… ' + pr.done + ' / ' + pr.total, done: 'Done — starting the new code…' }[pr.stage];
+          });
+        })
+        .then(function () { note.textContent = 'Firmware updated and verified. The board is starting the new code.'; YX.toast('Firmware updated'); })
+        .catch(function (e) { note.className = 'note bad'; note.textContent = 'Update failed: ' + e.message; })
+        .then(function () { setTimeout(function () { bar.hidden = true; }, 2500); render(); });
+    });
+
+    /* settings */
+    ['hwAuto', 'hwPresence', 'hwReact'].forEach(function (k) {
+      var el = document.getElementById(k); el.checked = S.get(k) !== false;
+      el.addEventListener('change', function () { S.set(k, el.checked); });
+    });
+    $('#hwRange').value = String(S.get('hwRange') || 120);
+    $('#hwRange').addEventListener('change', function () { S.set('hwRange', +this.value); });
+
+    render();
+    if (H.supported && S.get('hwAuto') !== false) H.start();
   })();
   </script>
 </body>

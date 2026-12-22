@@ -10,6 +10,10 @@
    brain.poke()              playful reaction
    brain.state               'active' | 'naughty' | 'sleep'
    brain.set({ naughtyAfter, sleepAfter })
+   brain.tilt(x, y, moved)   phone gyroscope: look at x,y (-1..1); moved=true counts as someone playing
+   brain.nap() / wake()      fall asleep now (phone laid flat) / wake up
+   Body sensors (js/hardware.js, if loaded): ultrasonics count as people when no camera face is seen,
+   bumps -> 'ouch', tipped over -> 'whoa'.
    brain.destroy() */
 (function () {
   var NAUGHTY = ['peekaboo', 'lookAround', 'rollEyes', 'yawn', 'sneeze', 'fakeCry', 'pout', 'angel', 'dizzy', 'fakeSleep', 'wink', 'dance', 'laughFit', 'waveNobody', 'starEyes', 'shrug', 'idea', 'love'];
@@ -24,7 +28,8 @@
     var b = { state: 'active', paused: false };
     var lastInput = now(), lastSeen = -1e9, present = false, close = false, closeCool = 0;
     var pointer = null, pointerAt = -1e9, nextAntic = 0, lastAntic = '', target = 0, nextGlance = 0;
-    var leaveUntil = 0, faces = [];
+    var leaveUntil = 0, faces = [], hwFaces = [], tiltP = null, tiltAt = -1e9;
+    var opt = function (k, d) { try { var v = window.YX ? YX.settings.get(k) : undefined; return v === undefined ? d : v; } catch (e) { return d; } };
 
     function setState(s) {
       if (b.state === s) return;
@@ -55,6 +60,28 @@
 
     var off = window.YXPresence ? window.YXPresence.on(function (f) { faces = f || []; }) : null;
 
+    /* Body sensors on the Arduino */
+    var offHw = window.YXHW ? window.YXHW.on(function (type, p) {
+      if (type === 'presence') {
+        hwFaces = (p.someone && opt('hwPresence', true)) ? [{ x: p.dir * 0.8, y: 0.05, size: p.close ? 0.6 : 0.3, score: 1, hw: true }] : [];
+      } else if (type === 'bump' && opt('hwReact', true)) {
+        input();
+        if (!b.paused && !head.busy()) head.react('ouch');
+      } else if (type === 'tilt' && p.tilted && opt('hwReact', true)) {
+        input();
+        if (!b.paused && !head.busy()) head.react('whoa');
+      } else if (type === 'status' && p !== 'connected' && p !== 'simulated') {
+        hwFaces = [];
+      }
+    }) : null;
+
+    b.tilt = function (x, y, moved) {
+      tiltP = { x: x, y: y }; tiltAt = now();
+      if (moved) input();
+    };
+    b.nap = function () { lastInput = lastSeen = now() - cfg.sleepAfter - 1; };
+    b.wake = function () { input(); };
+
     b.poke = function () {
       input();
       if (b.paused || head.busy()) return;
@@ -67,19 +94,20 @@
     function tick() {
       var t = now();
 
-      /* ----- people in front (camera) ----- */
-      if (faces.length) {
+      /* ----- people in front (camera first, else the ultrasonics) ----- */
+      var seen = faces.length ? faces : hwFaces;
+      if (seen.length) {
         lastSeen = t;
         if (!present) {
           present = true;
           if (!b.paused) head.react(b.state === 'sleep' ? 'wakeUp' : 'greet');
           setState('active');
-          if (opts.onArrive) opts.onArrive(faces.length);
+          if (opts.onArrive) opts.onArrive(seen.length);
         }
         // glance between several people
-        if (faces.length > 1 && t > nextGlance) { target = (target + 1) % faces.length; nextGlance = t + 2 + Math.random() * 2; }
-        if (target >= faces.length) target = 0;
-        var f = faces[target];
+        if (seen.length > 1 && t > nextGlance) { target = (target + 1) % seen.length; nextGlance = t + 2 + Math.random() * 2; }
+        if (target >= seen.length) target = 0;
+        var f = seen[target];
         head.look(f.x * 1.15, f.y * 0.9 + 0.1);
         // came very close
         if (f.size > 0.55 && !close && t > closeCool) {
@@ -94,6 +122,8 @@
         }
         if (t < leaveUntil) {
           /* keep looking where they were for a moment */
+        } else if (t - tiltAt < 1.5 && tiltP) {
+          head.look(tiltP.x, tiltP.y);
         } else if (t - pointerAt < 4 && pointer) {
           head.look(pointer.x * 1.6, pointer.y * 1.4);
         } else {
@@ -134,6 +164,7 @@
       window.removeEventListener('keydown', onKey);
       el.removeEventListener('click', onTap);
       if (off) off();
+      if (offHw) offHw();
     };
     return b;
   }
