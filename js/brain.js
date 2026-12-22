@@ -12,8 +12,8 @@
    brain.set({ naughtyAfter, sleepAfter })
    brain.destroy() */
 (function () {
-  var NAUGHTY = ['lookAround', 'peek', 'rollEyes', 'yawn', 'sneeze', 'fakeCry', 'pout', 'angel', 'dizzy', 'fakeSleep', 'wink', 'hum', 'shake'];
-  var POKES = ['wink', 'nod', 'hum', 'sneeze', 'greet'];
+  var NAUGHTY = ['peekaboo', 'lookAround', 'rollEyes', 'yawn', 'sneeze', 'fakeCry', 'pout', 'angel', 'dizzy', 'fakeSleep', 'wink', 'dance', 'laughFit', 'waveNobody', 'starEyes', 'shrug', 'idea', 'love'];
+  var POKES = ['wink', 'greet', 'laughFit', 'starEyes', 'thankYou', 'dance', 'love'];
 
   function create(head, opts) {
     opts = opts || {};

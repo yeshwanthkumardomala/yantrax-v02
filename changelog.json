@@ -1,6 +1,40 @@
 {
   "releases": [
     {
+      "version": "0.5.0",
+      "date": "2026-12-22",
+      "title": "Meet the YantraX buddy",
+      "items": [
+        {
+          "text": "New full YantraX character: rounded head with a visor face (yellow eyes, pink cheeks and mouth), orange ear muffs and cap, body and arms that gesture",
+          "link": "index.html"
+        },
+        {
+          "text": "19 emotions, each with its own face, body pose and effects: wave, star-struck, idea, laughing, surprised, sad, sleepy, thank you, wink, love, grumpy, thinking, dizzy, bored, crying, angel, listening and more"
+        },
+        {
+          "text": "Effects: sparkles, light bulb, zzz, hearts, tears, music notes, hello rays, halo"
+        },
+        {
+          "text": "Explain mode: talks with hand gestures and points toward the project, then says thank you",
+          "link": "kiosk.html"
+        },
+        {
+          "text": "Naughty mode now includes peekaboo, dancing, laughing fits, waving at nobody, shrugging, star eyes and more"
+        },
+        {
+          "text": "Sleep mode: yawns, droops and snores, then wakes up surprised and waves when someone arrives"
+        },
+        {
+          "text": "Face lab: buttons for every emotion, antic and mode (explain, idle, naughty, sleep)",
+          "link": "admin.html#facelab"
+        },
+        {
+          "text": "Replaced the old helmet head and 2D face; new app icon and link preview"
+        }
+      ]
+    },
+    {
       "version": "0.4.0",
       "date": "2026-12-22",
       "title": "3D YantraX head with personality",

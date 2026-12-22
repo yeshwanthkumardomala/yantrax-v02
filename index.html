@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.4.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.5.0">
 <style>
   .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 64px 0 24px; }
   .hero .h1 { margin: 14px 0 16px; }
@@ -111,20 +111,22 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.4.0"></script>
-  <script src="js/core.js?v=0.4.0"></script>
-  <script src="js/presence.js?v=0.4.0"></script>
-  <script src="js/brain.js?v=0.4.0"></script>
+  <script src="js/orient.js?v=0.5.0"></script>
+  <script src="js/core.js?v=0.5.0"></script>
+  <script src="js/presence.js?v=0.5.0"></script>
+  <script src="js/brain.js?v=0.5.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.getElementById(s); };
     var S = YX.settings;
-    var LABEL = { neutral: 'Hello', happy: 'Happy', surprised: 'Surprised', sleepy: 'Sleepy', angel: 'Angel', bored: 'Bored',
-      sad: 'Sad', crying: 'Crying', angry: 'Grumpy', wink: 'Wink', excited: 'Excited', thinking: 'Thinking',
-      listening: 'Listening', love: 'Love', dizzy: 'Dizzy', talking: 'Talking' };
+    var LABEL = {};
 
-    /* ---- 3D head + personality ---- */
-    import('./js/head.js?v=0.4.0').then(function (m) { return m.createHead($('headBox')); }).then(function (head) {
+    /* ---- 3D buddy + personality ---- */
+    import('./js/buddy.js?v=0.5.0').then(function (m) {
+      Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
+      return m.createBuddy($('headBox'));
+    }).then(function (head) {
+      head.react('greet');
       $('loading').remove();
       head.onMood(function (name, colour) {
         $('panel').style.setProperty('--mood', colour);

@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.4.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.5.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -227,13 +227,12 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.4.0"></script>
-<script src="js/core.js?v=0.4.0"></script>
+<script src="js/orient.js?v=0.5.0"></script>
+<script src="js/core.js?v=0.5.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.4.0"></script>
-<script src="js/face.js?v=0.4.0"></script>
-<script src="js/presence.js?v=0.4.0"></script>
-<script src="js/brain.js?v=0.4.0"></script>
+<script src="js/qr.js?v=0.5.0"></script>
+<script src="js/presence.js?v=0.5.0"></script>
+<script src="js/brain.js?v=0.5.0"></script>
 <script>
 YX.loadEvent().then(function (ev) {
   return YX.loadProjects().then(function (P) { kiosk(P, ev); });
@@ -262,13 +261,13 @@ function kiosk(P, ev) {
         if (H.el !== container && H.mount) H.mount(container);
         if (!H.busy()) H.mood(MAP[m] || m);
       },
-      talk: function (on) { if (H) H.talk(on); },
+      talk: function (on) { if (H) { H.talk(on); H.mode(on ? 'explain' : 'idle'); } },
       pulse: function () {}
     };
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface'));
   var startFace = { destroy: function () {} };
-  import('./js/head.js?v=0.4.0').then(function (m) { return m.createHead($('#startface')); }).then(function (h) {
+  import('./js/buddy.js?v=0.5.0').then(function (m) { return m.createBuddy($('#startface')); }).then(function (h) {
     H = h;
     H.mood('sleepy');
     H.onMood(function (n, c) { document.querySelectorAll('.moodpanel').forEach(function (p) { p.style.setProperty('--mood', c); }); });
@@ -421,6 +420,7 @@ function kiosk(P, ev) {
     var step = seq[pos];
     if (step === 'intro' || step === 'outro') {
       showFace(step);
+      if (H && step === 'intro') H.react('greet');
       wait(500, function () {
         say(step === 'intro' ? INTRO : OUTRO, function () {
           bigFace.mood('happy');
@@ -445,6 +445,7 @@ function kiosk(P, ev) {
       var text = P[step].narration.replace(/^(Hello|Hi)!?\s+I am YantraX\.\s*/i, '');
       say(text, function () {
         light(false); miniFace.mood('happy');
+        if (H && !H.busy()) H.react('thankYou');
         if (done) done();
       });
     });

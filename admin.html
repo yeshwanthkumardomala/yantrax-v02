@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.4.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.5.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -209,8 +209,15 @@
         <div>
           <h3>Expressions</h3>
           <div class="chips" id="moodBtns"></div>
-          <h3>Naughty antics</h3>
+          <h3>Antics</h3>
           <div class="chips" id="anticBtns"></div>
+          <h3>Modes</h3>
+          <div class="chips">
+            <button class="chip-btn" id="modeExplain" type="button">Explain (talking + gestures)</button>
+            <button class="chip-btn" id="modeIdle" type="button">Idle</button>
+            <button class="chip-btn" id="modeNaughty" type="button">Naughty now</button>
+            <button class="chip-btn" id="modeSleep" type="button">Sleep now</button>
+          </div>
 
           <h3>Personality</h3>
           <div class="row3">
@@ -282,10 +289,10 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.4.0"></script>
-  <script src="js/core.js?v=0.4.0"></script>
-  <script src="js/presence.js?v=0.4.0"></script>
-  <script src="js/brain.js?v=0.4.0"></script>
+  <script src="js/orient.js?v=0.5.0"></script>
+  <script src="js/core.js?v=0.5.0"></script>
+  <script src="js/presence.js?v=0.5.0"></script>
+  <script src="js/brain.js?v=0.5.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -425,18 +432,15 @@
   (function () {
     var $ = function (s) { return document.getElementById(s); };
     var S = YX.settings, head = null, brain = null;
-    var MOODLIST = ['neutral','happy','surprised','sleepy','angel','bored','sad','crying','angry','wink','excited','thinking','listening','love','dizzy'];
-    var LABEL = { neutral: 'Neutral', happy: 'Happy', surprised: 'Surprised', sleepy: 'Sleepy', angel: 'Angel', bored: 'Bored', sad: 'Sad', crying: 'Crying',
-      angry: 'Grumpy', wink: 'Wink', excited: 'Excited', thinking: 'Thinking', listening: 'Listening', love: 'Love', dizzy: 'Dizzy' };
-    var ANTICS = { lookAround: 'Look around', peek: 'Peek', rollEyes: 'Roll eyes', yawn: 'Yawn', sneeze: 'Sneeze', fakeCry: 'Fake cry', pout: 'Pout',
-      angel: 'Halo', dizzy: 'Dizzy spin', fakeSleep: 'Fake sleep', wink: 'Wink', hum: 'Hum', nod: 'Nod', shake: 'Head shake', greet: 'Greet', wakeUp: 'Wake up' };
+    var LABEL = {};
 
-    import('./js/head.js?v=0.4.0').then(function (m) {
-      $('moodBtns').innerHTML = MOODLIST.map(function (k) {
-        return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k] + '"><i></i>' + LABEL[k] + '</button>';
+    import('./js/buddy.js?v=0.5.0').then(function (m) {
+      Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
+      $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
+        return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k][0] + '"><i></i>' + LABEL[k] + '</button>';
       }).join('');
-      $('anticBtns').innerHTML = Object.keys(ANTICS).map(function (k) { return '<button class="chip-btn" data-antic="' + k + '">' + ANTICS[k] + '</button>'; }).join('');
-      return m.createHead($('labHead'));
+      $('anticBtns').innerHTML = m.ANTIC_LIST.map(function (k) { return '<button class="chip-btn" data-antic="' + k + '">' + m.ANTIC_LABELS[k] + '</button>'; }).join('');
+      return m.createBuddy($('labHead'));
     }).then(function (h) {
       head = h; window.yxLabHead = h;
       $('labLoading').remove();
@@ -458,11 +462,19 @@
       if (!b || !head) return;
       if (brain) brain.pause(true);
       clearTimeout(window.__labResume);
+      head.mode('idle'); head.talk(false);
       if (b.dataset.mood) head.mood(b.dataset.mood);
       else head.react(b.dataset.antic);
       // hand control back to the personality after a while
       window.__labResume = setTimeout(function () { if (brain) brain.pause(false); }, 8000);
     });
+
+    /* Modes */
+    function holdLab(ms) { if (brain) brain.pause(true); clearTimeout(window.__labResume); window.__labResume = setTimeout(function () { if (head) { head.talk(false); head.mode('idle'); } if (brain) brain.pause(false); }, ms); }
+    $('modeExplain').addEventListener('click', function () { if (!head) return; holdLab(10000); head.mood('happy'); head.mode('explain'); head.talk(true); });
+    $('modeIdle').addEventListener('click', function () { if (!head) return; head.talk(false); head.mode('idle'); head.mood('neutral'); if (brain) brain.pause(false); });
+    $('modeNaughty').addEventListener('click', function () { if (!head || !brain) return; head.talk(false); head.mode('idle'); brain.pause(false); brain.set({ naughtyAfter: 0.5 }); setTimeout(function () { brain.set({ naughtyAfter: S.get('naughtyAfter') }); }, 15000); YX.toast('Naughty mode for 15 seconds — don\'t touch!'); });
+    $('modeSleep').addEventListener('click', function () { if (!head) return; holdLab(12000); head.talk(false); head.mode('idle'); head.mood('sleepy'); });
 
     /* Personality timers */
     $('naughtyAfter').value = String(S.get('naughtyAfter'));
