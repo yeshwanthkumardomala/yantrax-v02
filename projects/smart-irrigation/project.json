@@ -1,0 +1,23 @@
+{
+  "name": "SMART IRRIGATION",
+  "tagline": "A plant that gets watered when its soil is dry",
+  "accent": "#38bdf8",
+  "image": "photo.jpg",
+  "about": "A NodeMCU board that reads soil moisture and runs a small water pump when the soil is dry. It is designed and checked in software but not built yet, so the picture is a 3D drawing of the board.",
+  "how": [
+    "A soil probe in the pot measures how dry the soil is.",
+    "The NodeMCU compares the reading with a dryness level that can be adjusted.",
+    "If the soil is dry, a relay runs a 12 V pump for 3 seconds, then waits a minute for the water to spread.",
+    "If the soil is still dry after 5 waterings, it stops so you can check the probe and the water tank."
+  ],
+  "parts": [
+    "NodeMCU ESP8266",
+    "FC-28 soil moisture sensor",
+    "DHT11 temperature & humidity sensor",
+    "Relay module",
+    "12 V water pump",
+    "7805 voltage regulator"
+  ],
+  "note": "Design stage: the circuit has not been built or tested on real hardware.",
+  "narration": "This is Smart Irrigation, a board that looks after a plant. A probe in the pot measures how dry the soil is. When it is too dry, a Node M C U switches on a small water pump for three seconds, then waits a minute for the water to spread. If the soil stays dry after five tries, it stops and asks for a check. The design is ready, and building it is the next step."
+}
