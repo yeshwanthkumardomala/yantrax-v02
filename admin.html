@@ -626,9 +626,24 @@
         '<dt>Voice</dt><dd>' + (synth ? (en ? '<span class="badge ok">' + en + ' English</span>' : '<span class="badge warn">No English voice yet</span>') + (hi ? ' <span class="badge ok">Hindi</span>' : '') : '<span class="badge bad">Not supported</span>') + '</dd>' +
         '<dt>Network</dt><dd>' + (online ? '<span class="badge ok">Online</span>' : '<span class="badge warn">Offline</span>') + '</dd>' +
         '<dt>Body sensors</dt><dd>' + (window.hwStatusBadge ? window.hwStatusBadge() : '<span id="hwStatusRow"></span>') + ' <a href="#hardware">open</a></dd>' +
+        '<dt>Offline copy</dt><dd id="offRow"><span class="badge">Checking…</span></dd>' +
         '<dt>Full screen</dt><dd>' + (document.fullscreenEnabled ? '<span class="badge ok">Available</span>' : '<span class="badge warn">Not available</span>') + '</dd>';
+      setTimeout(offline, 50);
     }
     window.addEventListener('online', renderStatus); window.addEventListener('offline', renderStatus);
+    function offline() {
+      YX.offlineStatus().then(function (st) {
+        var el = document.getElementById('offRow'); if (!el) return;
+        var html = st ? (st.files >= st.expected ? '<span class="badge ok">Ready</span> works without internet (' + st.files + ' files)' : '<span class="badge warn">Saving ' + st.files + ' / ' + st.expected + '</span>')
+                      : '<span class="badge warn">Not yet</span> reload this page once';
+        if (YX.canInstall()) html += ' <button class="btn sm" id="installBtn" type="button">Install YantraX app</button>';
+        el.innerHTML = html;
+        var ib = document.getElementById('installBtn');
+        if (ib) ib.addEventListener('click', function () { YX.install().then(function (ok) { if (ok) YX.toast('YantraX installed — open it from your apps'); offline(); }); });
+      });
+    }
+    document.addEventListener('yx-installable', offline);
+    setTimeout(offline, 1200); setInterval(offline, 20000);
 
     /* ---------- Event ---------- */
     YX.loadEvent().then(function (ev) { $('#evName').textContent = ev.name || '—'; $('#evTag').textContent = ev.tagline || '—'; });

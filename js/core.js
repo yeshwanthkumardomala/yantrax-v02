@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.8.0';
+  var VERSION = '0.9.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -203,6 +203,24 @@
     loadEvent: loadEvent, loadProjects: loadProjects,
     esc: esc, toast: toast, loadError: loadError
   };
+
+  /* ---------- Offline copy + install as an app ---------- */
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; document.dispatchEvent(new Event('yx-installable')); });
+  window.YX.canInstall = function () { return !!installEvt; };
+  window.YX.install = function () { if (!installEvt) return Promise.resolve(false); var e = installEvt; installEvt = null; e.prompt(); return e.userChoice.then(function (c) { return c.outcome === 'accepted'; }); };
+  window.YX.offlineStatus = function () {
+    return new Promise(function (res) {
+      if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return res(null);
+      var done = false, ch = function (ev) { if (ev.data && ev.data.type === 'status' && !done) { done = true; navigator.serviceWorker.removeEventListener('message', ch); res(ev.data); } };
+      navigator.serviceWorker.addEventListener('message', ch);
+      navigator.serviceWorker.controller.postMessage('status');
+      setTimeout(function () { if (!done) res(null); }, 1500);
+    });
+  };
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chrome);
   else chrome();
