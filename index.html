@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YantraX · Event guide</title>
 <meta name="description" content="Meet YantraX, the robot guide for our project showcase. Explore each project, scan its QR code and hear how it works.">
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#f4a184">
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -20,153 +20,179 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.5.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.6.0">
 <style>
-  .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding: 64px 0 24px; }
-  .hero .h1 { margin: 14px 0 16px; }
-  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
-  .stage3d { display: grid; gap: 12px; width: 100%; max-width: 460px; justify-self: center; }
-  .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
-  .steps3 { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
-  .steps3 .card { position: relative; padding-top: 22px; }
-  .steps3 .num { font: 700 .85rem var(--mono); color: var(--accent); }
-  .steps3 h3 { margin: 6px 0; font-size: 1.1rem; }
-  .steps3 p { color: var(--muted); font-size: .95rem; }
-  @container (max-width: 820px) {
-    .hero { grid-template-columns: 1fr; padding-top: 36px; gap: 8px; }
-    .stage3d { order: -1; max-width: 400px; }
-    .steps3 { grid-template-columns: 1fr; }
+  /* Full-screen buddy: the page is only YantraX and its mood colour */
+  html, body { height: 100%; }
+  body { overflow: hidden; }
+  .fullstage {
+    position: relative; height: 100%; min-height: 100%; overflow: hidden;
+    border-radius: 0 !important; aspect-ratio: auto !important; box-shadow: none !important; cursor: default;
+  }
+  .fullstage::after { bottom: 6%; left: 34%; right: 34%; }
+  .fullstage.ui-off, .fullstage.ui-off * { cursor: none; }
+
+  /* Overlays fade in on mouse move / tap, out after 3 s */
+  .ui { position: absolute; left: 0; right: 0; z-index: 5; transition: opacity .35s ease, transform .35s ease; }
+  .ui-off .ui { opacity: 0; pointer-events: none; }
+  .ui.top { top: 0; transform: translateY(0); }
+  .ui-off .ui.top { transform: translateY(-8px); }
+  .ui.bottom { bottom: 0; }
+  .ui-off .ui.bottom { transform: translateY(8px); }
+  .ui.top .bar {
+    display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+    background: linear-gradient(to bottom, rgba(7,9,13,.55), transparent);
+  }
+  .ui .yx-logo { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+  .ui .yx-nav a { color: rgba(255,255,255,.85); text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+  .ui .yx-nav a:hover, .ui .yx-nav a.on { color: #fff; background: rgba(7,9,13,.35); }
+  .glass {
+    background: rgba(7,9,13,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.14); color: #fff;
+  }
+  .iconbtn { width: 38px; height: 38px; border-radius: 10px; display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
+  .iconbtn svg { width: 18px; height: 18px; }
+  .ui.bottom .bar {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+    position: relative;
+  }
+  .ui.bottom::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: max(340px, 46%); pointer-events: none;
+    background: linear-gradient(to top, rgba(7,9,13,.88) 0%, rgba(7,9,13,.78) 40%, rgba(7,9,13,.4) 70%, transparent 100%); }
+  .ui.bottom { height: auto; }
+  .intro .eyebrow { color: #fff; opacity: .85; }
+  .intro h1 { color: #fff; font-size: clamp(1.6rem, 4.4cqi, 2.6rem); line-height: 1.05; margin-top: 6px; text-shadow: 0 2px 18px rgba(0,0,0,.55); }
+  .intro h1 em { font-style: normal; color: #ffb36b; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .actions .btn.glass:hover { border-color: rgba(255,255,255,.35); }
+  .mood-chip.glass { background: rgba(7,9,13,.55); border-color: rgba(255,255,255,.14); }
+
+  /* Always visible: camera notice and the first-visit hint */
+  .camtag { position: absolute; top: 16px; right: 16px; z-index: 6; display: none; align-items: center; gap: 8px; font: 600 .74rem var(--mono); padding: 6px 10px; border-radius: 999px; }
+  .camtag.on { display: inline-flex; }
+  .camtag .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+  .hint { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 4; font: 600 .78rem var(--mono); letter-spacing: .04em;
+    padding: 7px 14px; border-radius: 999px; transition: opacity .6s; pointer-events: none; white-space: nowrap; }
+  .hint.gone { opacity: 0; }
+  .fullstage:not(.ui-off) .hint { opacity: 0; }
+
+  @container (max-width: 640px) {
+    .ui.top .bar { padding: 10px 12px; gap: 6px; }
+    .ui.bottom .bar { padding: 14px 14px max(16px, env(safe-area-inset-bottom)); }
+    .actions .btn { padding: 10px 14px; }
+    .camtag { top: 64px; }
   }
 </style>
 </head>
 <body data-page="home">
-  <header class="yx-header">
-    <div class="container yx-header-in">
-      <a class="yx-logo" href="index.html" aria-label="YantraX home">YANTRA<span>X</span></a>
-      <nav class="yx-nav" aria-label="Main">
-        <a href="index.html" data-nav="home">Home</a>
-        <a href="showcase.html" data-nav="projects">Projects</a>
-        <a href="admin.html" data-nav="admin"><span class="full">Control Centre</span><span class="short">Control</span></a>
-      </nav>
-      <button class="yx-toggle" data-orient-toggle title="Screen orientation (V)" aria-label="Screen orientation options">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M20 8a8 8 0 0 1 0 8M4 16a8 8 0 0 1 0-8"/></svg>
-      </button>
-    </div>
-  </header>
+  <main class="fullstage moodpanel ui-off" id="panel" aria-label="YantraX">
+    <div class="loading" id="loading" style="color:rgba(0,0,0,.5)">Waking up YantraX…</div>
+    <div class="headbox" id="headBox" title="Tap YantraX"></div>
 
-  <main class="container">
-    <section class="hero">
-      <div>
-        <div class="eyebrow" id="evName">// Project showcase</div>
-        <h1 class="h1">Meet Yantra<em>X</em>,<br>your project guide.</h1>
-        <p class="lead" id="evTag"></p>
-        <div class="actions">
-          <a class="btn primary lg" href="showcase.html">View projects <span class="kbd">P</span></a>
-          <a class="btn lg" href="#how">How it works</a>
-        </div>
-        <div class="facts" id="facts"></div>
+    <!-- Top: menu -->
+    <div class="ui top">
+      <div class="bar">
+        <a class="yx-logo" href="index.html" aria-label="YantraX home">YANTRA<span>X</span></a>
+        <nav class="yx-nav" aria-label="Main">
+          <a href="index.html" data-nav="home">Home</a>
+          <a href="showcase.html" data-nav="projects">Projects</a>
+          <a href="admin.html" data-nav="admin"><span class="full">Control Centre</span><span class="short">Control</span></a>
+        </nav>
+        <button class="iconbtn glass" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button class="iconbtn glass" data-orient-toggle type="button" title="Screen orientation (V)" aria-label="Screen orientation options">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M20 8a8 8 0 0 1 0 8M4 16a8 8 0 0 1 0-8"/></svg>
+        </button>
       </div>
-      <div class="stage3d">
-        <div class="moodpanel" id="panel" title="Tap YantraX">
-          <div class="loading" id="loading">Waking up YantraX…</div>
-          <div class="headbox" id="headBox"></div>
+    </div>
+
+    <!-- Bottom: intro and actions -->
+    <div class="ui bottom">
+      <div class="bar">
+        <div class="intro">
+          <div class="eyebrow" id="evName">// Project showcase</div>
+          <h1>Hi, I'm Yantra<em>X</em> — your project guide.</h1>
         </div>
-        <div class="hud">
-          <span class="mood-chip" id="moodChip"><i></i><span>Hello</span></span>
-          <button class="btn sm" id="camBtn" type="button">
+        <div class="actions">
+          <span class="mood-chip glass" id="moodChip"><i></i><span>Hello</span></span>
+          <button class="btn glass" id="camBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
             <span id="camLbl">Let YantraX see you</span>
           </button>
+          <a class="btn primary lg" href="showcase.html">View projects <span class="kbd">P</span></a>
         </div>
-        <p class="camnote" id="camNote" hidden><span class="rec"></span>Camera on — used only to look at you. Nothing is recorded or sent.</p>
       </div>
-    </section>
+    </div>
 
-    <section class="section" aria-labelledby="pt">
-      <div class="section-head">
-        <h2 class="h2" id="pt">Today's projects</h2>
-        <a class="btn sm" href="showcase.html">See all →</a>
-      </div>
-      <div class="ptiles" id="tiles"><div class="state">Loading projects…</div></div>
-    </section>
-
-    <section class="section" id="how" aria-labelledby="ht">
-      <div class="section-head"><h2 class="h2" id="ht">How to explore</h2></div>
-      <div class="steps3">
-        <div class="card"><div class="num">01</div><h3>Scan the QR at a stand</h3><p>Every project stand has a card. Point your phone camera at it to open that project.</p></div>
-        <div class="card"><div class="num">02</div><h3>Read the short briefing</h3><p>What it does, how it works step by step, and the key parts inside.</p></div>
-        <div class="card"><div class="num">03</div><h3>Let YantraX explain</h3><p>Tap <b>YantraX, explain</b> to hear the project described out loud.</p></div>
-      </div>
-    </section>
+    <span class="camtag glass" id="camTag" title="The camera is only used to look at you. Nothing is recorded or sent."><span class="rec"></span>Camera on · nothing recorded</span>
+    <div class="hint glass" id="hint">Move or tap to show the menu · P for projects</div>
   </main>
 
-  <footer class="yx-footer">
-    <div class="container">
-      <span>© <span data-yx-year>2026</span> YantraX · <span data-yx-version></span></span>
-      <nav aria-label="Footer">
-        <a href="whats-new.html">What's new</a>
-        <a href="admin.html">Control Centre</a>
-        <a href="https://github.com/yeshwanthkumardomala/yantrax-v02">GitHub</a>
-      </nav>
-    </div>
-  </footer>
-
-  <script src="js/orient.js?v=0.5.0"></script>
-  <script src="js/core.js?v=0.5.0"></script>
-  <script src="js/presence.js?v=0.5.0"></script>
-  <script src="js/brain.js?v=0.5.0"></script>
+  <script src="js/orient.js?v=0.6.0"></script>
+  <script src="js/core.js?v=0.6.0"></script>
+  <script src="js/presence.js?v=0.6.0"></script>
+  <script src="js/brain.js?v=0.6.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.getElementById(s); };
-    var S = YX.settings;
-    var LABEL = {};
+    var S = YX.settings, panel = $('panel'), LABEL = {};
 
-    /* ---- 3D buddy + personality ---- */
-    import('./js/buddy.js?v=0.5.0').then(function (m) {
+    /* ---- Buddy + personality ---- */
+    import('./js/buddy.js?v=0.6.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       return m.createBuddy($('headBox'));
     }).then(function (head) {
-      head.react('greet');
       $('loading').remove();
+      head.react('greet');
+      var meta = document.querySelector('meta[name="theme-color"]');
       head.onMood(function (name, colour) {
-        $('panel').style.setProperty('--mood', colour);
+        panel.style.setProperty('--mood', colour);
         $('moodChip').style.setProperty('--mood', colour);
         $('moodChip').querySelector('span').textContent = LABEL[name] || name;
+        if (meta) meta.setAttribute('content', colour);
       });
-      window.yxBrain = YXBrain.create(head, { el: $('panel'), naughtyAfter: S.get('naughtyAfter'), sleepAfter: S.get('sleepAfter') });
+      window.yxBrain = YXBrain.create(head, { el: $('headBox'), naughtyAfter: S.get('naughtyAfter'), sleepAfter: S.get('sleepAfter') });
       window.yxHead = head;
       if (S.get('camera') === 'on') startCam();
     }).catch(function (e) { $('loading').textContent = 'YantraX is resting'; console.warn(e); });
 
-    /* ---- Camera: on automatically on the event device, opt-in everywhere else ---- */
+    /* ---- Menu appears on movement / tap, hides after 3 s ---- */
+    var hideT, hovering = false;
+    function showUI() {
+      panel.classList.remove('ui-off');
+      clearTimeout(hideT);
+      hideT = setTimeout(function () { if (!hovering) panel.classList.add('ui-off'); }, 3000);
+    }
+    ['pointermove', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, showUI, { passive: true }); });
+    document.querySelectorAll('.ui .bar').forEach(function (b) {
+      b.addEventListener('pointerenter', function () { hovering = true; clearTimeout(hideT); });
+      b.addEventListener('pointerleave', function () { hovering = false; showUI(); });
+    });
+    setTimeout(function () { $('hint').classList.add('gone'); }, 6000);
+
+    /* ---- Full screen ---- */
+    function toggleFull() {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {}
+    }
+    $('fsBtn').addEventListener('click', toggleFull);
+    window.YX_KEYS = function (e, k) { if (k === 'f') { toggleFull(); return true; } return false; };
+
+    /* ---- Camera: on automatically on the event device, opt-in elsewhere ---- */
     function startCam() { return YXPresence.start({ deviceId: S.get('cameraId') }); }
     $('camBtn').addEventListener('click', function () {
       if (YXPresence.status === 'on' || YXPresence.status === 'starting') YXPresence.stop(); else startCam();
     });
     YXPresence.on(function (faces, status) {
       var on = status === 'on';
-      $('camNote').hidden = !on;
+      $('camTag').classList.toggle('on', on);
       $('camLbl').textContent = on ? 'Stop camera' : status === 'starting' ? 'Starting camera…' : 'Let YantraX see you';
       if (status === 'denied') YX.toast('Camera blocked — allow it in the browser to let YantraX follow you');
       if (status === 'unavailable') YX.toast('No camera available on this device');
       if (status === 'error') YX.toast('Couldn\'t start face tracking — check the connection');
     });
 
-    YX.loadEvent().then(function (ev) {
-      if (ev.name) document.getElementById('evName').textContent = '// ' + ev.name;
-      if (ev.tagline) document.getElementById('evTag').textContent = ev.tagline;
-    });
-
-    YX.loadProjects().then(function (P) {
-      document.getElementById('facts').innerHTML =
-        '<span class="badge"><span class="dot" style="color:var(--ok)"></span>' + P.length + ' project' + (P.length === 1 ? '' : 's') + ' today</span>' +
-        '<span class="badge">Scan · Read · Listen</span>';
-      document.getElementById('tiles').innerHTML = P.map(function (p, i) {
-        return '<a class="ptile" href="showcase.html#' + p.slug + '" style="--c:' + YX.esc(p.accent) + '">' +
-          '<figure><img src="' + YX.esc(p.image) + '" alt="' + YX.esc(p.name) + ' project" loading="lazy"><span class="n">' + (i + 1) + '</span></figure>' +
-          '<div class="body"><h3>' + YX.esc(p.name) + '</h3><p>' + YX.esc(p.tagline) + '</p><span class="go">Open project →</span></div></a>';
-      }).join('');
-    }).catch(function (e) { YX.loadError(document.getElementById('tiles'), e); });
+    YX.loadEvent().then(function (ev) { if (ev.name) $('evName').textContent = '// ' + ev.name; });
   })();
   </script>
 </body>

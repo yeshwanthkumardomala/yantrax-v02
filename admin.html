@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.5.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.6.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -289,10 +289,10 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.5.0"></script>
-  <script src="js/core.js?v=0.5.0"></script>
-  <script src="js/presence.js?v=0.5.0"></script>
-  <script src="js/brain.js?v=0.5.0"></script>
+  <script src="js/orient.js?v=0.6.0"></script>
+  <script src="js/core.js?v=0.6.0"></script>
+  <script src="js/presence.js?v=0.6.0"></script>
+  <script src="js/brain.js?v=0.6.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -434,7 +434,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.5.0').then(function (m) {
+    import('./js/buddy.js?v=0.6.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
         return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k][0] + '"><i></i>' + LABEL[k] + '</button>';

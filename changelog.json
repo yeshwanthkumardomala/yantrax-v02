@@ -1,6 +1,26 @@
 {
   "releases": [
     {
+      "version": "0.6.0",
+      "date": "2026-12-22",
+      "title": "Full-screen YantraX on the home page",
+      "items": [
+        {
+          "text": "The home page is now YantraX full screen, with the whole background in its mood colour",
+          "link": "index.html"
+        },
+        {
+          "text": "Menu and buttons fade in when you move the mouse or tap, and hide again after 3 seconds"
+        },
+        {
+          "text": "F key or the corner button switches to true full screen; P opens the projects"
+        },
+        {
+          "text": "A small 'Camera on · nothing recorded' tag stays visible while the camera is in use"
+        }
+      ]
+    },
+    {
       "version": "0.5.0",
       "date": "2026-12-22",
       "title": "Meet the YantraX buddy",

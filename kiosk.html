@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.5.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.6.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -227,12 +227,12 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.5.0"></script>
-<script src="js/core.js?v=0.5.0"></script>
+<script src="js/orient.js?v=0.6.0"></script>
+<script src="js/core.js?v=0.6.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.5.0"></script>
-<script src="js/presence.js?v=0.5.0"></script>
-<script src="js/brain.js?v=0.5.0"></script>
+<script src="js/qr.js?v=0.6.0"></script>
+<script src="js/presence.js?v=0.6.0"></script>
+<script src="js/brain.js?v=0.6.0"></script>
 <script>
 YX.loadEvent().then(function (ev) {
   return YX.loadProjects().then(function (P) { kiosk(P, ev); });
@@ -267,7 +267,7 @@ function kiosk(P, ev) {
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.5.0').then(function (m) { return m.createBuddy($('#startface')); }).then(function (h) {
+  import('./js/buddy.js?v=0.6.0').then(function (m) { return m.createBuddy($('#startface')); }).then(function (h) {
     H = h;
     H.mood('sleepy');
     H.onMood(function (n, c) { document.querySelectorAll('.moodpanel').forEach(function (p) { p.style.setProperty('--mood', c); }); });
