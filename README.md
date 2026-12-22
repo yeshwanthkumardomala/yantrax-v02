@@ -30,7 +30,10 @@ projects/<name>/photo.jpg      its photo
 css/yantrax.css            shared design system
 js/core.js                 version, settings, data loading, menu, global keys
 js/orient.js               orientation controls (auto / portrait / landscape / rotate)
-js/face.js                 animated YantraX face
+js/head.js                 3D YantraX head (three.js, bundled in js/vendor) — expressions and antics
+js/brain.js                personality: follow faces/mouse, greet, naughty mode, sleep
+js/presence.js             camera face tracking (MediaPipe, runs in the browser, nothing recorded)
+js/face.js                 2D face (fallback when 3D isn't available, and the 404 page)
 js/qr.js + js/vendor/qrcode.js   QR codes (generated in the browser)
 assets/                    icons and link-preview image
 ```

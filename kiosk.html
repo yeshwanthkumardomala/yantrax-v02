@@ -6,12 +6,12 @@
 <title>Kiosk · YantraX</title>
 <meta name="theme-color" content="#07090d">
 <meta name="robots" content="noindex">
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.3.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.4.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -66,7 +66,7 @@
   /* ---------- Face screen ---------- */
   #s-face .wrap { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto auto; }
   #s-face .facebox { display: grid; place-items: center; padding-top: 8cqmin; }
-  #s-face .bigface { width: 62cqmin; height: 49cqmin; }
+  #s-face .bigface { width: 54cqmin; height: 54cqmin; }
   #s-face .caption { background: transparent; border: 0; font-size: 4.4cqmin; min-height: 14cqmin; }
   #s-face .foot { display: flex; align-items: center; justify-content: center; gap: 1.6cqmin; flex-wrap: wrap; padding: 0 3cqmin 4cqmin; color: var(--muted); font-size: 2.3cqmin; }
   #s-face .foot .p { display: inline-flex; align-items: center; gap: 1cqmin; background: var(--panel); border: 1px solid var(--line); border-radius: 1.6cqmin; padding: .8cqmin 1.6cqmin .8cqmin .8cqmin; color: var(--text); font-weight: 600; }
@@ -95,7 +95,7 @@
   }
   .steps li.lit { border-color: var(--pa); color: var(--text); background: color-mix(in srgb, var(--pa) 12%, var(--panel)); }
   .head { display: grid; grid-template-columns: 17cqmin 1fr; gap: 2cqmin; align-items: center; }
-  .miniface { width: 17cqmin; height: 13.5cqmin; }
+  .miniface { width: 17cqmin; height: 17cqmin; border-radius: 3cqmin !important; }
   .num { font: 600 1.9cqmin "JetBrains Mono", monospace; color: var(--pa); letter-spacing: .08em; }
   .head h1 { font-size: 7.2cqmin; line-height: 1; letter-spacing: .03em; margin: .6cqmin 0; }
   .head h2 { font-size: 2.6cqmin; font-weight: 500; color: var(--text); opacity: .9; }
@@ -124,13 +124,14 @@
     .head h2 { font-size: 3.2cqmin; }
     .steps li { font-size: 2.8cqmin; }
     .caption { font-size: 3.6cqmin; }
-    #s-face .bigface { width: 78cqmin; height: 62cqmin; }
+    #s-face .bigface { width: 72cqmin; height: 72cqmin; }
   }
 
   /* ---------- Start overlay ---------- */
   #start { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: #05070a; cursor: pointer; }
   #start .in { text-align: center; display: grid; justify-items: center; gap: 2.4cqmin; }
-  #start .startface { width: 40cqmin; height: 32cqmin; }
+  #start .startface { width: 34cqmin; height: 34cqmin; }
+  .waitnote { position: absolute; left: 0; right: 0; bottom: 3cqmin; text-align: center; font: 600 1.8cqmin var(--mono); color: var(--muted); letter-spacing: .04em; }
   #start h1 { font-size: 6cqmin; letter-spacing: .02em; }
   #start h1 span { color: var(--accent); }
   #start p { color: var(--muted); font-size: 2.6cqmin; }
@@ -166,7 +167,7 @@
       <div class="chip" id="chip1"></div>
     </div>
     <div class="wrap">
-      <div class="facebox"><div class="bigface" id="bigface"></div></div>
+      <div class="facebox"><div class="bigface moodpanel" id="bigface"></div></div>
       <div class="caption" id="cap1"></div>
       <div class="foot" id="foot"></div>
     </div>
@@ -186,7 +187,7 @@
       </div>
       <div class="right">
         <div class="head">
-          <div class="miniface" id="miniface"></div>
+          <div class="miniface moodpanel" id="miniface"></div>
           <div>
             <div class="num" id="pnum"></div>
             <h1 id="pname"></h1>
@@ -213,7 +214,7 @@
   <!-- Start overlay -->
   <div id="start" role="button" tabindex="0" aria-label="Start kiosk">
     <div class="in">
-      <div class="startface" id="startface"></div>
+      <div class="startface moodpanel" id="startface"></div>
       <h1>YANTRA<span>X</span> kiosk</h1>
       <p>YantraX will explain each project in turn and keep looping.</p>
       <button class="go" id="goBtn">Tap or press any key to start</button>
@@ -226,11 +227,13 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.3.0"></script>
-<script src="js/core.js?v=0.3.0"></script>
+<script src="js/orient.js?v=0.4.0"></script>
+<script src="js/core.js?v=0.4.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.3.0"></script>
-<script src="js/face.js?v=0.3.0"></script>
+<script src="js/qr.js?v=0.4.0"></script>
+<script src="js/face.js?v=0.4.0"></script>
+<script src="js/presence.js?v=0.4.0"></script>
+<script src="js/brain.js?v=0.4.0"></script>
 <script>
 YX.loadEvent().then(function (ev) {
   return YX.loadProjects().then(function (P) { kiosk(P, ev); });
@@ -249,10 +252,61 @@ function kiosk(P, ev) {
   var OUTRO = "That's all our projects for now. Scan a QR code at any stand to read more on your phone. Starting again!";
 
   /* ---------- Faces ---------- */
-  var bigFace = YXFace.create($('#bigface'));
-  var miniFace = YXFace.create($('#miniface'));
-  var startFace = YXFace.create($('#startface'));
-  startFace.mood('sleep');
+  // One 3D head, moved between the start screen, the big face screen and the project tile
+  var S = YX.settings, H = null, brain = null;
+  var MAP = { idle: 'neutral', sleep: 'sleepy' };
+  function faceFor(container) {
+    return {
+      mood: function (m) {
+        if (!H) return;
+        if (H.el !== container && H.mount) H.mount(container);
+        if (!H.busy()) H.mood(MAP[m] || m);
+      },
+      talk: function (on) { if (H) H.talk(on); },
+      pulse: function () {}
+    };
+  }
+  var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface'));
+  var startFace = { destroy: function () {} };
+  import('./js/head.js?v=0.4.0').then(function (m) { return m.createHead($('#startface')); }).then(function (h) {
+    H = h;
+    H.mood('sleepy');
+    H.onMood(function (n, c) { document.querySelectorAll('.moodpanel').forEach(function (p) { p.style.setProperty('--mood', c); }); });
+    brain = YXBrain.create(H, {
+      el: $('#kiosk'), naughtyAfter: S.get('naughtyAfter'), sleepAfter: S.get('sleepAfter'),
+      onArrive: function () { lastFace = Date.now(); if (waiting) greetVisitor(); }
+    });
+    brain.pause(true);                         // the tour chooses moods; the brain keeps YantraX looking at people
+    if (S.get('camera') === 'on') YXPresence.start({ deviceId: S.get('cameraId') });
+  });
+
+  /* Camera: pause the tour when nobody has been in front for 30 s, greet the next visitor */
+  var WAIT_AFTER = 30000, waiting = false, lastFace = Date.now();
+  if (window.YXPresence) YXPresence.on(function (f) { if (f && f.length) lastFace = Date.now(); });
+  function enterWaiting() {
+    waiting = true; mode = 'waiting';
+    clearWaits(); hush();
+    showFace('outro');
+    $('#cap1').textContent = '';
+    var n = document.getElementById('waitNote');
+    if (!n) { n = document.createElement('div'); n.id = 'waitNote'; n.className = 'waitnote'; $('#s-face').appendChild(n); }
+    n.textContent = 'Waiting for visitors — step in front of YantraX to start the tour';
+    n.hidden = false;
+    if (brain) brain.pause(false);
+    updateChip();
+  }
+  function greetVisitor() {
+    waiting = false;
+    var n = document.getElementById('waitNote'); if (n) n.hidden = true;
+    if (brain) brain.pause(true);
+    mode = 'auto'; pos = 0;
+    if (H) H.react('greet').then(function () { if (mode === 'auto' && seq[pos] === 'intro') {} });
+    setTimeout(runStep, 900);
+  }
+  setInterval(function () {
+    if (!started || waiting || !window.YXPresence || YXPresence.status !== 'on') return;
+    if (mode === 'auto' && Date.now() - lastFace > WAIT_AFTER) enterWaiting();
+  }, 1000);
 
   /* ---------- Static bits ---------- */
   var dotsHTML = '<i data-i="intro" style="--c:var(--accent)">★</i>' + P.map(function (p, i) {
@@ -407,8 +461,16 @@ function kiosk(P, ev) {
 
   function currentProject() { var s = seq[pos]; return typeof s === 'number' ? s : -1; }
 
+  function leaveWaiting() {
+    if (!waiting) return;
+    waiting = false; lastFace = Date.now();
+    var n = document.getElementById('waitNote'); if (n) n.hidden = true;
+    if (brain) brain.pause(true);
+  }
+
   function goProject(i) {
     if (!P.length) return;
+    leaveWaiting();
     i = (i + P.length) % P.length;
     mode = 'manual'; touch();
     clearWaits(); hush();
@@ -420,6 +482,7 @@ function kiosk(P, ev) {
 
   function togglePause() {
     touch();
+    if (waiting) { leaveWaiting(); mode = 'auto'; pos = 0; runStep(); updateChip(); return; }
     if (mode === 'auto') { mode = 'paused'; clearWaits(); hush(); if (seq[pos] === 'intro' || seq[pos] === 'outro') bigFace.mood('idle'); else miniFace.mood('idle'); }
     else { mode = 'auto'; runStep(); }
     updateChip();
@@ -429,7 +492,8 @@ function kiosk(P, ev) {
     var left = Math.max(0, Math.ceil((idleMs() - (Date.now() - lastInput)) / 1000));
     var t = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
     var html, cls = 'chip';
-    if (mode === 'auto') { html = 'AUTO TOUR'; cls += ' auto'; }
+    if (mode === 'waiting') { html = 'WAITING FOR VISITORS'; }
+    else if (mode === 'auto') { html = 'AUTO TOUR'; cls += ' auto'; }
     else html = (mode === 'paused' ? 'PAUSED' : 'MANUAL') + ' · tour restarts in <b>' + t + '</b>';
     ['#chip1', '#chip2'].forEach(function (s) { var c = $(s); c.className = cls; c.innerHTML = html; });
     $('#cPlayIcon').innerHTML = mode === 'auto'
@@ -440,8 +504,8 @@ function kiosk(P, ev) {
   // Idle watchdog: after a minute without input, restart the tour from the start
   setInterval(function () {
     if (!started) return;
-    if (mode !== 'auto' && Date.now() - lastInput > idleMs()) { mode = 'auto'; pos = 0; runStep(); }
-    else if (mode !== 'auto') updateChip();
+    if (mode !== 'auto' && mode !== 'waiting' && Date.now() - lastInput > idleMs()) { mode = 'auto'; pos = 0; runStep(); }
+    else if (mode !== 'auto' && mode !== 'waiting') updateChip();
   }, 1000);
 
   /* ---------- Start ---------- */

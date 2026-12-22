@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.3.0';
+  var VERSION = '0.4.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -21,7 +21,11 @@
     wifiPass: '',
     kioskIdle: 60,         // seconds before the kiosk restarts its tour
     voiceRate: 0.98,
-    voiceName: ''          // '' = best English voice available
+    voiceName: '',         // '' = best English voice available
+    camera: 'off',         // 'on' = YantraX watches the person in front on this device
+    cameraId: '',          // '' = default camera
+    naughtyAfter: 10,      // seconds alone before the naughty antics start
+    sleepAfter: 120        // seconds alone before YantraX falls asleep
   };
   var listeners = [];
   function read() {

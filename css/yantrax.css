@@ -167,6 +167,32 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- YantraX 3D head in its mood panel ---------- */
+.moodpanel {
+  --mood: #f4a184;
+  position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 32px; overflow: hidden; cursor: pointer;
+  background-color: var(--mood); transition: background-color .7s ease;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+  -webkit-tap-highlight-color: transparent;
+}
+.moodpanel::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(90% 70% at 50% 30%, rgba(255, 255, 255, .26), transparent 62%),
+              linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, .16));
+}
+.moodpanel::after {           /* soft floor shadow under the head */
+  content: ""; position: absolute; left: 30%; right: 30%; bottom: 12%; height: 6%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .28), transparent); pointer-events: none;
+}
+.moodpanel .headbox { position: absolute; inset: 0; z-index: 1; }
+.moodpanel .loading { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(0, 0, 0, .45); font: 600 .85rem var(--mono); }
+.hud { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.mood-chip { display: inline-flex; align-items: center; gap: 8px; font: 600 .78rem var(--mono); letter-spacing: .05em; color: var(--text);
+  padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line-2); text-transform: uppercase; }
+.mood-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--mood, var(--accent)); box-shadow: 0 0 0 2px rgba(255,255,255,.12); }
+.camnote { font-size: .8rem; color: var(--muted); text-align: center; display: flex; align-items: center; gap: 6px; justify-content: center; }
+.camnote .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(34, 197, 94, .2); }
+
 /* ---------- Environment badge (test site only) ---------- */
 .yx-env {
   position: fixed; left: 12px; bottom: 12px; z-index: 2000; pointer-events: none;

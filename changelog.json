@@ -1,6 +1,40 @@
 {
   "releases": [
     {
+      "version": "0.4.0",
+      "date": "2026-12-22",
+      "title": "3D YantraX head with personality",
+      "items": [
+        {
+          "text": "New 3D robot head on the home page: glossy shell, glass visor and glowing eyes, in a panel that changes colour with its mood",
+          "link": "index.html"
+        },
+        {
+          "text": "15 expressions: neutral, happy, surprised, sleepy, angel, bored, sad, crying, grumpy, wink, excited, thinking, listening, love and dizzy"
+        },
+        {
+          "text": "Follows the person in front with the camera (runs on the device, nothing recorded); without a camera it follows the mouse or finger"
+        },
+        {
+          "text": "Greets visitors, reacts when they come close, watches them leave"
+        },
+        {
+          "text": "Naughty mode after 10 seconds alone — peeking, eye rolls, yawns, fake crying, dizzy spins — then falls asleep after 2 minutes"
+        },
+        {
+          "text": "Kiosk uses the 3D head; with the camera on it waits for visitors and starts the tour when someone walks up",
+          "link": "kiosk.html"
+        },
+        {
+          "text": "Face lab in Control Centre: try every expression and antic, test the camera, simulate visitors, set the timers",
+          "link": "admin.html#facelab"
+        },
+        {
+          "text": "New app icon and link preview"
+        }
+      ]
+    },
+    {
       "version": "0.3.0",
       "date": "2026-12-22",
       "title": "Control Centre and kiosk mode",
