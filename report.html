@@ -66,8 +66,12 @@
     </div>
     <p class="note">Counted by YantraX on the event laptop from its camera and body sensors. A visit is someone in front of YantraX for at least 2 seconds. No pictures or faces were stored.</p>
   </article>
-  <script src="js/core.js?v=0.10.0"></script>
-  <script src="js/stats.js?v=0.10.0"></script>
+  <script src="js/core.js?v=0.10.1"></script>
+  <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
+  <script src="js/robotvoice.js?v=0.10.1"></script>
+  <script src="js/remote.js?v=0.10.1"></script>
+  <script>YXRemote.host({ page: 'report', projects: function () { return YX.loadProjects(); } });</script>
+  <script src="js/stats.js?v=0.10.1"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); }, esc = YX.esc, names = {};

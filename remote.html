@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.1">
 <style>
   html, body { height: 100%; }
   body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -49,7 +49,7 @@
   .tbtn.primary { background: var(--accent); border-color: var(--accent); color: #1a0d00; }
   .tbtn svg { width: 18px; height: 18px; flex: none; }
   .tbtn small { display: block; font: 600 .66rem var(--mono); color: var(--muted); }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
   .seg button { min-height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font: 600 .86rem var(--font); }
   .seg button.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
   .projlist { display: grid; gap: 8px; }
@@ -168,6 +168,7 @@
           <button type="button" data-page="home">Home</button>
           <button type="button" data-page="projects">Projects</button>
           <button type="button" data-page="kiosk">Kiosk</button>
+          <button type="button" data-page="booth">Booth</button>
         </div>
 
 
@@ -195,7 +196,7 @@
         <div class="chips" id="moodChips"></div>
         <h2 class="sec">Antics</h2>
         <div class="chips" id="anticChips"></div>
-        <p class="muted" id="noFace" style="font-size:.86rem" hidden>The Projects screen has no face. Switch to Home or Kiosk to control expressions.</p>
+        <p class="muted" id="noFace" style="font-size:.86rem" hidden>This laptop page has no YantraX face. Switch the laptop to Home, Kiosk or Booth to control expressions.</p>
       </section>
 
       <!-- Speak -->
@@ -260,7 +261,7 @@
   </div>
   <div class="note" id="note" role="status"></div>
 
-  <script src="js/core.js?v=0.10.0"></script>
+  <script src="js/core.js?v=0.10.1"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
   <script>
   (function () {
@@ -394,7 +395,7 @@
     var LABELS = {};
     function buildWelcome() {
       var w = welcome || {};
-      LABELS = {}; (w.moods || []).forEach(function (x) { LABELS[x[0]] = x[1]; });
+      LABELS = { talking: 'Explaining', yawn: 'Yawning' }; (w.moods || []).forEach(function (x) { LABELS[x[0]] = x[1]; });
       $('moodChips').innerHTML = (w.moods || []).map(function (x) { return '<button class="tbtn" type="button" data-mood="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
       $('anticChips').innerHTML = (w.antics || []).map(function (x) { return '<button class="tbtn" type="button" data-antic="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
       $('modeChips').innerHTML = (w.modes || []).map(function (x) { return '<button class="tbtn" type="button" data-emode="' + x[0] + '">' + YX.esc(x[1]) + '</button>'; }).join('');
@@ -409,10 +410,10 @@
     function render() {
       var s = state || {};
       document.querySelectorAll('#pageSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.page === s.page); });
-      var hasFace = s.page !== 'projects';
+      var hasFace = !!(welcome && welcome.moods && welcome.moods.length);
       $('noFace').hidden = hasFace; $('moodChips').parentElement && ($('moodChips').hidden = !hasFace); $('anticChips').hidden = !hasFace;
       if (s.colour) document.documentElement.style.setProperty('--mood', s.colour);
-      $('moodName').textContent = hasFace ? (LABELS[s.mood] || s.mood || '—') : 'Projects screen';
+      $('moodName').textContent = hasFace ? (LABELS[s.mood] || s.mood || '—') : ({ projects: 'Projects screen', screen2: 'Second screen', report: 'Report page', cards: 'Stand cards', news: 'What\'s new' }[s.page] || 'Laptop page');
       var bits = [];
       if (s.brain) bits.push(s.brain);
       if (s.page) bits.push('on ' + s.page);

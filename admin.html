@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.10.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.10.1">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -646,22 +646,23 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.10.0"></script>
-  <script src="js/core.js?v=0.10.0"></script>
-  <script src="js/lock.js?v=0.10.0"></script>
+  <script src="js/orient.js?v=0.10.1"></script>
+  <script src="js/core.js?v=0.10.1"></script>
+  <script src="js/lock.js?v=0.10.1"></script>
   <script>YXLock.protectPage();</script>
-  <script src="js/presence.js?v=0.10.0"></script>
+  <script src="js/presence.js?v=0.10.1"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.10.0"></script>
-  <script src="js/robotvoice.js?v=0.10.0"></script>
-  <script src="js/remote.js?v=0.10.0"></script>
-  <script src="js/stats.js?v=0.10.0"></script>
-  <script src="js/zip.js?v=0.10.0"></script>
-  <script src="js/facekeys.js?v=0.10.0"></script>
-  <script src="js/schedule.js?v=0.10.0"></script>
-  <script src="js/stk500.js?v=0.10.0"></script>
-  <script src="js/hardware.js?v=0.10.0"></script>
-  <script src="js/brain.js?v=0.10.0"></script>
+  <script src="js/qr.js?v=0.10.1"></script>
+  <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
+  <script src="js/robotvoice.js?v=0.10.1"></script>
+  <script src="js/remote.js?v=0.10.1"></script>
+  <script src="js/stats.js?v=0.10.1"></script>
+  <script src="js/zip.js?v=0.10.1"></script>
+  <script src="js/facekeys.js?v=0.10.1"></script>
+  <script src="js/schedule.js?v=0.10.1"></script>
+  <script src="js/stk500.js?v=0.10.1"></script>
+  <script src="js/hardware.js?v=0.10.1"></script>
+  <script src="js/brain.js?v=0.10.1"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -942,7 +943,8 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.10.0').then(function (m) {
+    import('./js/buddy.js?v=0.10.1').then(function (m) {
+      window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
         return '<button class="chip-btn" data-mood="' + k + '" style="--c:' + m.MOODS[k][0] + '"><i></i>' + LABEL[k] + '</button>';
@@ -1352,6 +1354,8 @@
       ['Face lab (YantraX in this page)', YXFaceKeys.LIST.filter(function (x) { return x[0] !== 'N'; })]
     ]);
     YXFaceKeys.attach({ head: function () { return window.yxLabHead; }, brain: function () { return window.yxLabBrain; }, skip: ['n'] });
+    // the phone stays connected while the Control Centre is open; it controls the Face lab YantraX if no YantraX screen is open
+    window.yxRemote = YXRemote.host({ page: 'admin', head: function () { return window.yxLabHead; }, brain: function () { return window.yxLabBrain; }, projects: function () { return YX.loadProjects(); } });
     ['lsClaps', 'listenClaps', 'lsWake', 'listenWake'].reduce(function (_, __, i, arr) { if (i % 2) return; var el = document.getElementById(arr[i]), key = arr[i + 1]; el.checked = YX.settings.get(key) === true; el.addEventListener('change', function () { YX.settings.set(key, el.checked); YX.toast(el.checked ? 'On — the YantraX screen will ask for the microphone' : 'Off'); }); }, 0);
   })();
   </script>

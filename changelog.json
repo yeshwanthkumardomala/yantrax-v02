@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "0.10.1",
+      "date": "2026-12-23",
+      "title": "Phone stays connected on every page",
+      "items": [
+        {
+          "text": "The phone remote now stays connected and in control whatever the laptop shows: Home, Kiosk, Projects, Booth, Control Centre, second screen, report, stand cards or What's new"
+        },
+        {
+          "text": "If the tab holding the link closes or changes page, another open YantraX tab takes over within a couple of seconds"
+        },
+        {
+          "text": "Commands go to the tab showing YantraX (kiosk first), even when another tab holds the link; with only Control Centre open, the phone controls its Face lab"
+        },
+        {
+          "text": "Phone remote can switch the laptop to the Photo booth"
+        }
+      ]
+    },
+    {
       "version": "0.10.0",
       "date": "2026-12-23",
       "title": "Announcements, photo booth, second screen and more",
