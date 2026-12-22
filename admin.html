@@ -977,7 +977,7 @@
     var $ = function (s) { return document.getElementById(s); };
     var esc = YX.esc, names = {}, shown = null;
     YX.loadProjects().then(function (P) { P.forEach(function (p) { names[p.slug] = p.name; }); render(); }).catch(function () {});
-    function fmtDur(s) { if (!s) return '0 s'; var m = Math.floor(s / 60), r = s % 60; return m ? m + ' min ' + (r ? r + ' s' : '') : r + ' s'; }
+    function fmtDur(s) { if (!s) return '0s'; var m = Math.floor(s / 60), r = s % 60; return m ? m + 'm' + (r ? ' ' + r + 's' : '') : r + 's'; }
     function fillDays() {
       var today = YXStats.dayKey(), ds = YXStats.days();
       if (ds.indexOf(today) < 0) ds.unshift(today);
@@ -1024,7 +1024,7 @@
       var d = YXStats.day(shown);
       var quiz = d.quiz.played ? Math.round(d.quiz.correct / Math.max(1, d.quiz.total) * 100) + '%' : '—';
       $('vsTiles').innerHTML =
-        tile('Visits', d.visits) + tile('People', d.people, 'groups counted by the camera') +
+        tile('Visits', d.visits) + tile('People', d.people, 'camera counts groups') +
         tile('Average stay', fmtDur(d.avg)) + tile('Longest stay', fmtDur(d.longest)) +
         tile('Busiest hour', d.busiest >= 0 ? ('0' + d.busiest).slice(-2) + ':00' : '—') +
         tile('Quiz', d.quiz.played, d.quiz.played ? quiz + ' correct' : 'played');
