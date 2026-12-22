@@ -113,6 +113,7 @@
             if (ctl && ctl !== conn) dropPhone('Another phone took control of YantraX');
             ctl = conn; phoneName = String(m.name || 'Phone').slice(0, 40); sinceAt = Date.now();
             welcome();
+            if (window.YXStats) YXStats.track('remote');
             writeStatus('ready');
           } else {
             try { conn.send({ t: 'denied', why: 'Wrong PIN — check the code in Control Centre' }); } catch (e) {}

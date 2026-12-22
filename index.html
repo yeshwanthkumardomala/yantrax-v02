@@ -150,6 +150,7 @@
   <script src="js/robotvoice.js?v=0.8.0"></script>
   <script src="js/motors.js?v=0.8.0"></script>
   <script src="js/remote.js?v=0.8.0"></script>
+  <script src="js/stats.js?v=0.8.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.getElementById(s); };
@@ -187,6 +188,7 @@
       /* Laptop: the Arduino in YantraX's body */
       if (YXHW.supported && S.get('hwAuto') !== false) YXHW.start();
 
+      YXStats.start({ page: 'home' });
       /* Phone remote (pair in Control Centre) */
       YXMotors.simulate(!!S.get('motorSim'));
       S.onChange(function (k) { if (k === 'motorSim' || k === null) YXMotors.simulate(!!S.get('motorSim')); });

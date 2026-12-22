@@ -238,6 +238,7 @@
 <script src="js/robotvoice.js?v=0.8.0"></script>
 <script src="js/motors.js?v=0.8.0"></script>
 <script src="js/remote.js?v=0.8.0"></script>
+<script src="js/stats.js?v=0.8.0"></script>
 <script>
 YX.loadEvent().then(function (ev) {
   return YX.loadProjects().then(function (P) { kiosk(P, ev); });
@@ -290,6 +291,7 @@ function kiosk(P, ev) {
   });
 
   /* Phone remote: drives the tour from a paired phone (Control Centre → Phone remote) */
+  YXStats.start({ page: 'kiosk' });
   YXMotors.simulate(!!S.get('motorSim'));
   S.onChange(function (k) { if (k === 'motorSim' || k === null) YXMotors.simulate(!!S.get('motorSim')); });
   function remoteGo(fn) { return function () { if (!started) start(); fn.apply(null, arguments); }; }
@@ -475,6 +477,7 @@ function kiosk(P, ev) {
       light(true);
       // The intro already greets visitors, so drop a leading "Hello! I am YantraX."
       var text = P[step].narration.replace(/^(Hello|Hi)!?\s+I am YantraX\.\s*/i, '');
+      YXStats.track('explain', { slug: P[step].slug });
       say(text, function () {
         light(false); miniFace.mood('happy');
         if (H && !H.busy()) H.react('thankYou');

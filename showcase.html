@@ -138,6 +138,7 @@
   <script src="js/robotvoice.js?v=0.8.0"></script>
   <script src="js/motors.js?v=0.8.0"></script>
   <script src="js/remote.js?v=0.8.0"></script>
+  <script src="js/stats.js?v=0.8.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
   <script src="js/qr.js?v=0.8.0"></script>
   <script>
@@ -199,6 +200,7 @@
       $('#v-list').classList.toggle('on', i < 0);
       $('#v-project').classList.toggle('on', i >= 0);
       if (i >= 0) {
+        YXStats.track('view', { slug: P[i].slug });
         renderProject(i);
         document.title = (YX.env === 'test' ? '[TEST] ' : '') + P[i].name + ' · YantraX';
       } else {
@@ -237,6 +239,7 @@
       if (cur < 0) return;
       if (!synth) { YX.toast('Voice isn\'t available in this browser'); return; }
       synth.cancel();
+      YXStats.track('explain', { slug: P[cur].slug });
       var u = new SpeechSynthesisUtterance(P[cur].narration);
       var v = voice(); if (v) { u.voice = v; u.lang = v.lang; }
       u.rate = +YX.settings.get('voiceRate') || 0.98;
@@ -265,6 +268,7 @@
       renderList();
       window.addEventListener('hashchange', route);
       route();
+      YXStats.start({ page: 'projects' });
       /* Phone remote: the projects screen can be controlled too */
       YXMotors.simulate(!!YX.settings.get('motorSim'));
       window.yxRemote = YXRemote.host({

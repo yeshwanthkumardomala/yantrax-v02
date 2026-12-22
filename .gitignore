@@ -1,0 +1,6 @@
+# test screenshots and scratch files
+*.local.png
+/fs_*.png
+/rm_*.png
+/hw_*.png
+/stats_*.png

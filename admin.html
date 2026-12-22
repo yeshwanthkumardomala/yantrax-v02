@@ -97,6 +97,26 @@
   .raw b { color: var(--text); font-weight: 600; }
   .bumpflash { animation: bump .7s ease; }
   @keyframes bump { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px rgba(239,68,68,.5); } }
+  /* Visitor stats */
+  .vs-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+  .vs-top .field { min-width: 180px; margin: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .tile small { display: block; color: var(--muted); font-size: .76rem; }
+  .tile b { display: block; font: 700 1.6rem var(--mono); margin-top: 4px; line-height: 1.1; }
+  .tile span { color: var(--muted); font-size: .74rem; }
+  .hourchart { position: relative; margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 6px; }
+  .hourchart h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
+  .hourchart svg { display: block; width: 100%; height: 190px; overflow: visible; }
+  .hourchart .bar { fill: #f26b12; pointer-events: none; }
+  .hourchart .hit:hover + .bar, .hourchart .hit:focus + .bar { fill: #ff8a3d; }
+  .hourchart .hit { fill: transparent; cursor: default; outline: none; }
+  .hourchart .grid { stroke: var(--line); stroke-width: 1; }
+  .hourchart .axis { fill: var(--muted); font: 11px var(--mono); }
+  .vtip { position: absolute; pointer-events: none; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 9px; font: .78rem var(--mono); white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; z-index: 3; }
+  .vtip.on { opacity: 1; }
+  .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @container (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vs-grid { grid-template-columns: 1fr; } }
   /* Phone remote */
   .rm { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
   .rm .qrbox { background: #fff; border-radius: 14px; padding: 12px; width: 220px; }
@@ -288,6 +308,37 @@
       </div>
     </section>
 
+    <!-- Visitor stats -->
+    <section class="card" style="margin-top:16px" aria-labelledby="vsH" id="stats">
+      <h2 id="vsH">Visitor stats</h2>
+      <p class="muted" style="margin:-4px 0 14px;font-size:.9rem">Counted on this laptop from the camera and the body sensors on the YantraX screen. No pictures or faces are stored.</p>
+      <div class="vs-top">
+        <div class="field"><label for="vsDay">Day</label><select id="vsDay"></select></div>
+        <button class="btn" id="vsCsv" type="button">Export day (CSV)</button>
+        <button class="btn" id="vsCsvAll" type="button">Export all days</button>
+        <button class="btn sm" id="vsReset" type="button" style="margin-left:auto">Reset stats</button>
+      </div>
+      <div class="tiles" id="vsTiles"></div>
+      <div class="hourchart" id="vsChartBox">
+        <h3>Visits by hour</h3>
+        <svg id="vsChart" role="img" aria-label="Bar chart of visits by hour"></svg>
+        <div class="vtip" id="vsTip"></div>
+        <details style="margin:6px 0 4px"><summary class="muted" style="cursor:pointer;font-size:.82rem">Show as table</summary>
+          <div class="table-wrap" style="margin-top:8px"><table class="table"><thead><tr><th>Hour</th><th>Visits</th></tr></thead><tbody id="vsHourTable"></tbody></table></div>
+        </details>
+      </div>
+      <div class="vs-grid">
+        <div>
+          <h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin:0 0 10px">Projects</h3>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Project</th><th>Explained by YantraX</th><th>Opened on Projects page</th></tr></thead><tbody id="vsProjects"></tbody></table></div>
+        </div>
+        <div>
+          <h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin:0 0 10px">Recent visits</h3>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Time</th><th>Stayed</th><th>People</th></tr></thead><tbody id="vsVisits"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Phone remote -->
     <section class="card" style="margin-top:16px" aria-labelledby="rmH" id="remote">
       <h2 id="rmH">Phone remote <span id="rmBadge"><span class="badge">—</span></span></h2>
@@ -462,6 +513,7 @@
   <script src="js/qr.js?v=0.8.0"></script>
   <script src="js/robotvoice.js?v=0.8.0"></script>
   <script src="js/remote.js?v=0.8.0"></script>
+  <script src="js/stats.js?v=0.8.0"></script>
   <script src="js/stk500.js?v=0.8.0"></script>
   <script src="js/hardware.js?v=0.8.0"></script>
   <script src="js/brain.js?v=0.8.0"></script>
@@ -917,6 +969,90 @@
     $('rmStop').addEventListener('change', function () { S.set('driveStopCm', +this.value); });
     $('rmSim').checked = !!S.get('motorSim');
     $('rmSim').addEventListener('change', function () { S.set('motorSim', this.checked); });
+  })();
+  </script>
+  <script>
+  /* ---------- Visitor stats ---------- */
+  (function () {
+    var $ = function (s) { return document.getElementById(s); };
+    var esc = YX.esc, names = {}, shown = null;
+    YX.loadProjects().then(function (P) { P.forEach(function (p) { names[p.slug] = p.name; }); render(); }).catch(function () {});
+    function fmtDur(s) { if (!s) return '0 s'; var m = Math.floor(s / 60), r = s % 60; return m ? m + ' min ' + (r ? r + ' s' : '') : r + ' s'; }
+    function fillDays() {
+      var today = YXStats.dayKey(), ds = YXStats.days();
+      if (ds.indexOf(today) < 0) ds.unshift(today);
+      var sel = $('vsDay'), cur = shown || today;
+      sel.innerHTML = ds.map(function (d) { return '<option value="' + d + '">' + (d === today ? 'Today · ' : '') + new Date(d + 'T00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + '</option>'; }).join('');
+      sel.value = cur; shown = sel.value;
+    }
+    function tile(label, value, sub) { return '<div class="tile"><small>' + label + '</small><b>' + value + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'; }
+    function chart(hours) {
+      var svg = $('vsChart'), W = svg.clientWidth || 700, H = 190, padL = 30, padB = 22, padT = 8;
+      var first = hours.findIndex(function (n) { return n > 0; }), last = 23 - hours.slice().reverse().findIndex(function (n) { return n > 0; });
+      var h0 = first < 0 ? 9 : Math.min(first, 9), h1 = first < 0 ? 18 : Math.max(last, 18);
+      var list = []; for (var h = h0; h <= h1; h++) list.push([h, hours[h]]);
+      var max = Math.max(4, Math.max.apply(null, hours)); var step = max <= 8 ? 2 : max <= 20 ? 5 : max <= 50 ? 10 : 20; max = Math.ceil(max / step) * step;
+      var bw = (W - padL) / list.length, barW = Math.max(4, Math.min(28, bw - 6)), y = function (v) { return padT + (H - padT - padB) * (1 - v / max); };
+      var out = '';
+      for (var g = 0; g <= max; g += step) out += '<line class="grid" x1="' + padL + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '"/><text class="axis" x="' + (padL - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + '</text>';
+      list.forEach(function (d, i) {
+        var x = padL + i * bw + (bw - barW) / 2, top = y(d[1]), base = y(0), hgt = Math.max(0, base - top);
+        var r = Math.min(4, hgt / 2, barW / 2);
+        var path = hgt > 0 ? 'M' + x + ',' + base + 'V' + (top + r) + 'Q' + x + ',' + top + ' ' + (x + r) + ',' + top + 'H' + (x + barW - r) + 'Q' + (x + barW) + ',' + top + ' ' + (x + barW) + ',' + (top + r) + 'V' + base + 'Z' : '';
+        out += '<rect class="hit" tabindex="0" data-h="' + d[0] + '" data-v="' + d[1] + '" x="' + (padL + i * bw) + '" y="' + padT + '" width="' + bw + '" height="' + (H - padT - padB) + '" aria-label="' + d[0] + ':00, ' + d[1] + ' visits"/>';
+        if (path) out += '<path class="bar" d="' + path + '"/>';
+        if (d[0] % 2 === 0 || list.length <= 12) out += '<text class="axis" x="' + (padL + i * bw + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + ('0' + d[0]).slice(-2) + '</text>';
+      });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.innerHTML = out;
+      $('vsHourTable').innerHTML = list.map(function (d) { return '<tr><td>' + ('0' + d[0]).slice(-2) + ':00</td><td>' + d[1] + '</td></tr>'; }).join('');
+    }
+    function showTip(el) {
+      var box = $('vsChartBox').getBoundingClientRect(), r = el.getBoundingClientRect(), tip = $('vsTip');
+      var h = +el.dataset.h, v = +el.dataset.v;
+      tip.innerHTML = ('0' + h).slice(-2) + ':00–' + ('0' + ((h + 1) % 24)).slice(-2) + ':00 · <b>' + v + '</b> visit' + (v === 1 ? '' : 's');
+      tip.style.left = (r.left - box.left + r.width / 2) + 'px'; tip.style.top = (r.top - box.top + 10) + 'px';
+      tip.classList.add('on');
+    }
+    $('vsChart').addEventListener('pointermove', function (e) { var h = e.target.closest('.hit'); if (h) showTip(h); else $('vsTip').classList.remove('on'); });
+    $('vsChart').addEventListener('pointerleave', function () { $('vsTip').classList.remove('on'); });
+    $('vsChart').addEventListener('focusin', function (e) { if (e.target.classList.contains('hit')) showTip(e.target); });
+    $('vsChart').addEventListener('focusout', function () { $('vsTip').classList.remove('on'); });
+
+    function render() {
+      fillDays();
+      var d = YXStats.day(shown);
+      var quiz = d.quiz.played ? Math.round(d.quiz.correct / Math.max(1, d.quiz.total) * 100) + '%' : '—';
+      $('vsTiles').innerHTML =
+        tile('Visits', d.visits) + tile('People', d.people, 'groups counted by the camera') +
+        tile('Average stay', fmtDur(d.avg)) + tile('Longest stay', fmtDur(d.longest)) +
+        tile('Busiest hour', d.busiest >= 0 ? ('0' + d.busiest).slice(-2) + ':00' : '—') +
+        tile('Quiz', d.quiz.played, d.quiz.played ? quiz + ' correct' : 'played');
+      chart(d.hours);
+      var slugs = Object.keys(d.projects).sort(function (a, b) { return d.projects[b].explained - d.projects[a].explained; });
+      Object.keys(names).forEach(function (sl) { if (slugs.indexOf(sl) < 0) slugs.push(sl); });
+      $('vsProjects').innerHTML = slugs.length ? slugs.map(function (sl) { var p = d.projects[sl] || { explained: 0, viewed: 0 }; return '<tr><td>' + esc(names[sl] || sl) + '</td><td>' + p.explained + '</td><td>' + p.viewed + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="muted">Nothing yet</td></tr>';
+      var v = d.sessions.slice(-12).reverse();
+      $('vsVisits').innerHTML = v.length ? v.map(function (x) { return '<tr><td>' + new Date(x[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</td><td>' + fmtDur(x[1]) + '</td><td>' + x[2] + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="muted">No visits yet — turn on the camera or connect the body sensors on the YantraX screen.</td></tr>';
+    }
+    function download(name, text) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+      a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+    $('vsDay').addEventListener('change', function () { shown = this.value; render(); });
+    $('vsCsv').addEventListener('click', function () { download('yantrax-visitors-' + shown + '.csv', YXStats.csv(shown)); });
+    $('vsCsvAll').addEventListener('click', function () { download('yantrax-visitors-all.csv', YXStats.csv('all')); });
+    $('vsReset').addEventListener('click', function () {
+      var b = this;
+      if (b.dataset.armed) { YXStats.reset(); shown = null; render(); YX.toast('Visitor stats cleared'); b.textContent = 'Reset stats'; delete b.dataset.armed; return; }
+      b.dataset.armed = '1'; b.textContent = 'Click again to delete all stats';
+      setTimeout(function () { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Reset stats'; } }, 4000);
+    });
+    window.addEventListener('storage', function (e) { if (e.key === 'yantrax-stats') render(); });
+    setInterval(render, 15000);
+    window.addEventListener('resize', function () { chart(YXStats.day(shown).hours); });
+    render();
   })();
   </script>
 </body>
