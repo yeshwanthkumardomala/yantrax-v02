@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.12.0';
+  var VERSION = '0.13.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';

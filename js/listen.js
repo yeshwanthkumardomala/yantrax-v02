@@ -4,11 +4,15 @@
      Add "dance" or "thank you" after its name for those reactions.
    Audio is analysed in the browser and never recorded or stored. Listening pauses while YantraX speaks.
 
-   YXListen.start({ head(), brain(), onStatus(s) })   s: 'off' | 'on' | 'denied' | 'unavailable'
-   YXListen.stop() */
+   YXListen.start({ head(), brain(), onStatus(s), wake?, claps?, onPhrase(alts) })
+     s: 'off' | 'on' | 'offline' | 'denied' | 'unavailable'
+     wake / claps override the Control Centre settings for this page (the photo booth uses its own voice switch).
+     onPhrase(alts) gets every final result (up to 3 alternatives) first; return true when the page handled it.
+   YXListen.stop()
+   YXListen._phrase(text)   test hook: run a sentence through the same handling as speech */
 (function () {
   var S = function () { return YX.settings; };
-  var o = {}, stream = null, ctx = null, raf = 0, rec = null, recOn = false, status = 'off';
+  var o = {}, stream = null, ctx = null, raf = 0, rec = null, recOn = false, status = 'off', netFails = 0;
   function setStatus(s) { status = s; if (o.onStatus) o.onStatus(s); }
   function speaking() { return (window.speechSynthesis && speechSynthesis.speaking) || (window.yxRemote && yxRemote.debug && yxRemote.debug().live); }
   function react(name) {
@@ -62,9 +66,29 @@
     rec = new R(); rec.continuous = true; rec.interimResults = false; rec.lang = 'en-IN'; rec.maxAlternatives = 3;
     rec.onresult = function (ev) {
       if (speaking()) return;
+      netFails = 0; if (status === 'offline') setStatus('on');
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        var alts = [].map.call(ev.results[i], function (a) { return a.transcript; }).join(' | ');
-        if (!NAME.test(alts)) continue;
+        if (handle([].map.call(ev.results[i], function (a) { return a.transcript; }))) break;
+      }
+    };
+    rec.onerror = function (e) {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { recOn = false; setStatus('denied'); }
+      else if (e.error === 'network') { netFails++; setStatus('offline'); }     // Chrome's recognition needs internet
+    };
+    rec.onend = function () {
+      if (!recOn) return;
+      var wait = netFails ? Math.min(10000, 2000 * netFails) : 600;            // back off instead of hammering when offline
+      setTimeout(function () { if (recOn && !speaking()) { try { rec.start(); } catch (e) {} } else if (recOn) rec.onend(); }, wait);
+    };
+    recOn = true;
+    try { rec.start(); } catch (e) {}
+    return true;
+  }
+  function handle(altList) {
+    if (o.onPhrase) { try { if (o.onPhrase(altList)) return true; } catch (e) {} }
+    var alts = altList.join(' | ');
+    if (!NAME.test(alts)) return false;
+    (function () {
         if (/dance/i.test(alts)) react('dance');
         else if (/thank/i.test(alts)) react('thankYou');
         else if (/sing/i.test(alts)) react('sing');
@@ -76,19 +100,14 @@
               onStart: function () { var h = o.head && o.head(); if (h) h.talk(true); }, onEnd: function () { var h = o.head && o.head(); if (h) h.talk(false); } }); }, 400);
           }
         }
-        break;
-      }
-    };
-    rec.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { recOn = false; setStatus('denied'); } };
-    rec.onend = function () { if (recOn) setTimeout(function () { if (recOn && !speaking()) { try { rec.start(); } catch (e) {} } else if (recOn) rec.onend(); }, 600); };
-    recOn = true;
-    try { rec.start(); } catch (e) {}
+    })();
     return true;
   }
 
   function start(opts) {
     o = opts || o;
-    var wantClaps = S().get('listenClaps') === true, wantWake = S().get('listenWake') === true;
+    var wantClaps = o.claps !== undefined ? !!o.claps : S().get('listenClaps') === true;
+    var wantWake = o.wake !== undefined ? !!o.wake : S().get('listenWake') === true;
     if (!wantClaps && !wantWake) { stop(); return; }
     if (!window.isSecureContext || !navigator.mediaDevices) { setStatus('unavailable'); return; }
     (wantClaps ? startClaps() : Promise.resolve()).then(function () {
@@ -109,5 +128,5 @@
     setStatus('off');
   }
 
-  window.YXListen = { start: start, stop: stop, status: function () { return status; }, _claps: claps };
+  window.YXListen = { start: start, stop: stop, status: function () { return status; }, _claps: claps, _phrase: function (t) { return handle([String(t)]); } };
 })();

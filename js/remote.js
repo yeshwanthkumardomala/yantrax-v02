@@ -162,6 +162,12 @@
           else if (m.v === 'naughty') { h.talk(false); h.mode('idle'); if (b) { b.pause(false); b.naughty(); } }
           break;
         case 'look': if (h) h.look(m.x, m.y); break;
+        case 'photo':                       // only the photo booth tab gets this (see routeBooth)
+          if (!hooks.snap) { toPhone({ t: 'note', text: 'Open the Photo booth on the laptop first (Laptop screen → Booth).' }); break; }
+          var r = hooks.snap();
+          if (r !== true) toPhone({ t: 'note', text: r === 'photo showing' ? 'A photo is waiting to be scanned — press Done on the laptop first.' : r === 'counting' ? 'Already counting down…' : r === 'cooldown' ? 'Just a moment — try again in a few seconds.' : r === 'no camera' ? 'The booth camera isn\'t on.' : 'The booth isn\'t ready.' });
+          else toPhone({ t: 'note', text: '📸 3… 2… 1…' });
+          break;
         case '_talk': if (h) h.talk(!!m.on); break;
         case 'nav':
           if (m.v === page) break;
@@ -252,6 +258,14 @@
       if (kind === 'motors') { var m = list.filter(function (a) { return a.st.motors && a.st.motors.status !== 'none'; }); if (m.length) list = m; }
       list.sort(function (x, y) { return y.rank - x.rank || y.focusAt - x.focusAt; });
       return list[0] || null;
+    }
+    function routeBooth(m) {              // a photo must go to a booth tab, never to the kiosk even if it ranks higher
+      agents[tab] = { a: localState(), at: Date.now() };
+      var list = Object.keys(agents).map(function (k) { return agents[k]; }).filter(function (x) { return Date.now() - x.at < 6000 && x.a.page === 'booth'; })
+        .map(function (x) { return x.a; }).sort(function (x, y) { return y.rank - x.rank; });
+      var tg = list[0];
+      if (!tg) { L.send({ t: 'note', text: 'Open the Photo booth on the laptop first (Laptop screen → Booth).' }); return; }
+      if (tg.tab === tab) act(m); else if (bc) bc.postMessage({ t: 'cmd', to: tg.tab, m: m });
     }
     function route(m, kind) {
       var tg = pick(kind);
@@ -349,6 +363,7 @@
           break;
         case 'cam': if (m.on) startCam(); else stopCam(); break;
         case 'drive': case 'turn': case 'stop': route(m, 'motors'); break;
+        case 'photo': routeBooth(m); break;
         default: route(m);
       }
     }

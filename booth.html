@@ -10,91 +10,129 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.12.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.13.0">
 <style>
   html, body { height: 100%; } body { overflow: hidden; background: #07090d; color: #fff; }
-  .booth { position: absolute; inset: 0; container-type: size; display: grid; grid-template-columns: 1fr minmax(260px, 30cqw); }
-  .stage { position: relative; display: grid; place-items: center; padding: 3cqmin; }
-  .frame { position: relative; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; border-radius: 2.4cqmin; overflow: hidden; background: #000; border: 1px solid var(--line); }
+  /* Laptop / TV: big camera left, controls right. Phone / tall monitor: camera on top, controls below (media query, so it can style .booth itself) */
+  .booth { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 460px); }
+  .stage { position: relative; display: grid; place-items: center; padding: clamp(10px, 2.5vmin, 32px); min-height: 0; }
+  .frame { position: relative; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; border-radius: clamp(10px, 2vmin, 22px); overflow: hidden; background: #000; border: 1px solid var(--line); container-type: inline-size; }
   .frame video, .frame canvas.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .frame video { transform: scaleX(-1); }
-  .frame.has-shot .buddy, .frame.has-shot .band { display: none; }
-  .frame .buddy { position: absolute; right: 2%; bottom: 0; height: 62%; pointer-events: none; filter: drop-shadow(0 1cqmin 2cqmin rgba(0,0,0,.5)); }
-  .frame .band { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6cqmin 2.4cqmin; background: linear-gradient(to top, rgba(7,9,13,.85), transparent); font: 700 2.6cqmin "Space Grotesk", sans-serif; }
-  .frame .band span { color: #ffb36b; font: 600 1.8cqmin var(--mono); display: block; }
-  .count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 30cqmin var(--mono); color: #fff; text-shadow: 0 1cqmin 4cqmin rgba(0,0,0,.6); pointer-events: none; }
+  .frame.has-shot .buddy, .frame.has-shot .band, .frame.has-shot .neon { display: none; }
+  .frame .buddy { position: absolute; right: 2%; bottom: 0; height: 62%; pointer-events: none; filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)); }
+  .frame .band { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2cqw 3cqw; background: linear-gradient(to top, rgba(7,9,13,.9), transparent); font: 700 max(14px, 3.6cqw) "Space Grotesk", sans-serif; line-height: 1.1; }
+  .frame .band span { color: #ffb36b; font: 600 max(11px, 2.2cqw) var(--mono); display: block; margin-bottom: .4cqw; }
+  .frame .neon { position: absolute; inset: 1.4cqw; border-radius: 1.6cqw; border: .6cqw solid #22d3ee; box-shadow: 0 0 2cqw #22d3ee, inset 0 0 2cqw #e879f9; pointer-events: none; display: none; }
+  .frame[data-frame="neon"] .neon { display: block; }
+  .count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 28cqw var(--mono); color: #fff; text-shadow: 0 1cqw 4cqw rgba(0,0,0,.6); pointer-events: none; }
+  .count.pop { animation: pop .9s ease-out; } @keyframes pop { 0% { transform: scale(1.4); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { opacity: .85; } }
   .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   .flash.go { animation: fl .5s ease; } @keyframes fl { 0% { opacity: .95; } 100% { opacity: 0; } }
-  .side { border-left: 1px solid var(--line); background: var(--panel); padding: 3cqmin; display: flex; flex-direction: column; gap: 2cqmin; overflow: auto; }
-  .side h1 { font-size: 3.4cqmin; margin: 0; line-height: 1.1; }
-  .side p { color: var(--muted); margin: 0; font-size: 1.9cqmin; }
-  .face2 { height: 26cqmin; border-radius: 2cqmin; overflow: hidden; }
+  .hint { position: absolute; left: 50%; top: 4cqw; transform: translateX(-50%); background: rgba(7,9,13,.85); border: 1px solid rgba(255,255,255,.2); padding: 1.2cqw 2.6cqw; border-radius: 999px; font: 600 max(14px, 2.6cqw) "Space Grotesk", sans-serif; white-space: nowrap; }
+  .hint b { color: #ffb36b; }
+  .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 4cqw; font-size: max(14px, 2.4cqw); }
+  .side { border-left: 1px solid var(--line); background: var(--panel); padding: clamp(14px, 2.4vmin, 28px); padding-bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; overflow: auto; min-height: 0; }
+  .side h1 { font-size: clamp(20px, 3.2vmin, 34px); margin: 0; line-height: 1.15; }
+  .side p { color: var(--muted); margin: 0; font-size: clamp(14px, 1.9vmin, 18px); }
+  .topline { display: flex; align-items: center; gap: 10px; }
+  .topline .yx-logo { font-size: clamp(16px, 2.4vmin, 24px); }
+  .mic { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--mono); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; min-height: 36px; }
+  .mic[aria-pressed="true"] { color: #fff; border-color: #22c55e; }
+  .mic .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
+  .mic[data-state="on"] .dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: blink 1.6s infinite; }
+  .mic[data-state="offline"] .dot, .mic[data-state="denied"] .dot { background: #f59e0b; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .face2 { height: clamp(120px, 24vmin, 260px); border-radius: 16px; overflow: hidden; flex: none; }
   .face2 .headbox { width: 100%; height: 100%; }
-  .qrbig { background: #fff; border-radius: 1.6cqmin; padding: 1.2cqmin; width: min(100%, 30cqmin); align-self: center; } .qrbig svg { display: block; width: 100%; height: auto; }
-  .bigbtn { font-size: 2.4cqmin; padding: 1.6cqmin 2.4cqmin; }
-  .status { font: 600 1.8cqmin var(--mono); color: #ffb36b; min-height: 2.4cqmin; }
-  .privacy { font-size: 1.5cqmin !important; margin-top: auto !important; }
-  .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 4cqmin; font-size: 2.4cqmin; }
-  @container (max-aspect-ratio: 1/1) { .booth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .side { border-left: 0; border-top: 1px solid var(--line); } .face2 { display: none; } }
+  .qrbig { background: #fff; border-radius: 14px; padding: 10px; width: min(100%, 280px); align-self: center; } .qrbig svg { display: block; width: 100%; height: auto; }
+  .qrbig:empty { display: none; }
+  .bigbtn { font-size: clamp(17px, 2.4vmin, 24px); padding: 14px 22px; min-height: 52px; }
+  .btn { min-height: 44px; } .kbd { font-size: max(12px, .78em); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .status { font: 600 clamp(13px, 1.8vmin, 16px) var(--mono); color: #ffb36b; min-height: 1.4em; }
+  .status.bad { color: #fca5a5; }
+  .timer { font: 700 clamp(13px, 1.7vmin, 15px) var(--mono); color: var(--muted); }
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opts .btn { font-size: 14px; }
+  .privacy { font-size: max(12px, 1.4vmin) !important; margin-top: auto !important; line-height: 1.45; }
+  @media (max-aspect-ratio: 1/1) {
+    .booth { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .stage { padding: 10px; }
+    .frame { max-height: 58vh; }
+    .side { border-left: 0; border-top: 1px solid var(--line); }
+    .face2 { display: none; }
+    .qrbig { width: min(70vw, 260px); }
+  }
 </style>
 </head>
 <body data-page="booth">
   <div class="booth">
     <div class="stage">
-      <div class="frame" id="frame">
+      <div class="frame" id="frame" data-frame="plain">
         <video id="video" playsinline muted autoplay></video>
         <canvas class="shot" id="shot" hidden></canvas>
         <img class="buddy" id="buddyImg" src="assets/buddy.png" alt="">
-        <div class="band" id="band"><span id="bandDate"></span><b id="bandName">YantraX</b></div>
-        <div class="count" id="count"></div>
+        <div class="neon"></div>
+        <div class="band" id="band"><span id="bandDate"></span><b id="bandName">YantraX</b> · with YantraX</div>
+        <div class="count" id="count" aria-live="assertive"></div>
+        <div class="hint" id="hint" hidden></div>
         <div class="flash" id="flash"></div>
         <div class="msg" id="camMsg">Starting the camera…</div>
       </div>
     </div>
     <aside class="side">
-      <a class="yx-logo" href="index.html" style="font-size:2.4cqmin">YANTRA<span>X</span></a>
+      <div class="topline">
+        <a class="yx-logo" href="index.html">YANTRA<span>X</span></a>
+        <button class="mic" id="mic" type="button" aria-pressed="false" title="Start photos by voice: say “Hey Y, photo” (needs internet)"><span class="dot"></span><span id="micText">🎤 Voice off</span></button>
+      </div>
       <div class="face2 moodpanel" id="facePanel"><div class="headbox" id="headBox"></div></div>
       <section id="vReady">
         <h1>Photo with YantraX</h1>
-        <p style="margin-top:1cqmin">Stand in front of the camera and press the button. You'll get the photo on your phone.</p>
-        <div class="row" style="margin-top:2cqmin"><button class="btn primary lg bigbtn" id="snap" type="button">📸 Take photo <span class="kbd">Space</span></button></div>
+        <p style="margin-top:6px" id="readyText">Stand in front of the camera and press the button. You'll get the photo on your phone.</p>
+        <div class="row" style="margin-top:14px"><button class="btn primary lg bigbtn" id="snap" type="button">📸 Take photo <span class="kbd">Space</span></button></div>
+        <div class="opts" style="margin-top:12px"><button class="btn" id="frameBtn" type="button">Frame: Plain <span class="kbd">N</span></button></div>
       </section>
       <section id="vDone" hidden>
-        <h1>Scan to get your photo</h1>
-        <p style="margin-top:1cqmin">Open your phone camera and point it at the code.</p>
-        <div class="qrbig" id="qr" style="margin-top:2cqmin"></div>
-        <div class="status" id="status"></div>
-        <div class="row" style="margin-top:1cqmin;display:flex;gap:1cqmin;flex-wrap:wrap">
+        <h1 id="doneTitle">Scan to get your photo</h1>
+        <p style="margin-top:6px" id="doneText">Open your phone camera and point it at the code.</p>
+        <div class="qrbig" id="qr" style="margin-top:12px"></div>
+        <div class="status" id="status" role="status"></div>
+        <div class="timer" id="timer"></div>
+        <div class="row" style="margin-top:8px">
           <button class="btn" id="again" type="button">↻ Retake <span class="kbd">R</span></button>
           <button class="btn" id="done" type="button">Done <span class="kbd">Esc</span></button>
         </div>
       </section>
-      <p class="privacy muted">Photos go straight from this laptop to your phone. Nothing is uploaded or kept: the photo is deleted after 2 minutes. Needs internet on both.</p>
+      <p class="privacy muted" id="privacy"></p>
     </aside>
   </div>
-  <script src="js/orient.js?v=0.12.0"></script>
-  <script src="js/core.js?v=0.12.0"></script>
+  <script src="js/orient.js?v=0.13.0"></script>
+  <script src="js/core.js?v=0.13.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.12.0"></script>
+  <script src="js/qr.js?v=0.13.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.12.0"></script>
-  <script src="js/remote.js?v=0.12.0"></script>
+  <script src="js/robotvoice.js?v=0.13.0"></script>
+  <script src="js/remote.js?v=0.13.0"></script>
+  <script src="js/listen.js?v=0.13.0"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
-    var S = YX.settings, head = null, stream = null, photo = null, peer = null, token = '', forgetT = null, busy = false, delivered = 0;
-    var KEEP = 120000;
+    var S = YX.settings, head = null, stream = null, photo = null, peer = null, token = '', forgetT = null, openT = null, timerT = null;
+    var busy = false, cancelled = false, countT = null, delivered = 0, keepUntil = 0, coolUntil = 0, askUntil = 0, askT = null;
+    var KEEP = 120000, COOL = 8000, ASK = 5000, PEER_WAIT = 8000;
 
-    /* camera */
+    /* ---------- camera ---------- */
     function startCam() {
       var id = S.get('cameraId');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camMsg').textContent = 'This browser can\'t use the camera. Open the page in Chrome on the laptop.'; return; }
       navigator.mediaDevices.getUserMedia({ video: { deviceId: id ? { exact: id } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
         .then(function (s) { stream = s; $('video').srcObject = s; $('camMsg').hidden = true; })
-        .catch(function (e) { $('camMsg').textContent = e.name === 'NotAllowedError' ? 'Camera blocked — allow the camera for this site.' : 'No camera found on this laptop.'; });
+        .catch(function (e) { $('camMsg').textContent = e.name === 'NotAllowedError' ? 'Camera blocked — allow the camera for this site.' : e.name === 'NotReadableError' ? 'The camera is busy in another app. Close it and reload.' : 'No camera found on this laptop.'; });
     }
 
-    /* YantraX */
-    import('./js/buddy.js?v=0.12.0').then(function (m) {
+    /* ---------- YantraX ---------- */
+    import('./js/buddy.js?v=0.13.0').then(function (m) {
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       return m.createBuddy($('headBox'));
     }).then(function (h) {
@@ -103,19 +141,74 @@
     }).catch(function () {});
     function speak(t) { if (window.YXVoice) YXVoice.say(t, { style: 'normal', onStart: function () { if (head) head.talk(true); }, onEnd: function () { if (head) head.talk(false); } }); }
 
-    /* take a photo */
+    /* ---------- sounds (made in the browser, no files) ---------- */
+    var actx = null;
+    function audio() {
+      try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx.state === 'running' ? actx : null; } catch (e) { return null; }
+    }
+    function beep(f, dur) {
+      var a = audio(); if (!a) return;
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function shutter() {
+      var a = audio(); if (!a) return;
+      var n = Math.floor(a.sampleRate * 0.12), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.value = 0.6;
+      s.buffer = b; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+    }
+    document.addEventListener('pointerdown', audio, { once: true }); document.addEventListener('keydown', audio, { once: true });
+
+    /* ---------- frames ---------- */
+    var FRAMES = ['plain', 'neon'], FRAME_NAMES = { plain: 'Plain', neon: 'Neon' };
+    function setFrame(f) { $('frame').dataset.frame = f; $('frameBtn').innerHTML = 'Frame: ' + FRAME_NAMES[f] + ' <span class="kbd">N</span>'; try { localStorage.setItem('yantrax-booth-frame', f); } catch (e) {} }
+    function nextFrame() { var i = FRAMES.indexOf($('frame').dataset.frame); setFrame(FRAMES[(i + 1) % FRAMES.length]); }
+    try { var fr = localStorage.getItem('yantrax-booth-frame'); if (FRAMES.indexOf(fr) >= 0) setFrame(fr); } catch (e) {}
+    $('frameBtn').addEventListener('click', nextFrame);
+
+    /* ---------- state ---------- */
+    function ready() { return !$('vReady').hidden && !busy; }           // the only state where a photo may start
+    function show(v) { $('vReady').hidden = v !== 'ready'; $('vDone').hidden = v !== 'done'; if (v === 'ready') { clearInterval(timerT); $('timer').textContent = ''; } }
+    function hint(html, ms) {
+      clearTimeout(hint.t); if (!html) { $('hint').hidden = true; return; }
+      $('hint').innerHTML = html; $('hint').hidden = false;
+      if (ms) hint.t = setTimeout(function () { $('hint').hidden = true; }, ms);
+    }
+
+    /* ---------- take a photo ---------- */
     function snap() {
-      if (busy || !stream) return;
-      busy = true; forget(); show('ready');
+      if (!ready() || !stream) return false;
+      busy = true; cancelled = false; askUntil = 0; hint('');
       if (head) { head.stopAntic(); head.mood('excited'); }
       var n = 3;
-      speak('Get ready!');
       (function step() {
-        $('count').textContent = n || '';
+        if (cancelled) return;
+        var c = $('count');
+        c.textContent = n || ''; c.classList.remove('pop'); void c.offsetWidth; if (n) c.classList.add('pop');
         if (n === 0) { capture(); return; }
+        beep(n === 1 ? 1180 : 880, 0.16);
+        if (n === 2) speak('Say cheese!');
         if (n === 1 && head) head.react('celebrate');
-        n--; setTimeout(step, 1000);
+        n--; countT = setTimeout(step, 1000);
       })();
+      return true;
+    }
+    function cancelCountdown() {
+      if (!busy || photo) return false;
+      cancelled = true; busy = false; clearTimeout(countT); $('count').textContent = ''; coolUntil = Date.now() + COOL;
+      if (head) head.mood('neutral'); hint('Photo cancelled', 1800);
+      return true;
+    }
+    function fitText(g, text, font, size, maxW) {
+      do { g.font = font.replace('{s}', size); if (g.measureText(text).width <= maxW || size <= 12) break; size = Math.floor(size * 0.92); } while (true);
+      return size;
+    }
+    function fontsReady() {
+      if (!document.fonts || !document.fonts.load) return Promise.resolve();
+      var p = Promise.all([document.fonts.load('700 40px "Space Grotesk"'), document.fonts.load('600 24px "JetBrains Mono"')]).catch(function () {});
+      return Promise.race([p, new Promise(function (r) { setTimeout(r, 300); })]);
     }
     function capture() {
       var v = $('video'), c = $('shot'), W = 1280, H = 720;
@@ -123,70 +216,167 @@
       var g = c.getContext('2d'), vw = v.videoWidth || W, vh = v.videoHeight || H, k = Math.max(W / vw, H / vh);
       g.save(); g.translate(W, 0); g.scale(-1, 1);                       // mirrored like a selfie
       g.drawImage(v, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k); g.restore();
-      var bi = $('buddyImg'); if (bi.complete && bi.naturalWidth) { var bh = H * 0.62, bw = bh * bi.naturalWidth / bi.naturalHeight; g.drawImage(bi, W - bw - W * 0.02, H - bh, bw, bh); }
-      var grd = g.createLinearGradient(0, H - 140, 0, H); grd.addColorStop(0, 'rgba(7,9,13,0)'); grd.addColorStop(1, 'rgba(7,9,13,.88)');
-      g.fillStyle = grd; g.fillRect(0, H - 140, W, 140);
-      g.fillStyle = '#ffb36b'; g.font = '600 22px "JetBrains Mono", monospace'; g.fillText($('bandDate').textContent, 34, H - 64);
-      g.fillStyle = '#fff'; g.font = '700 38px "Space Grotesk", sans-serif'; g.fillText($('bandName').textContent + ' · with YantraX', 34, H - 22);
+      shutter();
       $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
       $('count').textContent = '';
-      c.hidden = false; $('frame').classList.add('has-shot');
-      c.toBlob(function (b) {
-        b.arrayBuffer().then(function (buf) { photo = buf; offer(); });
-      }, 'image/jpeg', 0.86);
+      fontsReady().then(function () {
+        var bi = $('buddyImg'); if (bi.complete && bi.naturalWidth) { var bh = H * 0.62, bw = bh * bi.naturalWidth / bi.naturalHeight; g.drawImage(bi, W - bw - W * 0.02, H - bh, bw, bh); }
+        if ($('frame').dataset.frame === 'neon') {
+          var m = W * 0.014, r = W * 0.016;
+          g.save(); g.lineWidth = W * 0.006; g.strokeStyle = '#22d3ee'; g.shadowColor = '#22d3ee'; g.shadowBlur = W * 0.02;
+          if (g.roundRect) { g.beginPath(); g.roundRect(m, m, W - 2 * m, H - 2 * m, r); g.stroke(); } else g.strokeRect(m, m, W - 2 * m, H - 2 * m);
+          g.strokeStyle = '#e879f9'; g.shadowColor = '#e879f9'; g.lineWidth = W * 0.002; g.strokeRect(m * 2, m * 2, W - 4 * m, H - 4 * m); g.restore();
+        }
+        var band = H * 0.17, pad = W * 0.03, grd = g.createLinearGradient(0, H - band * 1.25, 0, H);
+        grd.addColorStop(0, 'rgba(7,9,13,0)'); grd.addColorStop(1, 'rgba(7,9,13,.9)');
+        g.fillStyle = grd; g.fillRect(0, H - band * 1.25, W, band * 1.25);
+        var name = $('bandName').textContent + ' · with YantraX', maxW = W * 0.68;
+        var ds = fitText(g, $('bandDate').textContent, '600 {s}px "JetBrains Mono", monospace', Math.round(H * 0.04), maxW);
+        g.fillStyle = '#ffb36b'; g.textBaseline = 'alphabetic'; g.fillText($('bandDate').textContent, pad, H - band * 0.58 - ds * 0.2);
+        fitText(g, name, '700 {s}px "Space Grotesk", sans-serif', Math.round(H * 0.066), maxW);
+        g.fillStyle = '#fff'; g.fillText(name, pad, H - band * 0.2);
+        c.hidden = false; $('frame').classList.add('has-shot');
+        c.toBlob(function (b) { b.arrayBuffer().then(function (buf) { photo = buf; offer(); }); }, 'image/jpeg', 0.86);
+      });
       if (head) head.react('thankYou');
-      speak('Lovely! Scan the code to get your photo.');
       busy = false;
+      // show the result straight away, with the QR coming; no internet is reported instead of leaving people stuck
+      $('qr').innerHTML = ''; $('status').className = 'status'; $('status').textContent = 'Preparing your QR code…';
+      $('doneTitle').textContent = 'Scan to get your photo'; $('doneText').textContent = 'Open your phone camera and point it at the code.';
+      show('done'); startTimer();
     }
 
-    /* hand the photo to the visitor's phone, directly */
+    /* ---------- hand the photo to the visitor's phone, directly ---------- */
     function offer() {
       if (peer) { try { peer.destroy(); } catch (e) {} }
       token = Math.random().toString(36).slice(2, 10);
-      var id = 'yantrax-v02-photo-' + Math.random().toString(36).slice(2, 12);
-      peer = new Peer(id, YXRemote.peerOpts());
+      var id = 'yantrax-v02-photo-' + Math.random().toString(36).slice(2, 12), opened = false;
+      try { peer = new Peer(id, YXRemote.peerOpts()); } catch (e) { noNet(); return; }
+      clearTimeout(openT); openT = setTimeout(function () { if (!opened) noNet(); }, PEER_WAIT);
       peer.on('open', function () {
+        opened = true; clearTimeout(openT);
         $('qr').innerHTML = YXQR.svg(YX.siteBase() + 'get.html#' + id + '.' + token, { label: 'QR code to download your photo', margin: 1 });
-        $('status').textContent = 'Photo ready · deleted in 2 minutes';
-        show('done');
+        $('status').className = 'status'; $('status').textContent = 'Photo ready';
+        speak('Lovely! Scan the code to get your photo.');
       });
       peer.on('connection', function (conn) {
         conn.on('data', function (m) {
           if (!m || m.t !== 'hi') return;
           if (m.token !== token || !photo) { conn.send({ t: 'gone' }); return; }
           conn.send({ t: 'photo', name: 'yantrax-photo.jpg', data: photo });
-          delivered++; $('status').textContent = '✓ Sent to ' + delivered + ' phone' + (delivered === 1 ? '' : 's') + ' · deleted in 2 minutes';
+          delivered++; $('status').className = 'status'; $('status').textContent = '✓ Sent to ' + delivered + ' phone' + (delivered === 1 ? '' : 's');
           if (head) head.react('greet');
         });
       });
-      peer.on('error', function (e) { if (/network|server|socket/.test(e.type)) $('status').textContent = 'No internet — the photo can\'t be sent right now'; });
+      peer.on('error', function (e) { if (!opened && /network|server|socket|unavailable|browser/.test(e.type || '')) noNet(); });
       delivered = 0;
-      clearTimeout(forgetT); forgetT = setTimeout(function () { forget(); show('ready'); }, KEEP);
+    }
+    function noNet() {
+      clearTimeout(openT);
+      if ($('vDone').hidden) return;
+      $('qr').innerHTML = '';
+      $('doneTitle').textContent = 'No internet right now';
+      $('doneText').textContent = 'The photo can\'t be sent to phones without internet. Take a picture of the screen with your phone, or retake later.';
+      $('status').className = 'status bad'; $('status').textContent = 'QR code unavailable — no internet';
+    }
+    function startTimer() {
+      keepUntil = Date.now() + KEEP; clearTimeout(forgetT); clearInterval(timerT);
+      forgetT = setTimeout(function () { forget(); show('ready'); }, KEEP);
+      var tick = function () { var s = Math.max(0, Math.ceil((keepUntil - Date.now()) / 1000)); $('timer').textContent = 'Deleted in ' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+      tick(); timerT = setInterval(tick, 1000);
     }
     function forget() {
-      clearTimeout(forgetT); photo = null; token = '';
+      clearTimeout(forgetT); clearTimeout(openT); clearInterval(timerT); photo = null; token = '';
       if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
       var c = $('shot'); c.hidden = true; $('frame').classList.remove('has-shot'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
-      $('qr').innerHTML = '';
+      $('qr').innerHTML = ''; $('timer').textContent = ''; coolUntil = Date.now() + COOL;
     }
-    function show(v) { $('vReady').hidden = v !== 'ready'; $('vDone').hidden = v !== 'done'; }
 
-    $('snap').addEventListener('click', snap);
-    $('again').addEventListener('click', function () { forget(); show('ready'); snap(); });
+    /* ---------- hands-free: "Hey Y" / "Hi YantraX, photo", the phone remote, a presenter clicker ---------- */
+    function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
+    var HEY = '(?:hey|hi|hai|hay|a|ae|aye)', Y = '(?:y|why|wai|vai|wy|wye)';   // separate words only: a bare "hey" must not count
+    var NAME = '(?:yantra ?x|yantrax|yantrix|yantra|tantrax|santrax|antrax|yantraks)';
+    var PHOTO = '(?:take (?:a |my |our )?)?(?:photo|picture|pic|selfie|cheese|click)(?: please)?';
+    var RX = {
+      wake: new RegExp('^' + HEY + ' ' + Y + '$'),
+      direct: new RegExp('^(?:' + HEY + ' ' + Y + '|(?:(?:hey|hi|hello|ok|okay) )?' + NAME + ') ' + PHOTO + '$'),
+      confirm: /^(?:say )?(?:cheese|yes|yeah|yes please|photo|click|ok|okay)$/
+    };
+    function classify(text) {
+      var t = norm(text);
+      if (RX.direct.test(t)) return 'direct';
+      if (RX.wake.test(t)) return 'wake';
+      if (RX.confirm.test(t)) return 'confirm';
+      return null;
+    }
+    function handsFree(source, kind) {          // returns a reason string when nothing happened
+      if (document.visibilityState !== 'visible') return 'hidden';
+      if (!ready()) return busy ? 'counting' : 'photo showing';
+      if (!stream) return 'no camera';
+      if (Date.now() < coolUntil) return 'cooldown';
+      if (kind === 'wake') {
+        askUntil = Date.now() + ASK;
+        if (head) head.react('greet');
+        speak('Want a photo? Say cheese!');
+        hint('Say <b>cheese</b> or press <b>Space</b>', ASK);
+        clearTimeout(askT); askT = setTimeout(function () { askUntil = 0; }, ASK);
+        return 'asked';
+      }
+      snap(); return 'started';
+    }
+    function onPhrase(alts) {                    // called by js/listen.js with what speech recognition heard
+      if (!S.get('boothVoice')) return false;
+      for (var i = 0; i < alts.length; i++) {
+        var k = classify(alts[i]);
+        if (k === 'direct') { handsFree('voice', 'direct'); return true; }
+        if (k === 'wake') { handsFree('voice', 'wake'); return true; }
+        if (k === 'confirm' && Date.now() < askUntil) { askUntil = 0; handsFree('voice', 'direct'); return true; }
+      }
+      return false;
+    }
+    window.yxBoothTest = { classify: classify, onPhrase: onPhrase, handsFree: handsFree, state: function () { return { ready: ready(), busy: busy, photo: !!photo, cool: Math.max(0, coolUntil - Date.now()), asking: Date.now() < askUntil }; } };
+
+    /* ---------- voice switch (off by default; the privacy note says what it does) ---------- */
+    var PRIV_OFF = 'Photos go straight from this laptop to your phone. Nothing is uploaded or kept: the photo is deleted after 2 minutes. Needs internet on both.';
+    var PRIV_ON = 'Photos go straight from this laptop to your phone and are deleted after 2 minutes; they are never uploaded. Voice start is on: Chrome sends what the microphone hears to Google to recognise “Hey Y”. Nothing is recorded.';
+    function micState(s) {
+      var on = !!S.get('boothVoice'), b = $('mic');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.dataset.state = on ? s : 'off';
+      $('micText').textContent = !on ? '🎤 Voice off' : s === 'on' ? '🎤 Say “Hey Y”' : s === 'offline' ? '🎤 Voice needs internet — use Space' : s === 'denied' ? '🎤 Microphone blocked' : s === 'unavailable' ? '🎤 Voice not available here' : '🎤 Starting…';
+      $('privacy').textContent = on ? PRIV_ON : PRIV_OFF;
+      $('readyText').textContent = 'Stand in front of the camera and press the button' + (on && s === 'on' ? ' or say “Hey Y, photo”' : '') + '. You\'ll get the photo on your phone.';
+    }
+    function applyVoice() {
+      if (!window.YXListen) return;
+      if (S.get('boothVoice')) YXListen.start({ wake: true, claps: false, head: function () { return head; }, onPhrase: onPhrase, onStatus: micState });
+      else { YXListen.stop(); }
+      micState(YXListen.status());
+    }
+    $('mic').addEventListener('click', function () { S.set('boothVoice', !S.get('boothVoice')); applyVoice(); });
+
+    /* ---------- controls ---------- */
+    $('snap').addEventListener('click', function () { snap(); });
+    $('again').addEventListener('click', function () { forget(); show('ready'); coolUntil = 0; snap(); });
     $('done').addEventListener('click', function () { forget(); show('ready'); });
     window.YX_KEYS = function (e, k) {
-      if (k === ' ' || k === 'enter') { e.preventDefault(); if ($('vDone').hidden) snap(); return true; }
-      if (k === 'r') { $('again').click(); return true; }
-      if (k === 'escape') { $('done').click(); return true; }
+      if (busy && (k === ' ' || k === 'escape')) { e.preventDefault(); cancelCountdown(); return true; }
+      if (k === ' ' || k === 'enter' || k === 'pagedown' || k === 'arrowright') { e.preventDefault(); if (ready()) snap(); return true; }   // presenter clickers send Page Down / →
+      if (k === 'r') { if (!$('vDone').hidden) $('again').click(); return true; }
+      if (k === 'escape') { if (!$('vDone').hidden) $('done').click(); return true; }
+      if (k === 'n') { nextFrame(); return true; }
+      if (k === 'v') { $('mic').click(); return true; }
       if (k === 'f') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (er) {} return true; }
       return false;
     };
-    YX.shortcuts([['Photo booth', [['Space / Enter', 'Take photo'], ['R', 'Retake'], ['Esc', 'Done (delete photo)'], ['F', 'Full screen']]]]);
+    YX.shortcuts([['Photo booth', [['Space / Enter', 'Take photo (or cancel the countdown)'], ['Page Down / →', 'Take photo (presenter clicker)'], ['R', 'Retake'], ['Esc', 'Done (delete photo) · cancel countdown'], ['N', 'Change frame'], ['V', 'Voice start on/off'], ['F', 'Full screen']]]]);
     window.addEventListener('pagehide', forget);
 
     $('bandDate').textContent = new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
     YX.loadEvent().then(function (ev) { if (ev.name) $('bandName').textContent = ev.name; }).catch(function () {});
-    window.yxRemote = YXRemote.host({ page: 'booth', head: function () { return head; }, projects: function () { return YX.loadProjects(); }, beforeSpeak: function () { if (window.YXVoice) YXVoice.hush(); } });
+    window.yxRemote = YXRemote.host({ page: 'booth', head: function () { return head; }, projects: function () { return YX.loadProjects(); },
+      beforeSpeak: function () { if (window.YXVoice) YXVoice.hush(); },
+      snap: function () { var r = handsFree('remote', 'direct'); return r === 'started' ? true : r; } });
+    micState('off'); applyVoice();
     startCam();
   })();
   </script>

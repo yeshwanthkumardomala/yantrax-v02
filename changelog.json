@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "0.13.0",
+      "date": "2026-12-23",
+      "title": "Photo booth upgrade",
+      "items": [
+        {
+          "text": "Photo booth fits every screen: camera on top and controls below on phones and portrait monitors, nothing cut off, bigger text",
+          "link": "booth.html"
+        },
+        {
+          "text": "Readable caption on every photo (event name and date sized to the photo), countdown with beeps, a shutter sound, \"Say cheese!\" and a neon frame (N)"
+        },
+        {
+          "text": "Say \"Hey Y\" (then \"cheese\") or \"Hey Y, photo\" to start a photo hands-free — switch it on with the 🎤 button; needs internet, off by default"
+        },
+        {
+          "text": "Phone remote: 📸 Booth photo button, sent only to the booth screen; a presenter clicker (Page Down / →) also takes a photo"
+        },
+        {
+          "text": "No internet? The booth now says so straight away with Retake and Done, instead of showing the photo with no QR code"
+        },
+        {
+          "text": "Live \"Deleted in 1:42\" timer; Space or Esc cancels the countdown; a waiting photo can't be replaced by voice or the remote"
+        }
+      ]
+    },
+    {
       "version": "0.12.0",
       "date": "2026-12-23",
       "title": "Joined with CIRCUX OS",

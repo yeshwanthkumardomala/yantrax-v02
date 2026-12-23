@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.12.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.13.0">
 <style>
   html, body { height: 100%; }
   body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -156,6 +156,7 @@
           <button class="tbtn" type="button" data-mood="love">😍<small>Love</small></button>
           <button class="tbtn" type="button" data-mood="cool">😎<small>Cool</small></button>
           <button class="tbtn" type="button" data-mood="excited">🤩<small>Excited</small></button>
+          <button class="tbtn" type="button" data-photo="1">📸<small>Booth photo</small></button>
         </div>
 
         <div id="annBox" hidden>
@@ -261,7 +262,7 @@
   </div>
   <div class="note" id="note" role="status"></div>
 
-  <script src="js/core.js?v=0.12.0"></script>
+  <script src="js/core.js?v=0.13.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
   <script>
   (function () {
@@ -482,6 +483,7 @@
       else if (b.dataset.mode) send({ t: 'mode', v: b.dataset.mode });
       else if (b.dataset.mood) send({ t: 'mood', v: b.dataset.mood });
       else if (b.dataset.antic) send({ t: 'antic', v: b.dataset.antic });
+      else if (b.dataset.photo) { if (!send({ t: 'photo' })) note('Not connected'); }
       else if (b.dataset.emode) send({ t: 'eventMode', v: b.dataset.emode });
       else if (b.dataset.ann) send({ t: 'announce', id: b.dataset.ann });
       else if (b.dataset.turn) { if (!send({ t: 'turn', deg: +b.dataset.turn })) note('Not connected'); }

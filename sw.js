@@ -3,7 +3,7 @@
    - Fonts, the face-tracking library and model: saved after first use, so the camera works offline too.
    - The phone-remote link service is never cached (it needs the internet anyway).
    The file list below is written by tools/build-sw.py — run it after adding files. */
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 const CACHE = 'yantrax-' + VERSION;
 const EXT = 'yantrax-ext-1';
 const PRECACHE = ["404.html", "admin.html", "booth.html", "cards.html", "get.html", "index.html", "kiosk.html", "remote.html", "report.html", "screen2.html", "showcase.html", "whats-new.html", "css/yantrax.css", "js/brain.js", "js/buddy.js", "js/circuit.js", "js/circux.js", "js/core.js", "js/facekeys.js", "js/gyro.js", "js/hardware.js", "js/listen.js", "js/lock.js", "js/motors.js", "js/orient.js", "js/presence.js", "js/qr.js", "js/remote.js", "js/robotvoice.js", "js/schedule.js", "js/slides.js", "js/stats.js", "js/stk500.js", "js/ticker.js", "js/zip.js", "js/vendor/peerjs.min.js", "js/vendor/qrcode.js", "js/vendor/three.module.min.js", "assets/apple-touch-icon.png", "assets/buddy-404.png", "assets/buddy.png", "assets/favicon-64.png", "assets/icon-192.png", "assets/icon-512.png", "assets/og.png", "projects/index.json", "projects/qurex/project.json", "projects/sahayak/project.json", "projects/smart-irrigation/project.json", "projects/smart-irrigation/circuit.json", "projects/qurex/photo.jpg", "projects/sahayak/photo.jpg", "projects/smart-irrigation/photo.jpg", "event.json", "changelog.json", "manifest.webmanifest", "firmware/manifest.json", "firmware/yantrax-sensors/yantrax-sensors.uno.hex", "firmware/yantrax-sensors/yantrax-sensors.ino", "./"];
