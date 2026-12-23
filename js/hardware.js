@@ -176,7 +176,7 @@
     } catch (e) {
       port = null;
       var busy = /already open|Failed to open/i.test(e.message || '');
-      setStatus(busy ? 'busy' : 'error', busy ? 'Another tab or app is using the board. Close it (e.g. Arduino IDE Serial Monitor or another YantraX tab).' : e.message);
+      setStatus(busy ? 'busy' : 'error', busy ? 'Another tab or app is using the board. Close it (e.g. Arduino IDE Serial Monitor, another YantraX tab, or CIRCUX Hardware Lab if it is connected to this board — CIRCUX should use the project boards, not YantraX\'s).' : e.message);
       return;
     }
     // The Uno restarts when the port opens: give it ~2 s, then ask who it is

@@ -1,6 +1,35 @@
 {
   "releases": [
     {
+      "version": "0.12.0",
+      "date": "2026-12-23",
+      "title": "Joined with CIRCUX OS",
+      "items": [
+        {
+          "text": "Open YantraX from the CIRCUX home screen (YantraX guide tile) and it shows that event's projects: no more entering projects twice",
+          "link": "admin.html#circux"
+        },
+        {
+          "text": "Each project's PDF uploaded in CIRCUX becomes kiosk slides automatically, prepared once on this laptop"
+        },
+        {
+          "text": "The kiosk shows each stand's CIRCUX QR code, so visitors' scans are counted in CIRCUX"
+        },
+        {
+          "text": "New CIRCUX announcements are said aloud with a banner; winners are announced only after an organiser publishes results in CIRCUX"
+        },
+        {
+          "text": "While explaining a project with a sensor connected in CIRCUX, YantraX mentions its current reading"
+        },
+        {
+          "text": "YantraX's visitor counts appear in CIRCUX. YantraX only reads from CIRCUX and can't change anything there"
+        },
+        {
+          "text": "Works on the venue Wi-Fi without internet, because CIRCUX serves YantraX from the same laptop"
+        }
+      ]
+    },
+    {
       "version": "0.11.0",
       "date": "2026-12-23",
       "title": "Make a project from a PDF",

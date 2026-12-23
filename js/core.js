@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.11.0';
+  var VERSION = '0.12.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -47,7 +47,13 @@
     tickerLines: '',       // extra ticker lines, one per line (sponsors, Wi-Fi tips …)
     listenClaps: false,    // laptop microphone: two claps wake YantraX
     listenWake: false,     // laptop microphone: "Hi YantraX" makes it greet (needs internet)
-    lockPin: ''            // PIN for Control Centre and leaving the kiosk ('' = no lock)
+    lockPin: '',           // PIN for Control Centre and leaving the kiosk ('' = no lock)
+    circuxKey: '',         // CIRCUX OS link key (set when YantraX is opened from the CIRCUX home screen)
+    circuxBase: '',        // CIRCUX address ('' = the same address this page came from)
+    circuxMix: false,      // also show YantraX's own projects next to the CIRCUX ones
+    circuxSpeakAnn: true,  // say CIRCUX announcements aloud
+    circuxWinners: true,   // announce the winners once an organiser publishes results in CIRCUX
+    circuxLive: true       // mention live sensor readings while explaining
   };
   // Event modes: one tap changes several settings together
   var MODES = {
@@ -74,6 +80,14 @@
     return s;
   }
   var current = read();
+  // Opened from CIRCUX (home → YantraX tile): the link key arrives in the address fragment, which never reaches any server
+  (function () {
+    var m = /[#&]circux=([0-9a-f]{32})/i.exec(location.hash || '');
+    if (!m) return;
+    current.circuxKey = m[1].toLowerCase(); current.circuxBase = '';
+    try { localStorage.setItem(KEY, JSON.stringify(current)); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  })();
   var settings = {
     get: function (k) { return k ? current[k] : JSON.parse(JSON.stringify(current)); },
     set: function (k, v) {
@@ -121,7 +135,10 @@
     if (t === 'custom' && normalise(current.qrCustom)) return normalise(current.qrCustom);
     return siteBase();
   }
-  function projectUrl(slug, base) { return (base || qrBase()) + 'showcase.html' + (slug ? '#' + slug : ''); }
+  function projectUrl(slug, base) {
+    if (slug && window.YX && YX._qrOverride && YX._qrOverride[slug]) return YX._qrOverride[slug];   // CIRCUX stand QR
+    return (base || qrBase()) + 'showcase.html' + (slug ? '#' + slug : '');
+  }
 
   /* ---------- Data ---------- */
   function getJSON(url) {
@@ -149,8 +166,29 @@
     });
   }
   function loadProjects() {
-    if (!projectsP) projectsP = loadPublished().then(function (list) { return mergeLocal(list); });
+    if (!projectsP) projectsP = (current.circuxKey ? circuxProjects() : loadPublished()).then(function (list) { return mergeLocal(list); });
     return projectsP;
+  }
+  /* ---------- CIRCUX OS link (js/circux.js is loaded only when a link key is saved) ---------- */
+  var circuxP = null;
+  function circuxReady() {
+    if (!current.circuxKey) return Promise.resolve(null);
+    if (window.YXCircux) return Promise.resolve(window.YXCircux);
+    if (!circuxP) circuxP = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = 'js/circux.js?v=' + VERSION;
+      s.onload = function () { res(window.YXCircux); }; s.onerror = function () { circuxP = null; rej(new Error('circux.js failed to load')); };
+      document.head.appendChild(s);
+    });
+    return circuxP;
+  }
+  function circuxProjects() {
+    return circuxReady().then(function (C) { return C.projects(); }).then(function (list) {
+      if (!current.circuxMix) return list;
+      return loadPublished().then(function (own) { return list.concat(own); }, function () { return list; });
+    }).catch(function (e) {
+      console.warn('YantraX: CIRCUX projects unavailable, showing YantraX projects instead —', e && e.message);
+      return loadPublished();
+    });
   }
 
   /* ---------- Projects edited on this laptop (Control Centre → Projects) ----------
@@ -186,7 +224,7 @@
   };
   // Other open YantraX screens pick up edits: simple pages reload, the kiosk reloads when it is not mid-tour
   window.addEventListener('storage', function (e) {
-    if (e.key !== LOCAL) return;
+    if (e.key !== LOCAL && e.key !== 'yantrax-circux-guess') return;
     projectsP = null;
     var pg = document.body && document.body.getAttribute('data-page');
     if (pg === 'home' || pg === 'projects') location.reload();
@@ -273,8 +311,14 @@
     settings: settings,
     siteBase: siteBase, qrBase: qrBase, projectUrl: projectUrl, normaliseUrl: normalise,
     getJSON: getJSON, loadEvent: loadEvent, loadProjects: loadProjects, projectsLocal: projectsLocal,
-    esc: esc, toast: toast, loadError: loadError, shortcuts: shortcuts, showShortcuts: toggleHelp
+    esc: esc, toast: toast, loadError: loadError, shortcuts: shortcuts, showShortcuts: toggleHelp,
+    VERSION: VERSION, circuxReady: circuxReady, _resetProjects: function () { projectsP = null; }
   };
+  // Pages that show YantraX keep in step with CIRCUX (new projects, announcements, published winners)
+  document.addEventListener('DOMContentLoaded', function () {
+    var pg = document.body && document.body.getAttribute('data-page');
+    if (current.circuxKey && /^(home|kiosk|projects|booth|admin)$/.test(pg || '')) circuxReady().then(function (C) { if (C) C.startSync({ page: pg }); }).catch(function () {});
+  });
 
   /* ---------- Offline copy + install as an app ---------- */
   var installEvt = null;

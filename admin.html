@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.11.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.12.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -556,6 +556,39 @@
       </div>
     </section>
 
+    <!-- CIRCUX OS link -->
+    <section class="card" style="margin-top:16px" aria-labelledby="cxH" id="circux">
+      <h2 id="cxH">CIRCUX event link <span id="cxBadge"><span class="badge">Off</span></span></h2>
+      <p class="muted" style="margin:-4px 0 14px;font-size:.9rem">Joined to CIRCUX OS, YantraX shows that event's projects (their PDFs become slides), uses each stand's CIRCUX QR code, says CIRCUX announcements, mentions live sensor readings and announces the winners once an organiser publishes results. YantraX only reads from CIRCUX; it can't change anything there.</p>
+      <div id="cxOff">
+        <p style="margin:0 0 12px;font-size:.92rem">To join: on the CIRCUX laptop open the CIRCUX home screen and click the <b>YantraX guide</b> tile (or Event manager → Displays → Open YantraX). It opens this page already linked.</p>
+        <details><summary class="muted" style="cursor:pointer">Link another YantraX laptop by hand</summary>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <div class="field" style="flex:1;min-width:220px;margin:0"><label for="cxBase">CIRCUX address</label><input type="url" id="cxBase" placeholder="http://192.168.1.20:8000" autocomplete="off"></div>
+            <div class="field" style="flex:1;min-width:220px;margin:0"><label for="cxKey">Link key (CIRCUX Event manager → Displays)</label><input type="password" id="cxKey" autocomplete="off" spellcheck="false"></div>
+            <button class="btn primary" id="cxJoin" type="button" style="align-self:end">Join</button>
+          </div>
+          <p class="muted" style="font-size:.84rem;margin:8px 0 0">The YantraX page must be opened over http on the same Wi-Fi (for example from that CIRCUX laptop), because browsers block https pages from reading local addresses.</p>
+        </details>
+      </div>
+      <div id="cxOn" hidden>
+        <p id="cxState" style="margin:0 0 12px"></p>
+        <div>
+          <label class="choice"><input type="checkbox" id="cxAnn"><span>Say CIRCUX announcements<small>New announcements posted in CIRCUX are said aloud by the YantraX screen, with a banner.</small></span></label>
+          <label class="choice"><input type="checkbox" id="cxWin"><span>Announce the winners<small>Only after an organiser presses Publish in CIRCUX. YantraX never sees scores.</small></span></label>
+          <label class="choice"><input type="checkbox" id="cxLive"><span>Mention live sensor readings<small>"Right now, its temperature reads 31 degrees" while explaining a project with a board connected in CIRCUX.</small></span></label>
+          <label class="choice"><input type="checkbox" id="cxMix"><span>Also show YantraX's own projects<small>Off: only this event's CIRCUX projects.</small></span></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn primary" id="cxSync" type="button">Sync now</button>
+          <button class="btn" id="cxPrep" type="button">Prepare PDF slides</button>
+          <button class="btn" id="cxWinNow" type="button">Announce winners now</button>
+          <button class="btn danger" id="cxLeave" type="button">Unlink</button>
+        </div>
+        <p class="muted" id="cxProg" style="font-size:.86rem;margin:10px 0 0" hidden></p>
+      </div>
+    </section>
+
     <!-- Project check -->
     <section class="card" style="margin-top:16px" aria-labelledby="pcH" id="projects">
       <h2 id="pcH">Projects <span id="pcSummary"></span></h2>
@@ -672,25 +705,25 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.11.0"></script>
-  <script src="js/core.js?v=0.11.0"></script>
-  <script src="js/lock.js?v=0.11.0"></script>
+  <script src="js/orient.js?v=0.12.0"></script>
+  <script src="js/core.js?v=0.12.0"></script>
+  <script src="js/lock.js?v=0.12.0"></script>
   <script>YXLock.protectPage();</script>
-  <script src="js/presence.js?v=0.11.0"></script>
+  <script src="js/presence.js?v=0.12.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.11.0"></script>
+  <script src="js/qr.js?v=0.12.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.11.0"></script>
-  <script src="js/remote.js?v=0.11.0"></script>
-  <script src="js/stats.js?v=0.11.0"></script>
-  <script src="js/zip.js?v=0.11.0"></script>
-  <script src="js/slides.js?v=0.11.0"></script>
-  <script src="js/pdfimport.js?v=0.11.0"></script>
-  <script src="js/facekeys.js?v=0.11.0"></script>
-  <script src="js/schedule.js?v=0.11.0"></script>
-  <script src="js/stk500.js?v=0.11.0"></script>
-  <script src="js/hardware.js?v=0.11.0"></script>
-  <script src="js/brain.js?v=0.11.0"></script>
+  <script src="js/robotvoice.js?v=0.12.0"></script>
+  <script src="js/remote.js?v=0.12.0"></script>
+  <script src="js/stats.js?v=0.12.0"></script>
+  <script src="js/zip.js?v=0.12.0"></script>
+  <script src="js/slides.js?v=0.12.0"></script>
+  <script src="js/pdfimport.js?v=0.12.0"></script>
+  <script src="js/facekeys.js?v=0.12.0"></script>
+  <script src="js/schedule.js?v=0.12.0"></script>
+  <script src="js/stk500.js?v=0.12.0"></script>
+  <script src="js/hardware.js?v=0.12.0"></script>
+  <script src="js/brain.js?v=0.12.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -821,6 +854,7 @@
     function words(t) { return t ? t.trim().split(/\s+/).length : 0; }
     function lines(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
     function slugify(n) { return String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30); }
+    window.loadAll = function () { loadAll(); };
     function loadAll() {
       return YX.loadProjects().then(function (P) {
         CUR = P;
@@ -842,6 +876,7 @@
             if (lvl === 'bad') bad++; else if (lvl === 'warn') warn++;
             var w = words(p.narration);
             var sl = p.slides ? ' <span class="badge ok">' + (Array.isArray(p.slides) ? p.slides.length + ' ' : '') + 'PDF slides' + (p.kioskMode === 'card' ? ' · card in kiosk' : '') + '</span>' : '';
+            if (p.circux) sl = ' <span class="badge">From CIRCUX</span>' + sl;
             var tag = sl + (p.local === 'new' ? ' <span class="badge warn">New · this laptop</span>' : p.local === 'edited' ? ' <span class="badge warn">Edited · this laptop</span>' : '');
             return '<tr style="--c:' + esc(p.accent) + '"><td>' + (i + 1) + '</td>' +
               '<td><div class="pname">' + esc(p.name) + tag + '</div><div class="issues">' + (issues.length ? issues.map(function (x) { return esc(x.t); }).join(' · ') : esc(p.tagline)) + '</div></td>' +
@@ -1027,7 +1062,7 @@
     $('#peZip').addEventListener('click', function () {
       var L = PL.read(), files = [], jobs = [];
       files.push({ name: 'projects/index.json', data: JSON.stringify({ order: CUR.map(function (p) { return p.slug; }) }, null, 2) + '\n' });
-      CUR.filter(function (p) { return p.local; }).forEach(function (p) {
+      CUR.filter(function (p) { return p.local && !p.circux; }).forEach(function (p) {
         var json = { name: p.name, tagline: p.tagline || '', accent: p.accent || '#4f8cff', image: 'photo.jpg', about: p.about || '', how: p.how || [], parts: p.parts || [], narration: p.narration || '' };
         if (p.quiz) json.quiz = p.quiz;
         if (p.circuit) json.circuit = p.circuit;
@@ -1067,7 +1102,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.11.0').then(function (m) {
+    import('./js/buddy.js?v=0.12.0').then(function (m) {
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
@@ -1466,7 +1501,7 @@
   <script>
   /* ---------- Control Centre keys: jump to a section ---------- */
   (function () {
-    var JUMP = [['1', 'emH', 'Event mode'], ['2', 'setH', 'Settings'], ['3', 'flH', 'Face lab'], ['4', 'vsH', 'Visitor stats'], ['5', 'rmH', 'Phone remote'], ['6', 'hwH', 'Body sensors'], ['7', 'pcH', 'Projects'], ['8', 'kbH', 'Keyboard shortcuts'], ['9', 'anH', 'Announcements']];
+    var JUMP = [['1', 'emH', 'Event mode'], ['2', 'setH', 'Settings'], ['3', 'flH', 'Face lab'], ['4', 'vsH', 'Visitor stats'], ['5', 'rmH', 'Phone remote'], ['6', 'hwH', 'Body sensors'], ['7', 'pcH', 'Projects'], ['8', 'kbH', 'Keyboard shortcuts'], ['9', 'anH', 'Announcements'], ['0', 'cxH', 'CIRCUX event link']];
     window.YX_KEYS = function (e, k) {
       var j = JUMP.find(function (x) { return x[0] === k; });
       if (j && !e.shiftKey) { var el = document.getElementById(j[1]); if (el) { el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; } }
@@ -1481,6 +1516,69 @@
     // the phone stays connected while the Control Centre is open; it controls the Face lab YantraX if no YantraX screen is open
     window.yxRemote = YXRemote.host({ page: 'admin', head: function () { return window.yxLabHead; }, brain: function () { return window.yxLabBrain; }, projects: function () { return YX.loadProjects(); } });
     ['lsClaps', 'listenClaps', 'lsWake', 'listenWake'].reduce(function (_, __, i, arr) { if (i % 2) return; var el = document.getElementById(arr[i]), key = arr[i + 1]; el.checked = YX.settings.get(key) === true; el.addEventListener('change', function () { YX.settings.set(key, el.checked); YX.toast(el.checked ? 'On — the YantraX screen will ask for the microphone' : 'Off'); }); }, 0);
+  })();
+  </script>
+  <script>
+  /* ---------- CIRCUX event link ---------- */
+  (function () {
+    var S = YX.settings, $ = function (id) { return document.getElementById(id); };
+    function ago(t) { if (!t) return 'never'; var s = Math.round((Date.now() - t) / 1000); return s < 60 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; }
+    function render() {
+      var on = !!S.get('circuxKey');
+      $('cxOff').hidden = on; $('cxOn').hidden = !on;
+      if (!on) { $('cxBadge').innerHTML = '<span class="badge">Off</span>'; return; }
+      YX.circuxReady().then(function (C) {
+        var st = C.status(), f = C.cached(), sl = C.slides(), nSlides = Object.keys(sl).length;
+        if (!st.at && !render.asked) { render.asked = true; C.feed().then(render, render); }   // first visit: sync straight away
+        var good = st.ok && Date.now() - st.at < 60000;
+        $('cxBadge').innerHTML = good ? '<span class="badge ok">Connected</span>' : C.blocked() ? '<span class="badge bad">Blocked</span>' : '<span class="badge warn">Not reachable</span>';
+        var pub = f && f.published;
+        $('cxState').innerHTML = (C.blocked() ? '<b>' + YX.esc('This page is on https, so the browser blocks the local CIRCUX address. Open YantraX from the CIRCUX laptop instead.') + '</b><br>' : '') +
+          'CIRCUX at <b>' + YX.esc(C.origin()) + '</b> · last sync ' + ago(st.at) + (st.error && !good ? ' · <span style="color:var(--bad)">' + YX.esc(st.error) + '</span>' : '') +
+          '<br>' + (f ? f.projects.length : 0) + ' projects · ' + nSlides + ' with PDF slides · ' + (f ? f.announcements.length : 0) + ' announcements · results ' + (pub ? 'published ' + new Date(pub.at).toLocaleTimeString() : 'not published yet');
+        $('cxWinNow').disabled = !pub;
+      });
+      $('cxAnn').checked = S.get('circuxSpeakAnn') !== false; $('cxWin').checked = S.get('circuxWinners') !== false;
+      $('cxLive').checked = S.get('circuxLive') !== false; $('cxMix').checked = S.get('circuxMix') === true;
+    }
+    [['cxAnn', 'circuxSpeakAnn'], ['cxWin', 'circuxWinners'], ['cxLive', 'circuxLive'], ['cxMix', 'circuxMix']].forEach(function (x) {
+      $(x[0]).addEventListener('change', function () { S.set(x[1], this.checked); YX.toast('Saved'); if (x[1] === 'circuxMix') { YX._resetProjects(); if (window.loadAll) window.loadAll(); } });
+    });
+    $('cxJoin').addEventListener('click', function () {
+      var k = $('cxKey').value.trim().toLowerCase(), b = $('cxBase').value.trim();
+      if (!/^[0-9a-f]{32}$/.test(k)) return YX.toast('The key is 32 letters and numbers — copy it from CIRCUX → Displays');
+      if (b && !/^https?:\/\//i.test(b)) b = 'http://' + b;
+      S.set({ circuxKey: k, circuxBase: b.replace(/\/+$/, '') });
+      YX.circuxReady().then(function (C) { return C.feed(); }).then(function (f) { YX.toast('Joined — ' + f.projects.length + ' projects from CIRCUX'); YX._resetProjects(); render(); if (window.loadAll) window.loadAll(); C2(); })
+        .catch(function (e) { YX.toast(e.message); render(); });
+    });
+    function C2() { YX.circuxReady().then(function (C) { C.startSync({ page: 'admin' }); }); }
+    $('cxSync').addEventListener('click', function () {
+      YX.circuxReady().then(function (C) { return C.feed(); }).then(function (f) { YX.toast('Synced — ' + f.projects.length + ' projects'); YX._resetProjects(); if (window.loadAll) window.loadAll(); render(); }, function (e) { YX.toast(e.message); render(); });
+    });
+    $('cxPrep').addEventListener('click', function () {
+      var p = $('cxProg'); p.hidden = false; p.textContent = 'Checking PDFs…'; this.disabled = true; var btn = this;
+      YX.circuxReady().then(function (C) { return C.prepare(function (i, n, name) { p.textContent = 'Turning ' + name + '\'s PDF into slides (' + i + ' of ' + n + ')…'; }); })
+        .then(function (n) { p.textContent = n ? 'Done — ' + n + ' project' + (n === 1 ? '' : 's') + ' updated. Open screens refresh when idle.' : 'All PDF slides are up to date.'; YX._resetProjects(); if (window.loadAll) window.loadAll(); render(); })
+        .catch(function (e) { p.textContent = 'Couldn\'t prepare slides: ' + e.message; }).then(function () { btn.disabled = false; });
+    });
+    $('cxWinNow').addEventListener('click', function () {
+      YX.circuxReady().then(function (C) {
+        var t = C.winnersText((C.cached() || {}).published);
+        if (!t) return YX.toast('Nothing published in CIRCUX yet');
+        try { localStorage.setItem('yantrax-announce-now', JSON.stringify({ text: t, title: 'Results are in!', at: Date.now() })); } catch (e) {}
+        YX.toast('Sent to the YantraX screen');
+      });
+    });
+    $('cxLeave').addEventListener('click', function () {
+      if (!confirm('Unlink from CIRCUX? YantraX goes back to its own projects. CIRCUX is not changed.')) return;
+      YX.circuxReady().then(function (C) { C.disconnect(); }).catch(function () { S.set({ circuxKey: '', circuxBase: '' }); })
+        .then(function () { YX.toast('Unlinked'); YX._resetProjects(); render(); if (window.loadAll) window.loadAll(); });
+    });
+    S.onChange(function () { render(); });
+    window.addEventListener('storage', function (e) { if (/^yantrax-circux-/.test(e.key || '')) render(); });
+    render(); setInterval(render, 10000);
+    if (S.get('circuxKey') && location.hash === '') { var sec = $('circux'); if (sec && !sessionStorage.getItem('yx-cx-shown')) { sessionStorage.setItem('yx-cx-shown', '1'); setTimeout(function () { sec.scrollIntoView({ behavior: 'smooth' }); }, 900); } }
   })();
   </script>
   <script>

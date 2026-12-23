@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.11.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.12.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -108,6 +108,7 @@
   .qrcard b { font-size: 2.4cqmin; margin-top: 1cqmin; display: block; }
   .qrcard span { font: 1.6cqmin "JetBrains Mono", monospace; color: #666; }
 
+  .cx-prep { position: fixed; left: 50%; bottom: 7cqmin; transform: translateX(-50%); z-index: 50; background: rgba(10,12,18,.9); color: #fff; border: 1px solid rgba(255,255,255,.15); padding: 1.4cqmin 2.4cqmin; border-radius: 999px; font: 500 2cqmin "Space Grotesk", system-ui, sans-serif; }
   /* ---------- PDF slides (presentation mode) ---------- */
   #s-slides .wrap {
     position: absolute; inset: 0; display: grid;
@@ -279,27 +280,35 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.11.0"></script>
-<script src="js/core.js?v=0.11.0"></script>
+<script src="js/orient.js?v=0.12.0"></script>
+<script src="js/core.js?v=0.12.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.11.0"></script>
-<script src="js/presence.js?v=0.11.0"></script>
-<script src="js/hardware.js?v=0.11.0"></script>
-<script src="js/brain.js?v=0.11.0"></script>
+<script src="js/qr.js?v=0.12.0"></script>
+<script src="js/presence.js?v=0.12.0"></script>
+<script src="js/hardware.js?v=0.12.0"></script>
+<script src="js/brain.js?v=0.12.0"></script>
 <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-<script src="js/robotvoice.js?v=0.11.0"></script>
-<script src="js/motors.js?v=0.11.0"></script>
-<script src="js/remote.js?v=0.11.0"></script>
-<script src="js/stats.js?v=0.11.0"></script>
-<script src="js/facekeys.js?v=0.11.0"></script>
-<script src="js/schedule.js?v=0.11.0"></script>
-<script src="js/ticker.js?v=0.11.0"></script>
-<script src="js/listen.js?v=0.11.0"></script>
-<script src="js/lock.js?v=0.11.0"></script>
-<script src="js/slides.js?v=0.11.0"></script>
+<script src="js/robotvoice.js?v=0.12.0"></script>
+<script src="js/motors.js?v=0.12.0"></script>
+<script src="js/remote.js?v=0.12.0"></script>
+<script src="js/stats.js?v=0.12.0"></script>
+<script src="js/facekeys.js?v=0.12.0"></script>
+<script src="js/schedule.js?v=0.12.0"></script>
+<script src="js/ticker.js?v=0.12.0"></script>
+<script src="js/listen.js?v=0.12.0"></script>
+<script src="js/lock.js?v=0.12.0"></script>
+<script src="js/slides.js?v=0.12.0"></script>
 <script>
+// Linked to CIRCUX: turn each project's PDF into slides first (only new or changed PDFs; kept on this laptop)
+function circuxPrep() {
+  if (!YX.settings.get('circuxKey')) return Promise.resolve();
+  var box = document.createElement('div'); box.className = 'cx-prep'; box.setAttribute('role', 'status');
+  return YX.circuxReady().then(function (C) {
+    return C.prepare(function (i, n, name) { box.textContent = 'Preparing slides from CIRCUX — ' + name + ' (' + i + ' of ' + n + ')…'; if (!box.isConnected) document.body.appendChild(box); });
+  }).catch(function (e) { console.warn('YantraX: CIRCUX slides not prepared —', e && e.message); }).then(function () { box.remove(); });
+}
 YX.loadEvent().then(function (ev) {
-  return YX.loadProjects().then(function (P) {
+  return circuxPrep().then(function () { return YX.loadProjects(); }).then(function (P) {
     // PDF slides for projects shown as a presentation (made on this laptop or published with the site)
     return Promise.all(P.map(function (p) { return p.slides && p.kioskMode !== 'card' ? YXSlides.deck(p) : null; }))
       .then(function (decks) { kiosk(P, ev, decks); });
@@ -338,7 +347,7 @@ function kiosk(P, ev, DECKS) {
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface')), slideFace = faceFor($('#slface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.11.0').then(function (m) {
+  import('./js/buddy.js?v=0.12.0').then(function (m) {
     window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
     return m.createBuddy($('#startface'));
   }).then(function (h) {
@@ -571,6 +580,13 @@ function kiosk(P, ev, DECKS) {
     updateChip();
   }
 
+  // CIRCUX projects with a sensor: add what it reads right now (never waits more than ~2 s)
+  function withLive(p, fn) {
+    if (!p.circux || !window.YXCircux) return fn('');
+    var called = false, once = function (s) { if (!called) { called = true; fn(s || ''); } };
+    YXCircux.liveLine(p).then(once, function () { once(''); });
+    setTimeout(function () { once(''); }, 2200);
+  }
   // Presentation: show each slide and say its text, then move on
   function playSlides(i, from, done) {
     var d = DECKS[i];
@@ -579,6 +595,7 @@ function kiosk(P, ev, DECKS) {
       if (k >= d.length) { slideFace.mood('happy'); if (H && !H.busy()) H.react('thankYou'); if (done) done(); return; }
       showSlide(i, k);
       var txt = (d[k].text || '').trim();
+      if (k === 0 && P[i].circux) { withLive(P[i], function (live) { var t2 = (txt + (live ? ' ' + live : '')).trim(); if (!t2) wait(4500, function () { step(1); }); else say(t2, function () { wait(900, function () { step(1); }); }); }); return; }
       if (!txt) { wait(4500, function () { step(k + 1); }); return; }
       say(txt, function () { wait(900, function () { step(k + 1); }); });
     }
@@ -611,10 +628,12 @@ function kiosk(P, ev, DECKS) {
       // The intro already greets visitors, so drop a leading "Hello! I am YantraX."
       var text = P[step].narration.replace(/^(Hello|Hi)!?\s+I am YantraX\.\s*/i, '');
       YXStats.track('explain', { slug: P[step].slug });
-      say(text, function () {
-        light(false); miniFace.mood('happy');
-        if (H && !H.busy()) H.react('thankYou');
-        if (done) done();
+      withLive(P[step], function (live) {
+        say(text + (live ? ' ' + live : ''), function () {
+          light(false); miniFace.mood('happy');
+          if (H && !H.busy()) H.react('thankYou');
+          if (done) done();
+        });
       });
     });
   }
