@@ -11,13 +11,14 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.15.0">
+<script src="js/theme.js?v=0.15.0"></script>
 <style>
   html, body { height: 100%; }
   body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   .app { max-width: 560px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
-  .rhead { position: sticky; top: 0; z-index: 10; background: rgba(7,9,13,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  .rhead { position: sticky; top: 0; z-index: 10; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line); padding: max(10px, env(safe-area-inset-top)) 16px 10px; display: flex; align-items: center; gap: 10px; }
   .rhead .yx-logo { font-size: 1rem; }
   .rhead .sub { font: 600 .7rem var(--mono); color: var(--muted); letter-spacing: .1em; }
@@ -108,7 +109,7 @@
   .camv { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; border: 1px solid var(--line); object-fit: cover; }
 
   /* Bottom tabs */
-  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(7,9,13,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-top: 1px solid var(--line); padding: 6px 8px max(8px, env(safe-area-inset-bottom)); }
   .tabs .in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .tabs button { border: 0; background: transparent; color: var(--muted); font: 600 .72rem var(--font); padding: 6px 4px; border-radius: 10px; display: grid; justify-items: center; gap: 3px; }
@@ -279,7 +280,7 @@
   </div>
   <div class="note" id="note" role="status"></div>
 
-  <script src="js/core.js?v=0.14.0"></script>
+  <script src="js/core.js?v=0.15.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
   <script>
   (function () {

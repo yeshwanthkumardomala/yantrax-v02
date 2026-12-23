@@ -7,7 +7,7 @@
    - Global keys: H home, P projects, K kiosk, C Control Centre
      (a page can handle keys first by setting window.YX_KEYS = function (e, key) { return true if handled }) */
 (function () {
-  var VERSION = '0.14.0';
+  var VERSION = '0.15.0';
   var LIVE = 'https://yantrax.v05.in/';
   var host = location.hostname;
   var env = (host === 'testy.v05.in' || /\.vercel\.app$/.test(host)) ? 'test' : 'live';
@@ -53,7 +53,9 @@
     circuxMix: false,      // also show YantraX's own projects next to the CIRCUX ones
     circuxSpeakAnn: true,  // say CIRCUX announcements aloud
     circuxWinners: true,   // announce the winners once an organiser publishes results in CIRCUX
-    circuxLive: true       // mention live sensor readings while explaining
+    circuxLive: true,      // mention live sensor readings while explaining
+    theme: 'auto',         // 'auto' (follow the device) | 'dark' | 'light'
+    stageTheme: 'dark'     // kiosk, photo booth, second screen: 'dark' always, or 'follow' the theme
   };
   // Event modes: one tap changes several settings together
   var MODES = {
@@ -314,6 +316,31 @@
     esc: esc, toast: toast, loadError: loadError, shortcuts: shortcuts, showShortcuts: toggleHelp,
     VERSION: VERSION, circuxReady: circuxReady, _resetProjects: function () { projectsP = null; }
   };
+  // Dark / light switch next to the page navigation (js/theme.js applies it before paint)
+  var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>';
+  function themeButton(btn) {
+    var t = window.YXTheme ? YXTheme.current() : 'dark';
+    btn.innerHTML = t === 'dark' ? SUN : MOON;
+    btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.title = btn.getAttribute('aria-label');
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.YXTheme || document.documentElement.hasAttribute('data-stage')) return;
+    document.querySelectorAll('.yx-nav').forEach(function (nav) {
+      if (nav.querySelector('.yx-theme')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'yx-theme' + (nav.closest('.ui') ? ' glass' : '');
+      themeButton(b);
+      b.addEventListener('click', function () {
+        var root = document.documentElement; root.classList.add('yx-theming');
+        YXTheme.toggle(); themeButton(b);
+        setTimeout(function () { root.classList.remove('yx-theming'); }, 60);
+      });
+      nav.appendChild(b);
+    });
+  });
+  settings.onChange(function (k) { if ((k === 'theme' || k === 'stageTheme' || k === null) && window.YXTheme) { YXTheme.apply(); document.querySelectorAll('.yx-theme').forEach(themeButton); } });
+
   // Pages that show YantraX keep in step with CIRCUX (new projects, announcements, published winners)
   document.addEventListener('DOMContentLoaded', function () {
     var pg = document.body && document.body.getAttribute('data-page');

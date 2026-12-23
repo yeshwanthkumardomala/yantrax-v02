@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-stage>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,10 +9,11 @@
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.15.0">
+<script src="js/theme.js?v=0.15.0"></script>
 <style>
-  html, body { height: 100%; } body { overflow: hidden; background: #07090d; color: #fff; }
+  html, body { height: 100%; } body { overflow: hidden; color: var(--text); }
   /* Laptop / TV: big camera left, controls right. Phone / tall monitor: camera on top, controls below (media query, so it can style .booth itself) */
   .booth { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 460px); }
   .stage { position: relative; display: grid; place-items: center; padding: clamp(10px, 2.5vmin, 32px); min-height: 0; }
@@ -21,18 +22,21 @@
   .frame video { transform: scaleX(-1); }
   .frame.has-shot .buddy, .frame.has-shot .band, .frame.has-shot .neon { display: none; }
   .frame .buddy { position: absolute; right: 2%; bottom: 0; height: 62%; pointer-events: none; filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)); }
-  .frame .band { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2cqw 3cqw; background: linear-gradient(to top, rgba(7,9,13,.9), transparent); font: 700 max(14px, 3.6cqw) "Space Grotesk", sans-serif; line-height: 1.1; }
+  .frame .band { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.2cqw 3cqw; background: linear-gradient(to top, rgba(7,9,13,.9), transparent); color: #fff; font: 700 max(14px, 3.6cqw) var(--display); line-height: 1.1; }
   .frame .band span { color: #ffb36b; font: 600 max(11px, 2.2cqw) var(--mono); display: block; margin-bottom: .4cqw; }
   .frame .neon { position: absolute; inset: 1.4cqw; border-radius: 1.6cqw; border: .6cqw solid #22d3ee; box-shadow: 0 0 2cqw #22d3ee, inset 0 0 2cqw #e879f9; pointer-events: none; display: none; }
   .frame[data-frame="neon"] .neon { display: block; }
+  .msg { color: #cbd5e1 !important; }
+  .frame.yx-frame { --fl: max(14px, 3.4cqw); --fw: 2px; --fo: max(8px, 1.6cqw); }
+  .frame .band { padding-left: max(24px, 5.4cqw) !important; padding-right: max(24px, 5.4cqw) !important; }
   .count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 28cqw var(--mono); color: #fff; text-shadow: 0 1cqw 4cqw rgba(0,0,0,.6); pointer-events: none; }
   .count.pop { animation: pop .9s ease-out; } @keyframes pop { 0% { transform: scale(1.4); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { opacity: .85; } }
   .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
   .flash.go { animation: fl .5s ease; } @keyframes fl { 0% { opacity: .95; } 100% { opacity: 0; } }
-  .hint { position: absolute; left: 50%; top: 4cqw; transform: translateX(-50%); background: rgba(7,9,13,.85); border: 1px solid rgba(255,255,255,.2); padding: 1.2cqw 2.6cqw; border-radius: 999px; font: 600 max(14px, 2.6cqw) "Space Grotesk", sans-serif; white-space: nowrap; }
+  .hint { position: absolute; left: 50%; top: 4cqw; transform: translateX(-50%); background: rgba(7,9,13,.85); color: #fff; border: 1px solid rgba(255,255,255,.2); padding: 1.2cqw 2.6cqw; border-radius: 999px; font: 600 max(14px, 2.6cqw) var(--display); white-space: nowrap; }
   .hint b { color: #ffb36b; }
   .msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 4cqw; font-size: max(14px, 2.4cqw); }
-  .side { border-left: 1px solid var(--line); background: var(--panel); padding: clamp(14px, 2.4vmin, 28px); padding-bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; overflow: auto; min-height: 0; }
+  .side { border-left: 1px solid var(--line); background: var(--glass); padding: clamp(14px, 2.4vmin, 28px); padding-bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; overflow: auto; min-height: 0; }
   .side h1 { font-size: clamp(20px, 3.2vmin, 34px); margin: 0; line-height: 1.15; }
   .side p { color: var(--muted); margin: 0; font-size: clamp(14px, 1.9vmin, 18px); }
   .topline { display: flex; align-items: center; gap: 10px; }
@@ -50,7 +54,7 @@
   .bigbtn { font-size: clamp(17px, 2.4vmin, 24px); padding: 14px 22px; min-height: 52px; }
   .btn { min-height: 44px; } .kbd { font-size: max(12px, .78em); }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .status { font: 600 clamp(13px, 1.8vmin, 16px) var(--mono); color: #ffb36b; min-height: 1.4em; }
+  .status { font: 600 clamp(13px, 1.8vmin, 16px) var(--mono); color: var(--accent-text); min-height: 1.4em; }
   .status.bad { color: #fca5a5; }
   .timer { font: 700 clamp(13px, 1.7vmin, 15px) var(--mono); color: var(--muted); }
   .opts { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -69,7 +73,7 @@
 <body data-page="booth">
   <div class="booth">
     <div class="stage">
-      <div class="frame" id="frame" data-frame="plain">
+      <div class="frame yx-frame inset" id="frame" data-frame="plain">
         <video id="video" playsinline muted autoplay></video>
         <canvas class="shot" id="shot" hidden></canvas>
         <img class="buddy" id="buddyImg" src="assets/buddy.png" alt="">
@@ -107,14 +111,14 @@
       <p class="privacy muted" id="privacy"></p>
     </aside>
   </div>
-  <script src="js/orient.js?v=0.14.0"></script>
-  <script src="js/core.js?v=0.14.0"></script>
+  <script src="js/orient.js?v=0.15.0"></script>
+  <script src="js/core.js?v=0.15.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.14.0"></script>
+  <script src="js/qr.js?v=0.15.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.14.0"></script>
-  <script src="js/remote.js?v=0.14.0"></script>
-  <script src="js/listen.js?v=0.14.0"></script>
+  <script src="js/robotvoice.js?v=0.15.0"></script>
+  <script src="js/remote.js?v=0.15.0"></script>
+  <script src="js/listen.js?v=0.15.0"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); };
@@ -132,7 +136,7 @@
     }
 
     /* ---------- YantraX ---------- */
-    import('./js/buddy.js?v=0.14.0').then(function (m) {
+    import('./js/buddy.js?v=0.15.0').then(function (m) {
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       return m.createBuddy($('headBox'));
     }).then(function (h) {
@@ -207,7 +211,7 @@
     }
     function fontsReady() {
       if (!document.fonts || !document.fonts.load) return Promise.resolve();
-      var p = Promise.all([document.fonts.load('700 40px "Space Grotesk"'), document.fonts.load('600 24px "JetBrains Mono"')]).catch(function () {});
+      var p = Promise.all([document.fonts.load('700 40px "Chakra Petch"'), document.fonts.load('600 24px "JetBrains Mono"')]).catch(function () {});
       return Promise.race([p, new Promise(function (r) { setTimeout(r, 300); })]);
     }
     function capture() {
@@ -233,7 +237,7 @@
         var name = $('bandName').textContent + ' · with YantraX', maxW = W * 0.68;
         var ds = fitText(g, $('bandDate').textContent, '600 {s}px "JetBrains Mono", monospace', Math.round(H * 0.04), maxW);
         g.fillStyle = '#ffb36b'; g.textBaseline = 'alphabetic'; g.fillText($('bandDate').textContent, pad, H - band * 0.58 - ds * 0.2);
-        fitText(g, name, '700 {s}px "Space Grotesk", sans-serif', Math.round(H * 0.066), maxW);
+        fitText(g, name, '700 {s}px "Chakra Petch", sans-serif', Math.round(H * 0.066), maxW);
         g.fillStyle = '#fff'; g.fillText(name, pad, H - band * 0.2);
         c.hidden = false; $('frame').classList.add('has-shot');
         c.toBlob(function (b) { b.arrayBuffer().then(function (buf) { photo = buf; offer(); }); }, 'image/jpeg', 0.86);

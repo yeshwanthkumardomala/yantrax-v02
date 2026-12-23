@@ -63,7 +63,7 @@
   function placeholder(name, col) {     // no photo yet: the project's initials on its colour
     var ini = String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + col + '"/><stop offset="1" stop-color="#0b0d12"/></linearGradient></defs>' +
-      '<rect width="800" height="600" fill="url(#g)"/><text x="400" y="360" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="220" font-weight="700" fill="#fff" fill-opacity=".92">' +
+      '<rect width="800" height="600" fill="url(#g)"/><text x="400" y="360" text-anchor="middle" font-family="Chakra Petch,Arial,sans-serif" font-size="220" font-weight="700" fill="#fff" fill-opacity=".92">' +
       ini.replace(/[<&>"]/g, '') + '</text></svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-stage>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,21 +10,12 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.15.0">
+<script src="js/theme.js?v=0.15.0"></script>
 <style>
-  :root {
-    --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
-    --text: #e8edf4; --muted: #8a96a8; --accent: #ff7a1a; --pa: #ff7a1a;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background-color: var(--bg);
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 48px 48px; background-position: -1px -1px;
-    color: var(--text); font-family: "Space Grotesk", system-ui, sans-serif; line-height: 1.35;
-    user-select: none; -webkit-user-select: none;
-  }
+  body { font-family: var(--display); line-height: 1.35; user-select: none; -webkit-user-select: none; }
+  .kiosk { --pa: var(--accent); }
   .kiosk { height: 100%; min-height: 100%; position: relative; container-type: size; overflow: hidden; }
   .kiosk.nocursor, .kiosk.nocursor * { cursor: none !important; }
   .mono { font-family: "JetBrains Mono", monospace; }
@@ -38,8 +29,8 @@
     position: absolute; left: 3cqmin; right: 3cqmin; top: 2.4cqmin; z-index: 5;
     display: flex; align-items: center; justify-content: space-between; gap: 2cqmin;
   }
-  .brand { font-weight: 700; letter-spacing: .05em; font-size: 2.6cqmin; }
-  .brand span { color: var(--accent); }
+  .brand { font-weight: 700; letter-spacing: .08em; font-size: 2.6cqmin; }
+  .brand span { color: var(--accent-text); }
   .dots { display: flex; gap: 1cqmin; align-items: center; }
   .dots i {
     display: grid; place-items: center; min-width: 4.2cqmin; height: 4.2cqmin; border-radius: 1.2cqmin; padding: 0 1cqmin;
@@ -49,17 +40,17 @@
   .dots i.on { color: #0b0f15; background: var(--c, var(--accent)); border-color: var(--c, var(--accent)); transform: scale(1.08); }
   .chip {
     font: 600 1.8cqmin "JetBrains Mono", monospace; letter-spacing: .06em; padding: .9cqmin 1.6cqmin;
-    border-radius: 999px; border: 1px solid var(--line); background: rgba(14,19,27,.85); color: var(--muted); white-space: nowrap;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: var(--muted); white-space: nowrap;
   }
-  .chip b { color: var(--accent); }
-  .chip.auto::before { content: ""; display: inline-block; width: 1.2cqmin; height: 1.2cqmin; border-radius: 50%; background: #22c55e; margin-right: 1cqmin; vertical-align: middle; animation: pulse 1.6s infinite; }
+  .chip b { color: var(--accent-text); }
+  .chip.auto::before { content: ""; display: inline-block; width: 1.2cqmin; height: 1.2cqmin; border-radius: 50%; background: var(--live); margin-right: 1cqmin; vertical-align: middle; animation: pulse 1.6s infinite; }
   @keyframes pulse { 50% { opacity: .3; } }
 
   /* ---------- Caption (subtitles) ---------- */
   .caption {
     min-height: 9cqmin; display: flex; align-items: center; justify-content: center; text-align: center;
     font-size: 3.4cqmin; font-weight: 500; color: var(--text); padding: 1.5cqmin 4cqmin;
-    background: rgba(5,7,10,.75); border-top: 1px solid var(--line); transition: opacity .25s;
+    background: var(--glass); border-top: 1px solid var(--line); transition: opacity .25s;
   }
   .caption:empty { opacity: 0; }
 
@@ -81,7 +72,11 @@
   #s-proj .left { grid-area: left; padding: 2cqmin 2cqmin 2cqmin 4cqmin; display: grid; grid-template-rows: minmax(0, 1.1fr) auto; gap: 2cqmin; min-height: 0; }
   #s-proj .right { grid-area: right; padding: 2cqmin 4cqmin 2cqmin 2cqmin; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2cqmin; min-height: 0; }
   #s-proj .caption { grid-area: cap; }
-  #s-proj figure { min-height: 0; border-radius: 2.4cqmin; overflow: hidden; border: 1px solid var(--line); background: #0b0f15; }
+  #s-proj figure { min-height: 0; border-radius: 1.6cqmin; overflow: hidden; border: 1px solid var(--line); background: var(--panel-2); }
+  #s-proj .figwrap { min-height: 0; display: grid; }
+  #s-proj .figwrap figure { height: 100%; }
+  #s-slides .simgwrap { width: 100%; height: 100%; display: grid; place-items: center; min-height: 0; }
+  #s-proj .figwrap.yx-frame, #s-slides .slide .yx-frame, #s-face .facebox .yx-frame { --fl: 3.4cqmin; --fw: .32cqmin; --fo: -1.1cqmin; }
   #s-proj figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .steps { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqmin; counter-reset: s; }
   .steps li {
@@ -97,7 +92,7 @@
   .head { display: grid; grid-template-columns: 17cqmin 1fr; gap: 2cqmin; align-items: center; }
   .miniface { width: 17cqmin; height: 17cqmin; border-radius: 3cqmin !important; }
   .num { font: 600 1.9cqmin "JetBrains Mono", monospace; color: var(--pa); letter-spacing: .08em; }
-  .head h1 { font-size: 7.2cqmin; line-height: 1; letter-spacing: .03em; margin: .6cqmin 0; }
+  .head h1 { font-size: 7.2cqmin; line-height: 1; letter-spacing: .02em; margin: .6cqmin 0; }
   .head h2 { font-size: 2.6cqmin; font-weight: 500; color: var(--text); opacity: .9; }
   .qrcard {
     background: #fff; color: #0b0f15; border-radius: 2.6cqmin; border-top: 1.2cqmin solid var(--pa);
@@ -106,9 +101,9 @@
   .qrcard .code { height: 100%; aspect-ratio: 1; max-width: 100%; min-height: 0; }
   .qrcard .code svg { width: 100%; height: 100%; display: block; }
   .qrcard b { font-size: 2.4cqmin; margin-top: 1cqmin; display: block; }
-  .qrcard span { font: 1.6cqmin "JetBrains Mono", monospace; color: #666; }
+  .qrcard span { font: 1.6cqmin "JetBrains Mono", monospace; color: #555; }
 
-  .cx-prep { position: fixed; left: 50%; bottom: 7cqmin; transform: translateX(-50%); z-index: 50; background: rgba(10,12,18,.9); color: #fff; border: 1px solid rgba(255,255,255,.15); padding: 1.4cqmin 2.4cqmin; border-radius: 999px; font: 500 2cqmin "Space Grotesk", system-ui, sans-serif; }
+  .cx-prep { position: fixed; left: 50%; bottom: 7cqmin; transform: translateX(-50%); z-index: 50; background: var(--glass); color: var(--text); border: 1px solid var(--line-2); padding: 1.4cqmin 2.4cqmin; border-radius: 999px; font: 500 2cqmin var(--display); }
   /* ---------- PDF slides (presentation mode) ---------- */
   #s-slides .wrap {
     position: absolute; inset: 0; display: grid;
@@ -194,7 +189,7 @@
       <div class="chip" id="chip1"></div>
     </div>
     <div class="wrap">
-      <div class="facebox"><div class="bigface moodpanel" id="bigface"></div></div>
+      <div class="facebox"><div class="yx-frame"><div class="bigface moodpanel" id="bigface"></div></div></div>
       <div class="caption" id="cap1"></div>
       <div class="foot" id="foot"></div>
     </div>
@@ -209,7 +204,7 @@
         <div class="chip" id="chip2"></div>
       </div>
       <div class="left">
-        <figure><img id="pimg" alt=""></figure>
+        <div class="figwrap yx-frame"><figure><img id="pimg" alt=""></figure></div>
         <ol class="steps" id="steps"></ol>
       </div>
       <div class="right">
@@ -238,7 +233,7 @@
         <div class="dots" id="dots3"></div>
         <div class="chip" id="chip3"></div>
       </div>
-      <div class="slide"><img id="simg" alt=""></div>
+      <div class="slide"><div class="simgwrap yx-frame"><img id="simg" alt=""></div></div>
       <div class="side">
         <div class="slface moodpanel" id="slface"></div>
         <div>
@@ -280,24 +275,24 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.14.0"></script>
-<script src="js/core.js?v=0.14.0"></script>
+<script src="js/orient.js?v=0.15.0"></script>
+<script src="js/core.js?v=0.15.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.14.0"></script>
-<script src="js/presence.js?v=0.14.0"></script>
-<script src="js/hardware.js?v=0.14.0"></script>
-<script src="js/brain.js?v=0.14.0"></script>
+<script src="js/qr.js?v=0.15.0"></script>
+<script src="js/presence.js?v=0.15.0"></script>
+<script src="js/hardware.js?v=0.15.0"></script>
+<script src="js/brain.js?v=0.15.0"></script>
 <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-<script src="js/robotvoice.js?v=0.14.0"></script>
-<script src="js/motors.js?v=0.14.0"></script>
-<script src="js/remote.js?v=0.14.0"></script>
-<script src="js/stats.js?v=0.14.0"></script>
-<script src="js/facekeys.js?v=0.14.0"></script>
-<script src="js/schedule.js?v=0.14.0"></script>
-<script src="js/ticker.js?v=0.14.0"></script>
-<script src="js/listen.js?v=0.14.0"></script>
-<script src="js/lock.js?v=0.14.0"></script>
-<script src="js/slides.js?v=0.14.0"></script>
+<script src="js/robotvoice.js?v=0.15.0"></script>
+<script src="js/motors.js?v=0.15.0"></script>
+<script src="js/remote.js?v=0.15.0"></script>
+<script src="js/stats.js?v=0.15.0"></script>
+<script src="js/facekeys.js?v=0.15.0"></script>
+<script src="js/schedule.js?v=0.15.0"></script>
+<script src="js/ticker.js?v=0.15.0"></script>
+<script src="js/listen.js?v=0.15.0"></script>
+<script src="js/lock.js?v=0.15.0"></script>
+<script src="js/slides.js?v=0.15.0"></script>
 <script>
 // Linked to CIRCUX: turn each project's PDF into slides first (only new or changed PDFs; kept on this laptop)
 function circuxPrep() {
@@ -347,7 +342,7 @@ function kiosk(P, ev, DECKS) {
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface')), slideFace = faceFor($('#slface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.14.0').then(function (m) {
+  import('./js/buddy.js?v=0.15.0').then(function (m) {
     window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
     return m.createBuddy($('#startface'));
   }).then(function (h) {

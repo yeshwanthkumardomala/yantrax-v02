@@ -19,8 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.15.0">
+<script src="js/theme.js?v=0.15.0"></script>
 <style>
   /* Full-screen buddy: the page is only YantraX and its mood colour */
   html, body { height: 100%; }
@@ -41,14 +42,14 @@
   .ui-off .ui.bottom { transform: translateY(8px); }
   .ui.top .bar {
     display: flex; align-items: center; gap: 12px; padding: 14px 20px;
-    background: linear-gradient(to bottom, rgba(7,9,13,.55), transparent);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 70%, transparent), transparent);
   }
-  .ui .yx-logo { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
-  .ui .yx-nav a { color: rgba(255,255,255,.85); text-shadow: 0 1px 8px rgba(0,0,0,.35); }
-  .ui .yx-nav a:hover, .ui .yx-nav a.on { color: #fff; background: rgba(7,9,13,.35); }
+  .ui .yx-logo { color: var(--text); }
+  .ui .yx-nav a { color: var(--text); opacity: .85; }
+  .ui .yx-nav a:hover, .ui .yx-nav a.on { opacity: 1; background: var(--glass); }
   .glass {
-    background: rgba(7,9,13,.68);
-    border: 1px solid rgba(255,255,255,.14); color: #fff;
+    background: var(--glass); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--line-2); color: var(--text);
   }
   .iconbtn { width: 38px; height: 38px; border-radius: 10px; display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
   .iconbtn svg { width: 18px; height: 18px; }
@@ -58,14 +59,14 @@
     position: relative;
   }
   .ui.bottom::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: max(340px, 46%); pointer-events: none;
-    background: linear-gradient(to top, rgba(7,9,13,.88) 0%, rgba(7,9,13,.78) 40%, rgba(7,9,13,.4) 70%, transparent 100%); }
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 40%, color-mix(in srgb, var(--bg) 40%, transparent) 70%, transparent 100%); }
   .ui.bottom { height: auto; }
-  .intro .eyebrow { color: #fff; opacity: .85; }
-  .intro h1 { color: #fff; font-size: clamp(1.6rem, 4.4cqi, 2.6rem); line-height: 1.05; margin-top: 6px; text-shadow: 0 2px 18px rgba(0,0,0,.55); }
-  .intro h1 em { font-style: normal; color: #ffb36b; }
+  .intro .eyebrow { color: var(--accent-text); }
+  .intro h1 { color: var(--text); font-family: var(--display); font-size: clamp(1.7rem, 4.6cqi, 2.8rem); line-height: 1.04; margin-top: 6px; }
+  .intro h1 em { font-style: normal; color: var(--accent-text); }
   .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .actions .btn.glass:hover { border-color: rgba(255,255,255,.35); }
-  .mood-chip.glass { background: rgba(7,9,13,.68); border-color: rgba(255,255,255,.14); }
+  .actions .btn.glass:hover { border-color: var(--accent); }
+  .mood-chip.glass { background: var(--glass); border-color: var(--line-2); }
 
   /* Always visible: camera notice and the first-visit hint */
   .tags { position: absolute; top: 16px; right: 16px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; transition: opacity .35s; pointer-events: none; }
@@ -81,6 +82,7 @@
   .fullstage:not(.ui-off) .hint { opacity: 0; }
 
   @container (max-width: 640px) {
+    .hint { white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 32px); }
     .ui.top .bar { padding: 10px 12px; gap: 6px; }
     .ui.bottom .bar { padding: 14px 14px max(16px, env(safe-area-inset-bottom)); }
     .actions .btn { padding: 10px 14px; }
@@ -141,20 +143,20 @@
     <div class="hint glass" id="hint">Move or tap to show the menu · P projects · ? shortcuts</div>
   </main>
 
-  <script src="js/orient.js?v=0.14.0"></script>
-  <script src="js/core.js?v=0.14.0"></script>
-  <script src="js/presence.js?v=0.14.0"></script>
-  <script src="js/hardware.js?v=0.14.0"></script>
-  <script src="js/gyro.js?v=0.14.0"></script>
-  <script src="js/brain.js?v=0.14.0"></script>
+  <script src="js/orient.js?v=0.15.0"></script>
+  <script src="js/core.js?v=0.15.0"></script>
+  <script src="js/presence.js?v=0.15.0"></script>
+  <script src="js/hardware.js?v=0.15.0"></script>
+  <script src="js/gyro.js?v=0.15.0"></script>
+  <script src="js/brain.js?v=0.15.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.14.0"></script>
-  <script src="js/motors.js?v=0.14.0"></script>
-  <script src="js/remote.js?v=0.14.0"></script>
-  <script src="js/stats.js?v=0.14.0"></script>
-  <script src="js/facekeys.js?v=0.14.0"></script>
-  <script src="js/schedule.js?v=0.14.0"></script>
-  <script src="js/listen.js?v=0.14.0"></script>
+  <script src="js/robotvoice.js?v=0.15.0"></script>
+  <script src="js/motors.js?v=0.15.0"></script>
+  <script src="js/remote.js?v=0.15.0"></script>
+  <script src="js/stats.js?v=0.15.0"></script>
+  <script src="js/facekeys.js?v=0.15.0"></script>
+  <script src="js/schedule.js?v=0.15.0"></script>
+  <script src="js/listen.js?v=0.15.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.getElementById(s); };
@@ -162,7 +164,7 @@
     YXHW.on(function (type, st) { if (type === 'status') $('hwTag').classList.toggle('on', st === 'connected' || st === 'simulated'); });
 
     /* ---- Buddy + personality ---- */
-    import('./js/buddy.js?v=0.14.0').then(function (m) {
+    import('./js/buddy.js?v=0.15.0').then(function (m) {
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       return m.createBuddy($('headBox'));

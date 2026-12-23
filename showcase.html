@@ -19,8 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.15.0">
+<script src="js/theme.js?v=0.15.0"></script>
 <style>
   .view { display: none; }
   .view.on { display: block; animation: fade .3s ease; }
@@ -147,18 +148,18 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.14.0"></script>
-  <script src="js/core.js?v=0.14.0"></script>
+  <script src="js/orient.js?v=0.15.0"></script>
+  <script src="js/core.js?v=0.15.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.14.0"></script>
-  <script src="js/motors.js?v=0.14.0"></script>
-  <script src="js/remote.js?v=0.14.0"></script>
-  <script src="js/stats.js?v=0.14.0"></script>
-  <script src="js/schedule.js?v=0.14.0"></script>
+  <script src="js/robotvoice.js?v=0.15.0"></script>
+  <script src="js/motors.js?v=0.15.0"></script>
+  <script src="js/remote.js?v=0.15.0"></script>
+  <script src="js/stats.js?v=0.15.0"></script>
+  <script src="js/schedule.js?v=0.15.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.14.0"></script>
-  <script src="js/circuit.js?v=0.14.0"></script>
-  <script src="js/slides.js?v=0.14.0"></script>
+  <script src="js/qr.js?v=0.15.0"></script>
+  <script src="js/circuit.js?v=0.15.0"></script>
+  <script src="js/slides.js?v=0.15.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -184,7 +185,7 @@
       $('#v-project').innerHTML =
         '<nav class="crumbs" aria-label="Breadcrumb"><a href="#">Projects</a> / ' + esc(p.name) + '</nav>' +
         '<div class="brief"><div>' +
-          '<figure><img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' project model"></figure>' +
+          '<div class="yx-frame" style="--fo:-8px"><figure><img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' project model"></figure></div>' +
           '<div class="num">PROJECT ' + (i + 1) + ' OF ' + P.length + '</div>' +
           '<h1>' + esc(p.name) + '</h1><h2>' + esc(p.tagline) + '</h2>' +
           '<p class="about">' + esc(p.about) + '</p>' +

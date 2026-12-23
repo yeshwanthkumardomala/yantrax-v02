@@ -1,6 +1,29 @@
 {
   "releases": [
     {
+      "version": "0.15.0",
+      "date": "2026-12-23",
+      "title": "New look: dark and light",
+      "items": [
+        {
+          "text": "A new futuristic look across every page: graphite-lab dark and lab-paper light, a blueprint grid, angular Chakra Petch headings and easy-to-read Atkinson Hyperlegible text"
+        },
+        {
+          "text": "Switch between dark and light with the ☀ / ☾ button in the top bar, or follow the device's own setting (Control Centre → Settings → Look)",
+          "link": "admin.html#setH"
+        },
+        {
+          "text": "Viewfinder corners mark what to look at: YantraX, project photos, slides and the booth camera"
+        },
+        {
+          "text": "Kiosk, photo booth and second screen stay dark on the monitor unless you choose to have them follow the look"
+        },
+        {
+          "text": "QR codes stay black on white in both looks so phones always scan them"
+        }
+      ]
+    },
+    {
       "version": "0.14.0",
       "date": "2026-12-23",
       "title": "Backups, slides everywhere, more PDF options",

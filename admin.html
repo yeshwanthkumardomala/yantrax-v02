@@ -13,8 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/yantrax.css?v=0.15.0">
+<script src="js/theme.js?v=0.15.0"></script>
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -265,6 +266,15 @@
       <!-- Settings -->
       <section class="card" aria-labelledby="setH">
         <h2 id="setH">Settings <span class="saved" id="saved">✓ Saved</span></h2>
+
+        <div class="group" id="themeGroup">
+          <h3>Look</h3>
+          <p class="muted" style="font-size:.88rem;margin-bottom:6px">Also the ☀ / ☾ button in the top bar of each page.</p>
+          <label class="choice"><input type="radio" name="theme" value="auto"><span>Follow this device<small>Dark or light, as the laptop or phone is set</small></span></label>
+          <label class="choice"><input type="radio" name="theme" value="dark"><span>Dark<small>Graphite — best in a dim hall</small></span></label>
+          <label class="choice"><input type="radio" name="theme" value="light"><span>Light<small>Lab paper — best in bright daylight</small></span></label>
+          <label class="choice"><input type="checkbox" id="stageFollow"><span>Kiosk, photo booth and second screen use this look too<small>Off: they stay dark, which reads best on a monitor</small></span></label>
+        </div>
 
         <div class="group">
           <h3>QR codes open</h3>
@@ -728,25 +738,25 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.14.0"></script>
-  <script src="js/core.js?v=0.14.0"></script>
-  <script src="js/lock.js?v=0.14.0"></script>
+  <script src="js/orient.js?v=0.15.0"></script>
+  <script src="js/core.js?v=0.15.0"></script>
+  <script src="js/lock.js?v=0.15.0"></script>
   <script>YXLock.protectPage();</script>
-  <script src="js/presence.js?v=0.14.0"></script>
+  <script src="js/presence.js?v=0.15.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.14.0"></script>
+  <script src="js/qr.js?v=0.15.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.14.0"></script>
-  <script src="js/remote.js?v=0.14.0"></script>
-  <script src="js/stats.js?v=0.14.0"></script>
-  <script src="js/zip.js?v=0.14.0"></script>
-  <script src="js/slides.js?v=0.14.0"></script>
-  <script src="js/pdfimport.js?v=0.14.0"></script>
-  <script src="js/facekeys.js?v=0.14.0"></script>
-  <script src="js/schedule.js?v=0.14.0"></script>
-  <script src="js/stk500.js?v=0.14.0"></script>
-  <script src="js/hardware.js?v=0.14.0"></script>
-  <script src="js/brain.js?v=0.14.0"></script>
+  <script src="js/robotvoice.js?v=0.15.0"></script>
+  <script src="js/remote.js?v=0.15.0"></script>
+  <script src="js/stats.js?v=0.15.0"></script>
+  <script src="js/zip.js?v=0.15.0"></script>
+  <script src="js/slides.js?v=0.15.0"></script>
+  <script src="js/pdfimport.js?v=0.15.0"></script>
+  <script src="js/facekeys.js?v=0.15.0"></script>
+  <script src="js/schedule.js?v=0.15.0"></script>
+  <script src="js/stk500.js?v=0.15.0"></script>
+  <script src="js/hardware.js?v=0.15.0"></script>
+  <script src="js/brain.js?v=0.15.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -1183,7 +1193,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.14.0').then(function (m) {
+    import('./js/buddy.js?v=0.15.0').then(function (m) {
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
@@ -1597,6 +1607,20 @@
     // the phone stays connected while the Control Centre is open; it controls the Face lab YantraX if no YantraX screen is open
     window.yxRemote = YXRemote.host({ page: 'admin', head: function () { return window.yxLabHead; }, brain: function () { return window.yxLabBrain; }, projects: function () { return YX.loadProjects(); } });
     ['lsClaps', 'listenClaps', 'lsWake', 'listenWake'].reduce(function (_, __, i, arr) { if (i % 2) return; var el = document.getElementById(arr[i]), key = arr[i + 1]; el.checked = YX.settings.get(key) === true; el.addEventListener('change', function () { YX.settings.set(key, el.checked); YX.toast(el.checked ? 'On — the YantraX screen will ask for the microphone' : 'Off'); }); }, 0);
+  })();
+  </script>
+  <script>
+  /* ---------- Look: dark / light ---------- */
+  (function () {
+    var S = YX.settings;
+    function fill() {
+      document.querySelectorAll('input[name="theme"]').forEach(function (r) { r.checked = r.value === (S.get('theme') || 'auto'); });
+      document.getElementById('stageFollow').checked = S.get('stageTheme') === 'follow';
+    }
+    document.querySelectorAll('input[name="theme"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked) { S.set('theme', r.value); YX.toast('Look: ' + r.parentNode.querySelector('span').firstChild.textContent); } }); });
+    document.getElementById('stageFollow').addEventListener('change', function () { S.set('stageTheme', this.checked ? 'follow' : 'dark'); YX.toast('Saved'); });
+    S.onChange(function (k) { if (k === 'theme' || k === 'stageTheme' || k === null) fill(); });
+    fill();
   })();
   </script>
   <script>

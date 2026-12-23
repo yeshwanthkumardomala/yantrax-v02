@@ -8,25 +8,25 @@
 
   var css = '' +
     'html,body{height:100%}' +
-    'body.yx-oriented{overflow:hidden;background:#040508 !important;background-image:none !important}' +
+    'body.yx-oriented{overflow:hidden;background:color-mix(in srgb,var(--bg) 55%,#000) !important;background-image:none !important}' +
     '.yx-stage{position:fixed;left:50%;top:50%;width:100vw;height:100vh;transform:translate(-50%,-50%) rotate(0deg);' +
       'transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s,height .45s,border-radius .45s;' +
       'overflow-y:auto;overflow-x:hidden;container-type:inline-size;background-attachment:local !important}' +
-    '.yx-stage.framed{border:1px solid #2a3546;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 6px #0b0f15}' +
+    '.yx-stage.framed{border:1px solid var(--line-2);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 6px var(--panel)}' +
     '.yx-bar{position:fixed;right:16px;bottom:16px;z-index:1000;display:flex;align-items:center;gap:4px;flex-wrap:wrap;' +
-      'background:rgba(14,19,27,.94);backdrop-filter:blur(8px);border:1px solid #1c2533;border-radius:14px;padding:6px;' +
-      'font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;max-width:calc(100vw - 32px);color:#8a96a8}' +
+      'background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:6px;' +
+      'font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;max-width:calc(100vw - 32px);color:var(--muted)}' +
     '.yx-bar[hidden]{display:none}' +
-    '.yx-bar button{background:transparent;color:#8a96a8;border:1px solid transparent;border-radius:9px;padding:7px 10px;' +
+    '.yx-bar button{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:7px 10px;' +
       'cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:6px}' +
-    '.yx-bar button:hover{color:#e8edf4;background:#151c27}' +
-    '.yx-bar button[aria-pressed="true"]{color:#ff7a1a;border-color:#ff7a1a}' +
-    '.yx-bar .sep{width:1px;height:22px;background:#1c2533;margin:0 2px}' +
-    '.yx-bar .deg{color:#ffb36b;min-width:42px;text-align:center}' +
+    '.yx-bar button:hover{color:var(--text);background:var(--panel-2)}' +
+    '.yx-bar button[aria-pressed="true"]{color:var(--accent-text);border-color:var(--accent)}' +
+    '.yx-bar .sep{width:1px;height:22px;background:var(--line);margin:0 2px}' +
+    '.yx-bar .deg{color:var(--accent-text);min-width:42px;text-align:center}' +
     '.yx-bar svg{width:15px;height:15px}' +
-    '.yx-toggle{background:transparent;border:1px solid #1c2533;color:#8a96a8;border-radius:9px;width:34px;height:34px;' +
+    '.yx-toggle{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:9px;width:34px;height:34px;' +
       'display:inline-grid;place-items:center;cursor:pointer;padding:0}' +
-    '.yx-toggle:hover{color:#e8edf4;border-color:#2f3b4f}' +
+    '.yx-toggle:hover{color:var(--text);border-color:var(--line-2)}' +
     '.yx-toggle svg{width:17px;height:17px}' +
     '@media (prefers-reduced-motion:reduce){.yx-stage{transition:none}}' +
     '@media print{body.yx-oriented{overflow:visible}.yx-stage{position:static;transform:none !important;width:auto !important;height:auto !important;overflow:visible}.yx-bar{display:none !important}}';
@@ -60,12 +60,20 @@
       stage.appendChild(n);
     });
     body.insertBefore(stage, body.firstChild);
-    // Move the page background onto the stage so it rotates with the content
-    stage.style.backgroundColor = cs.backgroundColor;
-    stage.style.backgroundImage = cs.backgroundImage;
-    stage.style.backgroundSize = cs.backgroundSize;
-    stage.style.backgroundPosition = cs.backgroundPosition;
+    // Move the page background onto the stage so it rotates with the content (again whenever the theme changes)
+    function syncBg() {
+      var on = body.classList.contains('yx-oriented');
+      if (on) body.classList.remove('yx-oriented');
+      var c = getComputedStyle(body);
+      stage.style.backgroundColor = c.backgroundColor;
+      stage.style.backgroundImage = c.backgroundImage;
+      stage.style.backgroundSize = c.backgroundSize;
+      stage.style.backgroundPosition = c.backgroundPosition;
+      if (on) body.classList.add('yx-oriented');
+    }
+    syncBg();
     body.classList.add('yx-oriented');
+    if (window.MutationObserver) new MutationObserver(syncBg).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     var bar = document.createElement('div');
     bar.className = 'yx-bar';

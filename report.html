@@ -8,11 +8,12 @@
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  h1, h2, h3, .brand { font-family: 'Chakra Petch', system-ui, sans-serif; }
   :root { --ink: #12161d; --muted: #5d6675; --line: #e3e6eb; --bar: #e8650f; --accent: #ff7a1a; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #eef0f3; color: var(--ink); font: 15px/1.45 "Space Grotesk", system-ui, sans-serif; }
+  body { margin: 0; background: #eef0f3; color: var(--ink); font: 15px/1.45 'Atkinson Hyperlegible', system-ui, sans-serif; }
   .tools { max-width: 210mm; margin: 16px auto 0; padding: 0 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .tools select, .tools button, .tools a { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid #c9ced6; background: #fff; color: var(--ink); text-decoration: none; cursor: pointer; }
   .tools .primary { background: var(--accent); border-color: var(--accent); color: #1a0d00; font-weight: 600; }
@@ -66,12 +67,12 @@
     </div>
     <p class="note">Counted by YantraX on the event laptop from its camera and body sensors. A visit is someone in front of YantraX for at least 2 seconds. No pictures or faces were stored.</p>
   </article>
-  <script src="js/core.js?v=0.14.0"></script>
+  <script src="js/core.js?v=0.15.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.14.0"></script>
-  <script src="js/remote.js?v=0.14.0"></script>
+  <script src="js/robotvoice.js?v=0.15.0"></script>
+  <script src="js/remote.js?v=0.15.0"></script>
   <script>YXRemote.host({ page: 'report', projects: function () { return YX.loadProjects(); } });</script>
-  <script src="js/stats.js?v=0.14.0"></script>
+  <script src="js/stats.js?v=0.15.0"></script>
   <script>
   (function () {
     var $ = function (id) { return document.getElementById(id); }, esc = YX.esc, names = {};
