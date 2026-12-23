@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.13.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
 <style>
   .top { padding: 40px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .top .h1 { margin-top: 8px; }
@@ -120,6 +120,9 @@
   .pe-slide img { width: 150px; border-radius: 8px; border: 1px solid var(--line-2); display: block; background: #fff; }
   .pe-slide figcaption { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.7); color: #fff; font-size: .72rem; padding: 1px 6px; border-radius: 6px; }
   .pe-slide textarea { min-height: 84px; font-size: .88rem !important; }
+  .pe-usephoto { margin-top: 6px; width: 150px; font-size: .78rem !important; }
+  .pe-usephoto.on { border-color: var(--accent); color: var(--accent); }
+  #projects.dropping, #pe.dropping { outline: 2px dashed var(--accent); outline-offset: 6px; }
   .pdf-found { font-size: .84rem; margin: -4px 0 12px; }
   .pdf-found b.ok { color: var(--ok, #22c55e); } .pdf-found b.no { color: var(--warn, #f59e0b); }
   /* Announcements */
@@ -589,13 +592,33 @@
       </div>
     </section>
 
+    <!-- Backup & restore -->
+    <section class="card" style="margin-top:16px" aria-labelledby="bkH" id="backup">
+      <h2 id="bkH">Backup &amp; restore</h2>
+      <p class="muted" style="margin:-4px 0 14px;font-size:.9rem">Everything YantraX keeps on this laptop in one file: settings, projects you added or edited, PDF slides, announcements and visitor stats. Use it before the event, or to move YantraX to another laptop. Keep the file safe: it can contain visitor stats.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn primary" id="bkSave" type="button">⬇ Download backup</button>
+        <button class="btn" id="bkLoad" type="button">⬆ Restore from a backup…</button>
+        <input id="bkFile" type="file" accept=".yxbackup,.zip,application/zip" hidden>
+        <span class="muted" id="bkInfo" style="font-size:.86rem"></span>
+      </div>
+      <div id="bkPreview" hidden style="margin-top:14px;border-top:1px solid var(--line-2);padding-top:12px">
+        <p style="margin:0 0 8px;font-size:.92rem" id="bkWhat"></p>
+        <label class="choice"><input type="checkbox" id="bkSettings" checked><span>Settings and announcements<small>This laptop keeps its own phone-remote code, camera choice and CIRCUX link.</small></span></label>
+        <label class="choice"><input type="checkbox" id="bkProjects" checked><span>Projects and PDF slides<small>Replaces the projects and slides on this laptop.</small></span></label>
+        <label class="choice"><input type="checkbox" id="bkStats"><span>Visitor stats<small>Replaces this laptop's visitor stats.</small></span></label>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" id="bkGo" type="button">Restore now</button><button class="btn" id="bkCancel" type="button">Cancel</button></div>
+      </div>
+      <p class="muted" id="bkProg" style="font-size:.86rem;margin:10px 0 0" hidden></p>
+    </section>
+
     <!-- Project check -->
     <section class="card" style="margin-top:16px" aria-labelledby="pcH" id="projects">
       <h2 id="pcH">Projects <span id="pcSummary"></span></h2>
       <div class="btnrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px">
         <button class="btn primary" id="peAdd" type="button">+ Add project</button>
-        <button class="btn primary" id="pdfAdd" type="button">+ Add from PDF</button>
-        <input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden>
+        <button class="btn primary" id="pdfAdd" type="button" title="Choose one or several PDFs — or drag them onto this section">+ Add from PDF</button>
+        <input id="pdfFile" type="file" accept="application/pdf,.pdf" multiple hidden>
         <button class="btn" id="peZip" type="button" hidden>Download changes (.zip)</button>
         <span class="muted" id="peLocalNote" style="font-size:.84rem;align-self:center" hidden></span>
       </div>
@@ -705,25 +728,25 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.13.0"></script>
-  <script src="js/core.js?v=0.13.0"></script>
-  <script src="js/lock.js?v=0.13.0"></script>
+  <script src="js/orient.js?v=0.14.0"></script>
+  <script src="js/core.js?v=0.14.0"></script>
+  <script src="js/lock.js?v=0.14.0"></script>
   <script>YXLock.protectPage();</script>
-  <script src="js/presence.js?v=0.13.0"></script>
+  <script src="js/presence.js?v=0.14.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.13.0"></script>
+  <script src="js/qr.js?v=0.14.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.13.0"></script>
-  <script src="js/remote.js?v=0.13.0"></script>
-  <script src="js/stats.js?v=0.13.0"></script>
-  <script src="js/zip.js?v=0.13.0"></script>
-  <script src="js/slides.js?v=0.13.0"></script>
-  <script src="js/pdfimport.js?v=0.13.0"></script>
-  <script src="js/facekeys.js?v=0.13.0"></script>
-  <script src="js/schedule.js?v=0.13.0"></script>
-  <script src="js/stk500.js?v=0.13.0"></script>
-  <script src="js/hardware.js?v=0.13.0"></script>
-  <script src="js/brain.js?v=0.13.0"></script>
+  <script src="js/robotvoice.js?v=0.14.0"></script>
+  <script src="js/remote.js?v=0.14.0"></script>
+  <script src="js/stats.js?v=0.14.0"></script>
+  <script src="js/zip.js?v=0.14.0"></script>
+  <script src="js/slides.js?v=0.14.0"></script>
+  <script src="js/pdfimport.js?v=0.14.0"></script>
+  <script src="js/facekeys.js?v=0.14.0"></script>
+  <script src="js/schedule.js?v=0.14.0"></script>
+  <script src="js/stk500.js?v=0.14.0"></script>
+  <script src="js/hardware.js?v=0.14.0"></script>
+  <script src="js/brain.js?v=0.14.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -939,10 +962,22 @@
       $('#peKiosk').hidden = $('#peKioskL').hidden = !has; $('#peNoSlides').hidden = !has;
       $('#peAttach').textContent = has ? 'Replace PDF' : 'Attach PDF';
       $('#peSlides').innerHTML = deck ? deck.map(function (s, i) {
-        return '<div class="pe-slide"><figure><img src="' + s.url + '" alt="Slide ' + (i + 1) + '"><figcaption>' + (i + 1) + '</figcaption></figure>' +
+        return '<div class="pe-slide"><figure><img src="' + s.url + '" alt="Slide ' + (i + 1) + '"><figcaption>' + (i + 1) + '</figcaption><button class="btn sm pe-usephoto" type="button" data-usephoto="' + i + '">Use as photo</button></figure>' +
           '<textarea data-slide="' + i + '" aria-label="What YantraX says on slide ' + (i + 1) + '" placeholder="Leave empty to show this slide without speaking">' + esc(s.text) + '</textarea></div>';
       }).join('') : '';
     }
+    $('#peSlides').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-usephoto]'); if (!b || !deck) return;
+      var s = deck[+b.dataset.usephoto], im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        photo = c.toDataURL('image/jpeg', 0.8); $('#pePreview').src = photo; $('#pePreview').hidden = false;
+        document.querySelectorAll('.pe-usephoto').forEach(function (x) { x.textContent = 'Use as photo'; x.classList.remove('on'); });
+        b.textContent = '✓ Photo'; b.classList.add('on'); YX.toast('Slide ' + (+b.dataset.usephoto + 1) + ' is now the project photo — press Save');
+      };
+      im.src = s.url;
+    });
     $('#peSlides').addEventListener('input', function (e) { var i = e.target.dataset.slide; if (i != null && deck) { deck[+i].text = e.target.value; deckDirty = true; } });
     $('#peNoSlides').addEventListener('click', function () { clearDeck(); deckRemoved = true; deckDirty = false; renderSlides(); });
     function fillFromPdf(g) {
@@ -968,20 +1003,66 @@
     function pickPdf(target) { pdfFor = target; $('#pdfFile').value = ''; $('#pdfFile').click(); }
     $('#pdfAdd').addEventListener('click', function () { pickPdf('new'); });
     $('#peAttach').addEventListener('click', function () { pickPdf('editor'); });
-    $('#pdfFile').addEventListener('change', function () {
-      var f = this.files && this.files[0]; if (!f) return;
-      if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return YX.toast('Choose a PDF file');
-      if (f.size > 80 * 1024 * 1024) return YX.toast('That PDF is over 80 MB — try a smaller one');
-      var prog = $('#pdfProg'); prog.hidden = false; prog.textContent = 'Opening ' + f.name + '…';
-      $('#pdfAdd').disabled = $('#peAttach').disabled = true;
+    function isPdf(f) { return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name); }
+    function pdfError(e) { return e && e.name === 'PasswordException' ? 'it is password-protected' : (e && e.message ? e.message : 'unknown problem'); }
+    function lockPdf(on) { $('#pdfAdd').disabled = $('#peAttach').disabled = on; }
+    function processFiles(list, target) {
+      var files = [].filter.call(list || [], isPdf), prog = $('#pdfProg');
+      if (!files.length) return YX.toast('Choose a PDF file');
+      var big = files.filter(function (f) { return f.size > 80 * 1024 * 1024; });
+      if (big.length) return YX.toast(big[0].name + ' is over 80 MB — try a smaller one');
+      if (files.length > 1) return batch(files);
+      var f = files[0];
+      prog.hidden = false; prog.textContent = 'Opening ' + f.name + '…'; lockPdf(true);
       YXPdf.read(f, function (i, n) { prog.textContent = 'Reading ' + f.name + ' — page ' + i + ' of ' + n + '…'; }).then(function (r) {
         if (!r.pages.length) throw new Error('No pages found');
         var g = { result: r, guess: YXPdf.guess(r) };
-        if (pdfFor === 'editor' && !$('#pe').hidden) fillFromPdf(g); else openEditor(null, g);
+        if (target === 'editor' && !$('#pe').hidden) fillFromPdf(g); else openEditor(null, g);
         prog.textContent = 'Read ' + r.pages.length + ' pages from ' + f.name + '.'; setTimeout(function () { prog.hidden = true; }, 5000);
-      }).catch(function (e) {
-        prog.textContent = 'Couldn\'t read that PDF: ' + (e && e.name === 'PasswordException' ? 'it is password-protected' : (e && e.message ? e.message : 'unknown problem'));
-      }).then(function () { $('#pdfAdd').disabled = $('#peAttach').disabled = false; });
+      }).catch(function (e) { prog.textContent = 'Couldn\'t read that PDF: ' + pdfError(e); }).then(function () { lockPdf(false); });
+    }
+    // Several PDFs at once: each becomes a project with its slides, saved straight away; check them afterwards
+    function batch(files) {
+      var prog = $('#pdfProg'), made = [], failed = [], order = CUR.map(function (p) { return p.slug; }), taken = {};
+      CUR.forEach(function (p) { taken[p.slug] = true; });
+      prog.hidden = false; lockPdf(true); $('#pe').hidden = true;
+      var chain = Promise.resolve();
+      files.forEach(function (f, k) {
+        chain = chain.then(function () {
+          prog.textContent = 'Project ' + (k + 1) + ' of ' + files.length + ': reading ' + f.name + '…';
+          return YXPdf.read(f, function (i, n) { prog.textContent = 'Project ' + (k + 1) + ' of ' + files.length + ': ' + f.name + ' — page ' + i + ' of ' + n + '…'; });
+        }).then(function (r) {
+          if (!r.pages.length) throw new Error('No pages found');
+          var gu = YXPdf.guess(r), name = gu.name || f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+          var base = slugify(name) || 'project', slug = base, n = 2;
+          while (taken[slug]) slug = base.slice(0, 26) + '-' + n++;
+          taken[slug] = true;
+          return YXSlides.put(slug, r.pages.map(function (p, i) { return { img: p.img, text: gu.slides[i] || '' }; })).then(function () {
+            PL.save(slug, { name: name, tagline: gu.tagline, accent: r.accent || '#ff7a1a', about: gu.about, how: gu.how, parts: gu.parts,
+              narration: gu.narration, photo: r.photo, slides: 'local', kioskMode: 'slides' });
+            order.push(slug); made.push({ name: name, found: gu.found });
+          });
+        }).catch(function (e) { failed.push(f.name + ' (' + pdfError(e) + ')'); });
+      });
+      chain.then(function () {
+        if (made.length) PL.order(order);
+        prog.innerHTML = 'Added ' + made.length + ' project' + (made.length === 1 ? '' : 's') + ' with slides' +
+          (made.length ? ': ' + made.map(function (m) { var miss = ['about', 'how', 'parts'].filter(function (k) { return !m.found[k]; }); return YX.esc(m.name) + (miss.length ? ' <span style="color:var(--warn,#f59e0b)">(check ' + miss.join(', ') + ')</span>' : ' ✓'); }).join(' · ') : '') +
+          (failed.length ? '. <span style="color:var(--bad)">Couldn\'t read: ' + YX.esc(failed.join(', ')) + '</span>' : '') + '. Press Edit on each to check what YantraX says.';
+        lockPdf(false); loadAll();
+      });
+    }
+    $('#pdfFile').addEventListener('change', function () { processFiles(this.files, pdfFor); });
+    // Drag PDFs onto the Projects section (or onto the open editor to attach them to that project)
+    ['projects', 'pe'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      el.addEventListener('dragover', function (e) { if (e.dataTransfer && [].some.call(e.dataTransfer.types || [], function (t) { return t === 'Files'; })) { e.preventDefault(); e.stopPropagation(); el.classList.add('dropping'); } });
+      el.addEventListener('dragleave', function (e) { if (!el.contains(e.relatedTarget)) el.classList.remove('dropping'); });
+      el.addEventListener('drop', function (e) {
+        e.preventDefault(); e.stopPropagation(); el.classList.remove('dropping');
+        var fs = e.dataTransfer && e.dataTransfer.files; if (!fs || !fs.length) return;
+        processFiles(fs, id === 'pe' && !$('#pe').hidden && fs.length === 1 ? 'editor' : 'new');
+      });
     });
     $('#pcBody').addEventListener('click', function (e) {
       var ed = e.target.closest('[data-edit]'), up = e.target.closest('[data-up]'), dn = e.target.closest('[data-down]');
@@ -1102,7 +1183,7 @@
     var S = YX.settings, head = null, brain = null;
     var LABEL = {};
 
-    import('./js/buddy.js?v=0.13.0').then(function (m) {
+    import('./js/buddy.js?v=0.14.0').then(function (m) {
       window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
       Object.keys(m.MOODS).forEach(function (k) { LABEL[k] = m.MOODS[k][1]; });
       $('moodBtns').innerHTML = m.MOOD_LIST.map(function (k) {
@@ -1516,6 +1597,103 @@
     // the phone stays connected while the Control Centre is open; it controls the Face lab YantraX if no YantraX screen is open
     window.yxRemote = YXRemote.host({ page: 'admin', head: function () { return window.yxLabHead; }, brain: function () { return window.yxLabBrain; }, projects: function () { return YX.loadProjects(); } });
     ['lsClaps', 'listenClaps', 'lsWake', 'listenWake'].reduce(function (_, __, i, arr) { if (i % 2) return; var el = document.getElementById(arr[i]), key = arr[i + 1]; el.checked = YX.settings.get(key) === true; el.addEventListener('change', function () { YX.settings.set(key, el.checked); YX.toast(el.checked ? 'On — the YantraX screen will ask for the microphone' : 'Off'); }); }, 0);
+  })();
+  </script>
+  <script>
+  /* ---------- Backup & restore ---------- */
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var KEEP_HERE = ['remoteId', 'remoteKey', 'cameraId', 'circuxKey', 'circuxBase'];   // belong to this laptop, never copied
+    var KEYS = { settings: 'yantrax-settings', projects: 'yantrax-projects-local', stats: 'yantrax-stats' };
+    var enc = new TextEncoder(), dec = new TextDecoder(), pending = null;
+    function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function stamp() { var d = new Date(), p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); }
+    function prog(t) { $('bkProg').hidden = !t; $('bkProg').textContent = t || ''; }
+
+    $('bkSave').addEventListener('click', function () {
+      var btn = this; btn.disabled = true; prog('Collecting…');
+      var files = [], settings = {};
+      try { settings = JSON.parse(getLS(KEYS.settings) || '{}'); } catch (e) {}
+      KEEP_HERE.forEach(function (k) { delete settings[k]; });
+      files.push({ name: 'settings.json', data: JSON.stringify(settings, null, 1) });
+      if (getLS(KEYS.projects)) files.push({ name: 'projects-local.json', data: getLS(KEYS.projects) });
+      if (getLS(KEYS.stats)) files.push({ name: 'stats.json', data: getLS(KEYS.stats) });
+      var decks = 0, pages = 0;
+      YXSlides.keys().catch(function () { return []; }).then(function (slugs) {
+        var chain = Promise.resolve();
+        slugs.forEach(function (slug) {
+          if (/^cx-/.test(slug)) return;          // CIRCUX slides are rebuilt from CIRCUX on the other laptop
+          chain = chain.then(function () { return YXSlides.get(slug); }).then(function (list) {
+            if (!list || !list.length) return;
+            decks++;
+            files.push({ name: 'slides/' + slug + '/texts.json', data: JSON.stringify(list.map(function (s) { return s.text || ''; })) });
+            return Promise.all(list.map(function (s, i) { pages++; return s.img.arrayBuffer().then(function (b) { files.push({ name: 'slides/' + slug + '/' + (i + 1) + '.jpg', data: new Uint8Array(b) }); }); }));
+          });
+        });
+        return chain;
+      }).then(function () {
+        files.unshift({ name: 'yantrax-backup.json', data: JSON.stringify({ app: 'YantraX', version: YX.version, at: new Date().toISOString(), decks: decks, pages: pages }) });
+        var blob = YXZip.make(files), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'yantrax-backup-' + stamp() + '.yxbackup';
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        prog(''); $('bkInfo').textContent = 'Saved ' + (blob.size / 1048576).toFixed(1) + ' MB · ' + decks + ' slide set' + (decks === 1 ? '' : 's') + ' · ' + new Date().toLocaleTimeString();
+        try { localStorage.setItem('yantrax-last-backup', String(Date.now())); } catch (e) {}
+      }).catch(function (e) { prog('Backup failed: ' + (e && e.message)); }).then(function () { btn.disabled = false; });
+    });
+
+    $('bkLoad').addEventListener('click', function () { $('bkFile').value = ''; $('bkFile').click(); });
+    $('bkFile').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      prog('Reading ' + f.name + '…');
+      f.arrayBuffer().then(function (buf) {
+        var z = YXZip.read(buf);
+        if (!z['yantrax-backup.json']) throw new Error('This is not a YantraX backup file');
+        var meta = JSON.parse(dec.decode(z['yantrax-backup.json']));
+        var proj = z['projects-local.json'] ? Object.keys((JSON.parse(dec.decode(z['projects-local.json'])).items) || {}).length : 0;
+        pending = { z: z, meta: meta };
+        $('bkWhat').innerHTML = 'Backup from <b>' + YX.esc(new Date(meta.at).toLocaleString()) + '</b> (YantraX ' + YX.esc(meta.version) + '): ' + proj + ' project change' + (proj === 1 ? '' : 's') + ', ' + (meta.decks || 0) + ' slide set' + (meta.decks === 1 ? '' : 's') + (z['stats.json'] ? ', visitor stats' : '') + '. Choose what to restore:';
+        $('bkStats').disabled = !z['stats.json']; $('bkStats').checked = false;
+        $('bkPreview').hidden = false; prog('');
+      }).catch(function (e) { pending = null; $('bkPreview').hidden = true; prog('Couldn\'t restore: ' + (e && e.message)); });
+    });
+    $('bkCancel').addEventListener('click', function () { pending = null; $('bkPreview').hidden = true; });
+    $('bkGo').addEventListener('click', function () {
+      if (!pending) return;
+      var z = pending.z, btn = this; btn.disabled = true; prog('Restoring…');
+      var job = Promise.resolve();
+      try {
+        if ($('bkSettings').checked && z['settings.json']) {
+          var incoming = JSON.parse(dec.decode(z['settings.json'])), here = {};
+          try { here = JSON.parse(getLS(KEYS.settings) || '{}'); } catch (e) {}
+          KEEP_HERE.forEach(function (k) { if (here[k] !== undefined) incoming[k] = here[k]; else delete incoming[k]; });
+          localStorage.setItem(KEYS.settings, JSON.stringify(incoming));
+        }
+        if ($('bkStats').checked && z['stats.json']) localStorage.setItem(KEYS.stats, dec.decode(z['stats.json']));
+      } catch (e) { prog('Couldn\'t restore: ' + e.message); btn.disabled = false; return; }
+      if ($('bkProjects').checked) {
+        var slugs = {};
+        Object.keys(z).forEach(function (n) { var m = /^slides\/([^/]+)\//.exec(n); if (m) slugs[m[1]] = true; });
+        job = YXSlides.keys().catch(function () { return []; }).then(function (old) {
+          return Promise.all(old.filter(function (s) { return !/^cx-/.test(s); }).map(function (s) { return YXSlides.remove(s); }));
+        }).then(function () {
+          return Promise.all(Object.keys(slugs).map(function (slug) {
+            var texts = []; try { texts = JSON.parse(dec.decode(z['slides/' + slug + '/texts.json'])); } catch (e) {}
+            var pages = [];
+            for (var i = 1; z['slides/' + slug + '/' + i + '.jpg']; i++) pages.push({ img: new Blob([z['slides/' + slug + '/' + i + '.jpg']], { type: 'image/jpeg' }), text: texts[i - 1] || '' });
+            return pages.length ? YXSlides.put(slug, pages) : null;
+          }));
+        }).then(function () {
+          if (z['projects-local.json']) localStorage.setItem(KEYS.projects, dec.decode(z['projects-local.json']));
+          else localStorage.removeItem(KEYS.projects);
+        });
+      }
+      job.then(function () {
+        prog('Restored. Reloading…'); YX.toast('Backup restored — open YantraX screens reload by themselves');
+        setTimeout(function () { location.reload(); }, 900);
+      }).catch(function (e) { prog('Couldn\'t restore the slides: ' + (e && e.message) + ' (storage full?)'); btn.disabled = false; });
+    });
+    var last = +(getLS('yantrax-last-backup') || 0);
+    if (last) $('bkInfo').textContent = 'Last backup ' + new Date(last).toLocaleString();
   })();
   </script>
   <script>

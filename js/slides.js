@@ -7,6 +7,7 @@
    YXSlides.get(slug)          → pages or null
    YXSlides.remove(slug)
    YXSlides.deck(project)      → [{ src, text }] for showing (works for local and published slides), or null
+   YXSlides.keys()             → slugs that have slides on this laptop
    YXSlides.release()          frees picture URLs made by deck() */
 (function () {
   var DB = 'yantrax-slides', STORE = 'decks', dbP = null, urls = [];
@@ -35,6 +36,7 @@
   function put(slug, pages) { return tx('readwrite', function (st) { return st.put({ pages: pages, at: Date.now() }, slug); }); }
   function get(slug) { return tx('readonly', function (st) { return st.get(slug); }).then(function (v) { return v && v.pages ? v.pages : null; }); }
   function remove(slug) { return tx('readwrite', function (st) { return st.delete(slug); }); }
+  function keys() { return tx('readonly', function (st) { return st.getAllKeys(); }).then(function (k) { return k || []; }); }
   function release() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
 
   function deck(p) {
@@ -47,5 +49,5 @@
       return pages.map(function (s) { var u = URL.createObjectURL(s.img); urls.push(u); return { src: u, text: s.text || '' }; });
     }).catch(function () { return null; });
   }
-  window.YXSlides = { put: put, get: get, remove: remove, deck: deck, release: release };
+  window.YXSlides = { put: put, get: get, remove: remove, deck: deck, release: release, keys: keys };
 })();

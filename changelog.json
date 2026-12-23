@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "0.14.0",
+      "date": "2026-12-23",
+      "title": "Backups, slides everywhere, more PDF options",
+      "items": [
+        {
+          "text": "Control Centre → Backup & restore: one file with settings, projects, PDF slides, announcements and visitor stats; restore it on any laptop (each laptop keeps its own phone-remote code and camera)",
+          "link": "admin.html#backup"
+        },
+        {
+          "text": "Phone remote shows the slide the kiosk is presenting, with what YantraX says, Previous / Next and a button for every slide"
+        },
+        {
+          "text": "Add several PDFs at once, or drag them onto the Projects section; each becomes a project with slides"
+        },
+        {
+          "text": "Pick any slide as the project photo (\"Use as photo\" in the editor)"
+        },
+        {
+          "text": "The second screen follows the kiosk slide by slide"
+        },
+        {
+          "text": "Project pages show a swipeable slide gallery (on visitors' phones once the slides are published)"
+        }
+      ]
+    },
+    {
       "version": "0.13.0",
       "date": "2026-12-23",
       "title": "Photo booth upgrade",

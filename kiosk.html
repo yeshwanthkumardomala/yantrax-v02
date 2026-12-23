@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.13.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
 <style>
   :root {
     --bg: #07090d; --panel: #0e131b; --panel-2: #131a26; --line: #1c2533;
@@ -280,24 +280,24 @@
   </div>
 </div>
 
-<script src="js/orient.js?v=0.13.0"></script>
-<script src="js/core.js?v=0.13.0"></script>
+<script src="js/orient.js?v=0.14.0"></script>
+<script src="js/core.js?v=0.14.0"></script>
 <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-<script src="js/qr.js?v=0.13.0"></script>
-<script src="js/presence.js?v=0.13.0"></script>
-<script src="js/hardware.js?v=0.13.0"></script>
-<script src="js/brain.js?v=0.13.0"></script>
+<script src="js/qr.js?v=0.14.0"></script>
+<script src="js/presence.js?v=0.14.0"></script>
+<script src="js/hardware.js?v=0.14.0"></script>
+<script src="js/brain.js?v=0.14.0"></script>
 <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-<script src="js/robotvoice.js?v=0.13.0"></script>
-<script src="js/motors.js?v=0.13.0"></script>
-<script src="js/remote.js?v=0.13.0"></script>
-<script src="js/stats.js?v=0.13.0"></script>
-<script src="js/facekeys.js?v=0.13.0"></script>
-<script src="js/schedule.js?v=0.13.0"></script>
-<script src="js/ticker.js?v=0.13.0"></script>
-<script src="js/listen.js?v=0.13.0"></script>
-<script src="js/lock.js?v=0.13.0"></script>
-<script src="js/slides.js?v=0.13.0"></script>
+<script src="js/robotvoice.js?v=0.14.0"></script>
+<script src="js/motors.js?v=0.14.0"></script>
+<script src="js/remote.js?v=0.14.0"></script>
+<script src="js/stats.js?v=0.14.0"></script>
+<script src="js/facekeys.js?v=0.14.0"></script>
+<script src="js/schedule.js?v=0.14.0"></script>
+<script src="js/ticker.js?v=0.14.0"></script>
+<script src="js/listen.js?v=0.14.0"></script>
+<script src="js/lock.js?v=0.14.0"></script>
+<script src="js/slides.js?v=0.14.0"></script>
 <script>
 // Linked to CIRCUX: turn each project's PDF into slides first (only new or changed PDFs; kept on this laptop)
 function circuxPrep() {
@@ -347,7 +347,7 @@ function kiosk(P, ev, DECKS) {
   }
   var bigFace = faceFor($('#bigface')), miniFace = faceFor($('#miniface')), slideFace = faceFor($('#slface'));
   var startFace = { destroy: function () {} };
-  import('./js/buddy.js?v=0.13.0').then(function (m) {
+  import('./js/buddy.js?v=0.14.0').then(function (m) {
     window.YXBuddyLists = { moods: m.MOOD_LIST.map(function (k) { return [k, m.MOODS[k][1]]; }), antics: m.ANTIC_LIST.map(function (k) { return [k, m.ANTIC_LABELS[k]]; }) };
     return m.createBuddy($('#startface'));
   }).then(function (h) {
@@ -388,7 +388,16 @@ function kiosk(P, ev, DECKS) {
     prev: remoteGo(function () { if (slideStep(-1)) return; var c = currentProject(); goProject(c < 0 ? P.length - 1 : c - 1); }),
     pause: function () { if (!started) start(); else togglePause(); },
     explain: remoteGo(function () { if (currentProject() < 0) goProject(0); else { touch(); mode = 'manual'; explainCurrent(null); updateChip(); } }),
-    kioskState: function () { return { started: started, mode: mode, project: currentProject() }; },
+    kioskState: function () {
+      var c = currentProject(), sl = c >= 0 && hasDeck(c) && $('#s-slides').classList.contains('on') ? { n: DECKS[c].length, k: curSlide, slug: P[c].slug, name: P[c].name, text: (DECKS[c][curSlide].text || '').slice(0, 400) } : null;
+      return { started: started, mode: mode, project: c, slides: sl };
+    },
+    slide: remoteGo(function (m) {
+      var c = currentProject(); if (c < 0 || !hasDeck(c)) return;
+      if (m.v === 'next') slideStep(1); else if (m.v === 'prev') slideStep(-1);
+      else if (m.v === 'go' && m.n >= 0 && m.n < DECKS[c].length) { leaveWaiting(); mode = 'manual'; touch(); sayOneSlide(c, m.n); updateChip(); }
+    }),
+    slideImage: function () { sendSlideImage(); },
     beforeSpeak: function () { if (started && mode === 'auto') { mode = 'manual'; } touch(); clearWaits(); hush(); updateChip(); },
     hush: function () { hush(); }
   });
@@ -518,6 +527,21 @@ function kiosk(P, ev, DECKS) {
     $('#scount').textContent = 'PROJECT ' + (i + 1) + ' · SLIDE ' + (curSlide + 1) + ' OF ' + d.length;
     $('#sbar').style.width = ((curSlide + 1) / d.length * 100) + '%';
     cast({ slide: curSlide });
+    if (window.yxRemote) { yxRemote.publish(); sendSlideImage(); }
+  }
+  // A small picture of the current slide for the phone remote (only while a phone is connected)
+  var thumbKey = '';
+  function sendSlideImage() {
+    var c = currentProject(); if (!window.yxRemote || c < 0 || !hasDeck(c)) return;
+    var st = window.YXRemote ? YXRemote.status() : null; if (st && !st.phone) return;
+    var key = P[c].slug + ':' + curSlide, im = new Image();
+    im.onload = function () {
+      if (key !== P[c].slug + ':' + curSlide) return;           // moved on meanwhile
+      var k = Math.min(1, 480 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      thumbKey = key; yxRemote.toPhone({ t: 'slideImg', key: key, src: cv.toDataURL('image/jpeg', 0.6) });
+    };
+    im.src = DECKS[c][curSlide].src;
   }
   function showProject(i) {
     cast({ kind: 'project', i: i, slug: P[i].slug, lit: -1, caption: '', slide: hasDeck(i) ? 0 : -1 });

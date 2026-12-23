@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.13.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
 <style>
   .view { display: none; }
   .view.on { display: block; animation: fade .3s ease; }
@@ -71,6 +71,13 @@
   .cx-list i { width: 12px; height: 12px; border-radius: 3px; }
   .cx-list span { color: var(--muted); }
   .parts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gal { margin: 18px 0 4px; }
+  .gal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .gal-head h3 { margin: 0; } .gal-head span { font: 600 .8rem var(--mono); color: var(--muted); }
+  .gal-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 14px; border: 1px solid var(--line); background: #fff; outline-offset: 3px; }
+  .gal-strip::-webkit-scrollbar { display: none; }
+  .gal-strip figure { flex: 0 0 100%; scroll-snap-align: start; margin: 0; position: relative; }
+  .gal-strip img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; display: block; cursor: zoom-in; }
+  .gal-strip figcaption { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.65); color: #fff; font: 600 .75rem var(--mono); padding: 2px 8px; border-radius: 8px; }
   .parts span { padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: .9rem; }
   .note { margin-top: 18px; padding: 10px 14px; border-left: 3px solid var(--warn); background: rgba(245,158,11,.08); border-radius: 0 10px 10px 0; color: #e9d7b8; font-size: .92rem; }
 
@@ -140,17 +147,18 @@
     </div>
   </footer>
 
-  <script src="js/orient.js?v=0.13.0"></script>
-  <script src="js/core.js?v=0.13.0"></script>
+  <script src="js/orient.js?v=0.14.0"></script>
+  <script src="js/core.js?v=0.14.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
-  <script src="js/robotvoice.js?v=0.13.0"></script>
-  <script src="js/motors.js?v=0.13.0"></script>
-  <script src="js/remote.js?v=0.13.0"></script>
-  <script src="js/stats.js?v=0.13.0"></script>
-  <script src="js/schedule.js?v=0.13.0"></script>
+  <script src="js/robotvoice.js?v=0.14.0"></script>
+  <script src="js/motors.js?v=0.14.0"></script>
+  <script src="js/remote.js?v=0.14.0"></script>
+  <script src="js/stats.js?v=0.14.0"></script>
+  <script src="js/schedule.js?v=0.14.0"></script>
   <script src="js/vendor/qrcode.js?v=1.4.4"></script>
-  <script src="js/qr.js?v=0.13.0"></script>
-  <script src="js/circuit.js?v=0.13.0"></script>
+  <script src="js/qr.js?v=0.14.0"></script>
+  <script src="js/circuit.js?v=0.14.0"></script>
+  <script src="js/slides.js?v=0.14.0"></script>
   <script>
   (function () {
     var $ = function (s) { return document.querySelector(s); };
@@ -180,6 +188,7 @@
           '<div class="num">PROJECT ' + (i + 1) + ' OF ' + P.length + '</div>' +
           '<h1>' + esc(p.name) + '</h1><h2>' + esc(p.tagline) + '</h2>' +
           '<p class="about">' + esc(p.about) + '</p>' +
+          (p.slides ? '<div class="gal" id="gallery" hidden><div class="gal-head"><h3>Slides</h3><span id="galCount"></span><span style="flex:1"></span><button class="btn sm" type="button" id="galPrev" aria-label="Previous slide">←</button><button class="btn sm" type="button" id="galNext" aria-label="Next slide">→</button></div><div class="gal-strip" id="galStrip" tabindex="0" aria-label="Project slides, swipe to see more"></div></div>' : '') +
           '<h3>How it works</h3><ol class="steps" id="steps">' +
             p.how.map(function (s) { return '<li><span>' + esc(s) + '</span></li>'; }).join('') + '</ol>' +
           (p.parts.length ? '<h3>Key parts</h3><div class="parts">' + p.parts.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
@@ -201,9 +210,30 @@
         YX.getJSON(p.folder + p.circuit).then(function (c) { if (box.isConnected) YXCircuit.mount(box, c); })
           .catch(function () { if (box.isConnected) box.innerHTML = '<h3>Circuit</h3><p class="cx-intro">The circuit drawing couldn\'t load.</p>'; });
       }
+      if (p.slides) mountGallery(p);
       $('#speakBtn').addEventListener('click', toggleSpeak);
       $('#prevBtn').addEventListener('click', function () { go(-1); });
       $('#nextBtn').addEventListener('click', function () { go(1); });
+    }
+
+    // Swipeable slides (published with the site, or made from a PDF on this laptop)
+    function mountGallery(p) {
+      YXSlides.release();
+      YXSlides.deck(p).then(function (d) {
+        var g = $('#gallery'); if (!g || !d || !d.length) return;
+        var strip = $('#galStrip');
+        strip.innerHTML = d.map(function (s, i) { return '<figure><img src="' + esc(s.src) + '" alt="' + esc(p.name) + ' — slide ' + (i + 1) + '" loading="lazy"><figcaption>' + (i + 1) + ' / ' + d.length + '</figcaption></figure>'; }).join('');
+        g.hidden = false;
+        var at = function () { return Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth)); };
+        var upd = function () { $('#galCount').textContent = (at() + 1) + ' of ' + d.length; };
+        var goTo = function (k) { k = Math.max(0, Math.min(d.length - 1, k)); strip.scrollTo({ left: k * strip.clientWidth, behavior: 'smooth' }); };
+        strip.addEventListener('scroll', function () { clearTimeout(strip._t); strip._t = setTimeout(upd, 80); }, { passive: true });
+        strip.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); goTo(at() + (e.key === 'ArrowRight' ? 1 : -1)); } });
+        strip.addEventListener('click', function (e) { var im = e.target.closest('img'); if (im) window.open(im.src, '_blank', 'noopener'); });
+        $('#galPrev').addEventListener('click', function () { goTo(at() - 1); });
+        $('#galNext').addEventListener('click', function () { goTo(at() + 1); });
+        upd();
+      });
     }
 
     function route() {

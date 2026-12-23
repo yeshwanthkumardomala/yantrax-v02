@@ -11,7 +11,8 @@
    YXRemote.url()           link for the phone (QR)
    YXRemote.newCode() · YXRemote.kick() · YXRemote.status() · YXRemote.onStatus(fn)
    YXRemote.host(hooks)     join on this page. hooks = { page, head(), brain(), projects(): Promise<[{name}]>,
-       project(i), next(), prev(), pause(), explain(), list(), kioskState(), beforeSpeak(), hush() } */
+       project(i), next(), prev(), pause(), explain(), list(), kioskState(), beforeSpeak(), hush(),
+       slide({v:'next'|'prev'|'go', n}), slideImage(), snap() } */
 (function () {
   var PREFIX = 'yantrax-v02-';
   var STATUS_KEY = 'yantrax-remote-status', CMD_KEY = 'yantrax-remote-cmd';
@@ -67,7 +68,7 @@
     hooks = hooks || {};
     R = R || { state: 'off', role: 'agent' };
     if (!hasCode()) {                     // not set up on this browser (e.g. a visitor's phone): join once Control Centre makes a code
-      R.debug = function () { return { state: 'off' }; }; R.push = R.attachHead = R.close = function () {};
+      R.debug = function () { return { state: 'off' }; }; R.push = R.attachHead = R.close = R.publish = R.toPhone = function () {};
       var wait = function (e) { if (e.key === 'yantrax-settings' && hasCode()) { window.removeEventListener('storage', wait); host(hooks, R); } };
       window.addEventListener('storage', wait);
       return R;
@@ -162,6 +163,8 @@
           else if (m.v === 'naughty') { h.talk(false); h.mode('idle'); if (b) { b.pause(false); b.naughty(); } }
           break;
         case 'look': if (h) h.look(m.x, m.y); break;
+        case 'slide': if (hooks.slide) hooks.slide(m); break;                 // PDF slides: next / prev / go to n
+        case 'slideReq': if (hooks.slideImage) hooks.slideImage(); break;     // the phone wants the current slide picture
         case 'photo':                       // only the photo booth tab gets this (see routeBooth)
           if (!hooks.snap) { toPhone({ t: 'note', text: 'Open the Photo booth on the laptop first (Laptop screen → Booth).' }); break; }
           var r = hooks.snap();
@@ -438,6 +441,8 @@
     R.close = closePeer;
     R.push = publish;
     R.attachHead = function () { watchMood(head()); publish(); };
+    R.publish = function () { publish(); };
+    R.toPhone = function (m) { toPhone(m); };
     R.debug = function () { return { state: R.state, role: R.role, phone: ctl ? phoneName : (status().phone || null), live: !!live, peak: live && live.peak ? +live.peak().toFixed(3) : 0, cam: !!camCall, speaking: speaking, agents: Object.keys(agents).length }; };
     return R;
   }

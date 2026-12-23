@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/yantrax.css?v=0.13.0">
+<link rel="stylesheet" href="css/yantrax.css?v=0.14.0">
 <style>
   html, body { height: 100%; }
   body { background: var(--bg); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -42,6 +42,16 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .grid.two { grid-template-columns: 1fr 1fr; }
   .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .slidecard { border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: var(--panel); margin-top: 14px; }
+  .slidecard .sl-img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #fff; border-radius: 10px; display: block; }
+  .slidecard .sl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 10px 0 4px; }
+  .slidecard .sl-head b { font-size: .95rem; } .slidecard .sl-head span { font: 600 .78rem var(--mono); color: var(--muted); white-space: nowrap; }
+  .slidecard .sl-text { font-size: .86rem; color: var(--muted); margin: 0 0 10px; max-height: 4.4em; overflow: hidden; }
+  .slidecard .sl-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .slidecard .sl-nav button { min-height: 52px; font-size: 1rem; }
+  .slidecard .sl-dots { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .slidecard .sl-dots button { min-width: 40px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 600 .85rem var(--mono); }
+  .slidecard .sl-dots button.on { background: var(--accent); color: #0b0f15; border-color: var(--accent); }
   .tbtn { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); color: var(--text);
     font: 600 .86rem var(--font); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; line-height: 1.15; touch-action: manipulation; }
   .tbtn:active { transform: scale(.97); background: var(--panel-2); }
@@ -146,6 +156,13 @@
     <main>
       <!-- Control -->
       <section class="tab on" id="t-control">
+        <div class="slidecard" id="slideCard" hidden aria-label="PDF slides on the kiosk">
+          <img class="sl-img" id="slImg" alt="Current slide">
+          <div class="sl-head"><b id="slName"></b><span id="slCount"></span></div>
+          <p class="sl-text" id="slText"></p>
+          <div class="sl-nav"><button class="btn" type="button" data-slide="prev">◀ Previous</button><button class="btn primary" type="button" data-slide="next">Next ▶</button></div>
+          <div class="sl-dots" id="slDots"></div>
+        </div>
         <h2 class="sec">Quick</h2>
         <div class="grid four" id="quickRow">
           <button class="tbtn" type="button" data-antic="greet">👋<small>Wave</small></button>
@@ -262,7 +279,7 @@
   </div>
   <div class="note" id="note" role="status"></div>
 
-  <script src="js/core.js?v=0.13.0"></script>
+  <script src="js/core.js?v=0.14.0"></script>
   <script src="js/vendor/peerjs.min.js?v=1.5.4"></script>
   <script>
   (function () {
@@ -369,6 +386,7 @@
       if (m.t === 'welcome') { connected = true; tries = 0; clearTimeout(openT); welcome = m; lastPong = Date.now(); pill('ok', 'Connected'); buildWelcome(); wake(); return; }
       lastPong = Date.now();        // any message from the laptop proves the link is alive
       if (m.t === 'state') { state = m; render(); return; }
+      if (m.t === 'slideImg') { slideImgs[m.key] = m.src; var ks = Object.keys(slideImgs); if (ks.length > 40) delete slideImgs[ks[0]]; renderSlides(); return; }
       if (m.t === 'pong') { lastPong = Date.now(); var ms = Date.now() - m.at; pill('ok', 'Connected · ' + ms + ' ms'); return; }
       if (m.t === 'note') { note(m.text, 5000); return; }
       if (m.t === 'said') { return; }
@@ -433,8 +451,22 @@
       buildStyles();
       render();
     }
+    var slideImgs = {}, slideAsked = {};
+    function renderSlides() {
+      var sl = state && state.kiosk && state.kiosk.slides, card = $('slideCard');
+      card.hidden = !sl; if (!sl) return;
+      var key = sl.slug + ':' + sl.k;
+      $('slName').textContent = sl.name; $('slCount').textContent = 'Slide ' + (sl.k + 1) + ' of ' + sl.n;
+      $('slText').textContent = sl.text || 'No words for this slide — YantraX just shows it.';
+      if (slideImgs[key]) $('slImg').src = slideImgs[key];
+      else if (!slideAsked[key] || Date.now() - slideAsked[key] > 4000) { slideAsked[key] = Date.now(); send({ t: 'slideReq' }); }
+      var dots = $('slDots');
+      if (dots.childElementCount !== sl.n) dots.innerHTML = Array.apply(null, Array(sl.n)).map(function (_, i) { return '<button type="button" data-slidego="' + i + '" aria-label="Slide ' + (i + 1) + '">' + (i + 1) + '</button>'; }).join('');
+      [].forEach.call(dots.children, function (b, i) { b.classList.toggle('on', i === sl.k); });
+    }
     function render() {
       var s = state || {};
+      renderSlides();
       document.querySelectorAll('#pageSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.page === s.page); });
       var hasFace = !!(welcome && welcome.moods && welcome.moods.length);
       $('noFace').hidden = hasFace; $('moodChips').parentElement && ($('moodChips').hidden = !hasFace); $('anticChips').hidden = !hasFace;
@@ -484,6 +516,8 @@
       else if (b.dataset.mood) send({ t: 'mood', v: b.dataset.mood });
       else if (b.dataset.antic) send({ t: 'antic', v: b.dataset.antic });
       else if (b.dataset.photo) { if (!send({ t: 'photo' })) note('Not connected'); }
+      else if (b.dataset.slide) { if (!send({ t: 'slide', v: b.dataset.slide })) note('Not connected'); }
+      else if (b.dataset.slidego != null) { if (!send({ t: 'slide', v: 'go', n: +b.dataset.slidego })) note('Not connected'); }
       else if (b.dataset.emode) send({ t: 'eventMode', v: b.dataset.emode });
       else if (b.dataset.ann) send({ t: 'announce', id: b.dataset.ann });
       else if (b.dataset.turn) { if (!send({ t: 'turn', deg: +b.dataset.turn })) note('Not connected'); }
